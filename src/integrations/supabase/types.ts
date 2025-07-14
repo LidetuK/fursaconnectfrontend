@@ -406,6 +406,39 @@ export type Database = {
         }
         Relationships: []
       }
+      users: {
+        Row: {
+          access_token: string | null
+          created_at: string | null
+          email: string | null
+          google_id: string | null
+          id: string
+          name: string | null
+          picture: string | null
+          refresh_token: string | null
+        }
+        Insert: {
+          access_token?: string | null
+          created_at?: string | null
+          email?: string | null
+          google_id?: string | null
+          id?: string
+          name?: string | null
+          picture?: string | null
+          refresh_token?: string | null
+        }
+        Update: {
+          access_token?: string | null
+          created_at?: string | null
+          email?: string | null
+          google_id?: string | null
+          id?: string
+          name?: string | null
+          picture?: string | null
+          refresh_token?: string | null
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never

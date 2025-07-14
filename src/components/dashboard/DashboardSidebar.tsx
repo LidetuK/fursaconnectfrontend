@@ -1,7 +1,26 @@
 import { useState } from 'react';
-import { LayoutDashboard, Users, ChartBar, Menu, X, Home, BarChart2, Settings, LogOut, MessageSquare, FileText, Image as ImageIcon, Link2, GraduationCap, UserCircle } from 'lucide-react';
+import { 
+  BarChart3, 
+  Code, 
+  Search, 
+  FileText, 
+  Share2, 
+  PenTool, 
+  Users, 
+  Target,
+  Facebook,
+  Building2,
+  Menu, 
+  X, 
+  ChevronDown,
+  ChevronRight,
+  Play,
+  Upload,
+  Eye,
+  Zap,
+  Activity
+} from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { useNavigate } from 'react-router-dom';
 
 interface SidebarProps {
   services: {
@@ -17,37 +36,96 @@ interface SidebarProps {
 const DashboardSidebar = ({ services, packageType, activeSection, onSectionChange }: SidebarProps) => {
   const [expanded, setExpanded] = useState(true);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [postsExpanded, setPostsExpanded] = useState(false);
   
-  // Filter services based on package type
-  const getAvailableServices = () => {
-    // All packages get some services
-    const baseServices = ['web-dev', 'seo', 'social', 'email', 'analytics'];
-    
-    // Based on package, add more services
-    if (packageType === 'professional') {
-      return [...baseServices, 'content', 'ecommerce'];
-    } else if (packageType === 'enterprise') {
-      return services.map(service => service.id); // All services
+  // Define the futuristic navigation structure
+  const navigationItems = [
+    {
+      id: 'dashboard',
+      title: 'Analytics Dashboard',
+      icon: <BarChart3 className="w-5 h-5" />,
+      hasSubItems: false
+    },
+    {
+      id: 'web-dev',
+      title: 'Web Development',
+      icon: <Code className="w-5 h-5" />,
+      hasSubItems: false
+    },
+    {
+      id: 'seo',
+      title: 'SEO',
+      icon: <Search className="w-5 h-5" />,
+      hasSubItems: false
+    },
+    {
+      id: 'posts',
+      title: 'Posts',
+      icon: <FileText className="w-5 h-5" />,
+      hasSubItems: true,
+      subItems: [
+        { id: 'posts', title: 'View Posts', icon: <Eye className="w-4 h-4" /> },
+        { id: 'upload-videos', title: 'Upload Videos', icon: <Play className="w-4 h-4" /> },
+        { id: 'upload-content', title: 'Upload Content', icon: <Upload className="w-4 h-4" /> }
+      ]
+    },
+    {
+      id: 'social-posts',
+      title: 'Social Posts',
+      icon: <Share2 className="w-5 h-5" />,
+      hasSubItems: false
+    },
+    {
+      id: 'content',
+      title: 'Content Creation',
+      icon: <PenTool className="w-5 h-5" />,
+      hasSubItems: false
+    },
+    {
+      id: 'consultation',
+      title: 'Expert Consultation',
+      icon: <Users className="w-5 h-5" />,
+      hasSubItems: false
+    },
+    {
+      id: 'google-ads',
+      title: 'Google Ads',
+      icon: <Target className="w-5 h-5" />,
+      hasSubItems: false
+    },
+    {
+      id: 'meta-ads',
+      title: 'Meta Ads',
+      icon: <Facebook className="w-5 h-5" />,
+      hasSubItems: false
+    },
+    {
+      id: 'google-business',
+      title: 'Google Business',
+      icon: <Building2 className="w-5 h-5" />,
+      hasSubItems: false
     }
-    
-    return baseServices; // Starter package gets only base services
-  };
-  
-  const availableServiceIds = getAvailableServices();
+  ];
   
   const handleSectionClick = (sectionId: string, e?: React.MouseEvent) => {
     e?.preventDefault();
     onSectionChange(sectionId);
-    if (window.innerWidth < 1024) { // Close mobile menu on smaller screens
+    if (window.innerWidth < 1024) {
       setMobileOpen(false);
     }
+  };
+
+  const handlePostsToggle = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setPostsExpanded(!postsExpanded);
   };
   
   return (
     <>
       {/* Mobile menu button */}
       <button
-        className="fixed z-50 bottom-4 right-4 lg:hidden bg-skilllink-green text-white p-3 rounded-full shadow-lg"
+        className="fixed z-50 bottom-4 right-4 lg:hidden bg-primary text-primary-foreground p-3 rounded-full shadow-lg animate-neon-pulse"
         onClick={() => setMobileOpen(!mobileOpen)}
       >
         {mobileOpen ? <X size={24} /> : <Menu size={24} />}
@@ -56,86 +134,130 @@ const DashboardSidebar = ({ services, packageType, activeSection, onSectionChang
       {/* Sidebar */}
       <div 
         className={cn(
-          "bg-white border-r border-gray-200 transition-all duration-300 flex flex-col",
-          expanded ? "w-64" : "w-20",
+          "bg-card/80 backdrop-blur-xl border-r border-border/50 transition-all duration-300 flex flex-col futuristic-grid",
+          expanded ? "w-72" : "w-20",
           mobileOpen ? "fixed inset-y-0 left-0 z-40" : "hidden lg:flex"
         )}
+        style={{
+          background: 'linear-gradient(135deg, hsl(var(--card))/90, hsl(var(--card))/70)',
+          boxShadow: '0 0 50px hsl(var(--primary))/20, inset 0 0 50px hsl(var(--primary))/5'
+        }}
       >
         {/* Sidebar header */}
-        <div className="flex items-center justify-between p-4 border-b">
+        <div className="flex items-center justify-between p-6 border-b border-border/50">
           <div className={cn("flex items-center", !expanded && "hidden")}>
-            <img
-              src="https://res.cloudinary.com/dkzw06zke/image/upload/v1748200742/skill_link_logo_hwmy6f.png"
-              alt="SkillLink Logo"
-              className="h-10 w-auto"
-            />
+            <div className="relative">
+              <img
+                src="https://res.cloudinary.com/dkzw06zke/image/upload/v1748200742/skill_link_logo_hwmy6f.png"
+                alt="SkillLink Logo"
+                className="h-12 w-auto animate-glow"
+              />
+              <div className="absolute inset-0 bg-primary/20 blur-xl rounded-full animate-pulse" />
+            </div>
+            <div className="ml-3">
+              <h1 className="text-lg font-bold gradient-text">SkillLink</h1>
+              <p className="text-xs text-muted-foreground">Digital Hub</p>
+            </div>
           </div>
           <button
             onClick={() => setExpanded(!expanded)}
-            className="p-1 rounded-md hover:bg-gray-100 lg:block hidden"
+            className="p-2 rounded-xl bg-primary/10 hover:bg-primary/20 text-primary transition-all duration-300 lg:block hidden group"
           >
-            <Menu size={20} />
+            <Menu size={20} className="group-hover:rotate-180 transition-transform duration-300" />
           </button>
         </div>
         
         {/* Sidebar content */}
-        <div className="flex-1 overflow-y-auto py-4">
-          <nav className="px-2 space-y-1">
-            {/* Services based on package */}
-            <div className="pb-2">
-              {expanded && (
-                <h3 className="px-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                  Services
+        <div className="flex-1 overflow-y-auto py-6">
+          <nav className="px-4 space-y-2">
+            {expanded && (
+              <div className="mb-6">
+                <h3 className="px-3 text-xs font-bold text-primary uppercase tracking-wider mb-4 flex items-center">
+                  <Zap className="w-3 h-3 mr-2" />
+                  Dashboard
                 </h3>
-              )}
-            </div>
+              </div>
+            )}
             
-            {services.map((service) => {
-              const isAvailable = availableServiceIds.includes(service.id);
-              
-              return (
-                <a
-                  key={service.id}
-                  href={`#${service.id}`}
-                  onClick={(e) => isAvailable && handleSectionClick(service.id, e)}
+            {navigationItems.map((item) => (
+              <div key={item.id}>
+                <div
                   className={cn(
-                    "flex items-center px-3 py-2 text-sm font-medium rounded-md",
-                    activeSection === service.id && isAvailable
-                      ? "bg-skilllink-green bg-opacity-10 text-skilllink-green"
-                      : isAvailable 
-                        ? "text-gray-700 hover:bg-gray-100" 
-                        : "text-gray-400 cursor-not-allowed"
+                    "sidebar-item flex items-center px-4 py-3 text-sm font-medium rounded-xl cursor-pointer group",
+                    activeSection === item.id && "active"
                   )}
+                  onClick={(e) => {
+                    if (item.id === 'posts') {
+                      handlePostsToggle(e);
+                    } else {
+                      handleSectionClick(item.id, e);
+                    }
+                  }}
                 >
-                  <div className="mr-3 h-5 w-5">{service.icon}</div>
+                  <div className="mr-3 p-1 rounded-lg bg-primary/10 text-primary group-hover:bg-primary group-hover:text-primary-foreground transition-all duration-300">
+                    {item.icon}
+                  </div>
+                  
                   {expanded && (
-                    <span>
-                      {service.title}
-                      {!isAvailable && " (Upgrade)"}
-                    </span>
+                    <>
+                      <span className="flex-1">{item.title}</span>
+                      {item.hasSubItems && (
+                        <div className="ml-2 transition-transform duration-200">
+                          {postsExpanded ? 
+                            <ChevronDown className="w-4 h-4" /> : 
+                            <ChevronRight className="w-4 h-4" />
+                          }
+                        </div>
+                      )}
+                    </>
                   )}
-                </a>
-              );
-            })}
+                </div>
+                
+                {/* Sub items for Posts */}
+                {item.id === 'posts' && postsExpanded && expanded && (
+                  <div className="ml-6 mt-2 space-y-1 border-l-2 border-primary/20 pl-4">
+                    {item.subItems?.map((subItem) => (
+                      <div
+                        key={subItem.id}
+                        className={cn(
+                          "flex items-center px-3 py-2 text-sm rounded-lg cursor-pointer transition-all duration-200 hover:bg-primary/10 hover:text-primary",
+                          activeSection === subItem.id && "bg-primary/10 text-primary"
+                        )}
+                        onClick={(e) => handleSectionClick(subItem.id, e)}
+                      >
+                        <div className="mr-3 opacity-70">
+                          {subItem.icon}
+                        </div>
+                        <span>{subItem.title}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ))}
           </nav>
         </div>
         
         {/* Sidebar footer */}
-        <div className="p-4 border-t border-gray-200">
-          {/* Profile Link */}
-          <a 
-            href="#" 
-            onClick={(e) => handleSectionClick('profile', e)}
-            className={cn(
-              "flex items-center px-3 py-2 text-sm font-medium rounded-md",
-              activeSection === 'profile'
-                ? "bg-skilllink-green bg-opacity-10 text-skilllink-green"
-                : "text-gray-700 hover:bg-gray-100"
-            )}
+        <div className="p-4 border-t border-border/50">
+          <div className={cn(
+            "sidebar-item flex items-center px-4 py-3 text-sm font-medium rounded-xl cursor-pointer",
+            activeSection === 'profile' && "active"
+          )}
+          onClick={(e) => handleSectionClick('profile', e)}
           >
-            <UserCircle className="mr-3 h-5 w-5" />
+            <div className="mr-3 p-1 rounded-lg bg-primary/10 text-primary">
+              <Activity className="w-5 h-5" />
+            </div>
             {expanded && <span>Your Profile</span>}
-          </a>
+          </div>
+          
+          {expanded && (
+            <div className="mt-4 p-3 rounded-xl bg-primary/5 border border-primary/20">
+              <div className="text-xs text-primary font-semibold mb-1">Package: Enterprise</div>
+              <div className="text-xs text-muted-foreground">All features unlocked</div>
+            </div>
+          )}
         </div>
       </div>
     </>

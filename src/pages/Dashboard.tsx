@@ -55,7 +55,7 @@ const Dashboard = () => {
   }
 
   return (
-    <div className="flex h-screen bg-gray-50">
+    <div className="flex h-screen bg-background futuristic-grid">
       {/* Sidebar */}
       <DashboardSidebar 
         services={dashboardServices} 
@@ -68,7 +68,7 @@ const Dashboard = () => {
       <div className="flex-1 flex flex-col overflow-hidden">
         <DashboardHeader packageType={packageType || "enterprise"} />
         
-        <main className="flex-1 overflow-y-auto p-4 md:p-6">
+        <main className="flex-1 overflow-y-auto">
           <DashboardContent 
             activeSection={activeSection}
             packageType="enterprise" // Temporarily set to enterprise to give all users access to all features
