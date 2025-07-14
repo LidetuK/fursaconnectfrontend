@@ -1,0 +1,32 @@
+export async function registerUser({ email, password, name }: { email: string; password: string; name: string }) {
+  const res = await fetch('http://localhost:3000/auth/register', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, password, name }),
+    credentials: 'include',
+  });
+  if (!res.ok) throw new Error((await res.json()).message || 'Registration failed');
+  return res.json();
+}
+
+export async function loginUser({ email, password }: { email: string; password: string }) {
+  const res = await fetch('http://localhost:3000/auth/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, password }),
+    credentials: 'include',
+  });
+  if (!res.ok) throw new Error((await res.json()).message || 'Login failed');
+  return res.json();
+}
+
+export async function getCurrentUser() {
+  const res = await fetch('http://localhost:3000/auth/me', {
+    method: 'GET',
+    credentials: 'include',
+  });
+  if (res.status === 401) return null;
+  if (!res.ok) throw new Error((await res.json()).message || 'Failed to fetch user');
+  const data = await res.json();
+  return data.user;
+} 
