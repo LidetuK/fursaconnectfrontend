@@ -18,6 +18,9 @@ import teamData from '@/components/team/teamData';
 import { GoogleAdsConnectButton } from '../google-ads/GoogleAdsConnectButton';
 import { YouTubePostSection } from './YouTubePostSection';
 import SocialMediaPostSection from './social-media/SocialMediaPostSection';
+import UploadVideosSection from './UploadVideosSection';
+import UploadContentSection from './UploadContentSection';
+import ConnectSocialMediaSection from './ConnectSocialMediaSection';
 
 interface DashboardContentProps {
   activeSection: string;
@@ -78,11 +81,13 @@ const renderActiveSection = () => {
           </div>
         );
       case 'posts':
-      case 'upload-videos':
-      case 'upload-content':
         return <YouTubePostSection />;
-      case 'social-posts':
-        return <SocialMediaPostSection />;
+      case 'upload-videos':
+        return <UploadVideosSection />;
+      case 'upload-content':
+        return <UploadContentSection />;
+      case 'connect-social-media':
+        return <ConnectSocialMediaSection />;
       case 'google-ads':
         return (
           <div className="futuristic-card p-8 text-center">

@@ -14,16 +14,16 @@
     --popover: 240 5% 6%;
     --popover-foreground: 0 0% 98%;
     
-    --primary: 158 64% 52%;
+    --primary: 174 75% 29%;
     --primary-foreground: 0 0% 100%;
     
     --secondary: 240 4% 16%;
-    --secondary-foreground: 158 64% 52%;
+    --secondary-foreground: 174 75% 29%;
     
     --muted: 240 4% 16%;
     --muted-foreground: 240 5% 64.9%;
     
-    --accent: 158 64% 52%;
+    --accent: 174 75% 29%;
     --accent-foreground: 0 0% 100%;
     
     --destructive: 0 62.8% 30.6%;
@@ -31,27 +31,27 @@
     
     --border: 240 4% 16%;
     --input: 240 4% 16%;
-    --ring: 158 64% 52%;
+    --ring: 174 75% 29%;
     
     --radius: 0.75rem;
     
-    /* Futuristic dashboard variables */
-    --dashboard-bg: 240 10% 3.9%;
-    --dashboard-card: 240 7% 7%;
-    --dashboard-border: 240 4% 16%;
-    --neon-green: 158 64% 52%;
-    --neon-green-glow: 158 64% 52%;
-    --glass-bg: rgba(16, 185, 129, 0.1);
-    --glass-border: rgba(16, 185, 129, 0.2);
+    /* Futuristic dashboard variables with green branding */
+    --dashboard-bg: 174 75% 29%;
+    --dashboard-card: 174 75% 35%;
+    --dashboard-border: 174 75% 40%;
+    --neon-green: 174 75% 29%;
+    --neon-green-glow: 174 75% 29%;
+    --glass-bg: rgba(11, 149, 129, 0.1);
+    --glass-border: rgba(11, 149, 129, 0.2);
     
     --sidebar-background: 240 10% 3.9%;
     --sidebar-foreground: 0 0% 98%;
-    --sidebar-primary: 158 64% 52%;
+    --sidebar-primary: 174 75% 29%;
     --sidebar-primary-foreground: 0 0% 98%;
     --sidebar-accent: 240 7% 7%;
-    --sidebar-accent-foreground: 158 64% 52%;
+    --sidebar-accent-foreground: 174 75% 29%;
     --sidebar-border: 240 4% 16%;
-    --sidebar-ring: 158 64% 52%;
+    --sidebar-ring: 174 75% 29%;
   }
 
   * {

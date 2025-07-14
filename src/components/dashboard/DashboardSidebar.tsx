@@ -70,8 +70,8 @@ const DashboardSidebar = ({ services, packageType, activeSection, onSectionChang
       ]
     },
     {
-      id: 'social-posts',
-      title: 'Social Posts',
+      id: 'connect-social-media',
+      title: 'Connect Social Media',
       icon: <Share2 className="w-5 h-5" />,
       hasSubItems: false
     },
