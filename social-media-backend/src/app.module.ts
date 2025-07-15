@@ -8,6 +8,7 @@ import { GoogleAuthController } from './google-auth/google-auth.controller';
 import { GoogleAuthService } from './google-auth/google-auth.service';
 import { User } from './users/user.entity';
 import { AuthModule } from './auth/auth.module';
+import { AuthController } from './auth/auth.controller';
 import { LinkedInAuthController } from './linkedin-auth/linkedin-auth.controller';
 import { LinkedInAuthService } from './linkedin-auth/linkedin-auth.service';
 import { UsersController } from './users/users.controller';
@@ -48,7 +49,7 @@ import { ExpertsModule } from './experts/experts.module';
     AuthModule,
     ExpertsModule,
   ],
-  controllers: [AppController, GoogleAuthController, LinkedInAuthController, UsersController, TwitterOAuth2Controller, GoogleAdsController, YouTubeAuthController, TelegramAuthController],
+  controllers: [AppController, AuthController, GoogleAuthController, LinkedInAuthController, UsersController, TwitterOAuth2Controller, GoogleAdsController, YouTubeAuthController, TelegramAuthController],
   providers: [AppService, GoogleAuthService, LinkedInAuthService, TelegramAuthService],
 })
 export class AppModule {}
