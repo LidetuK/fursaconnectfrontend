@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Loader2, LogIn, UserPlus } from "lucide-react";
 import { registerUser, loginUser } from '@/lib/api';
+import { useAuth } from '@/hooks/useAuth';
 
 type ModernAuthModalProps = {
   open: boolean;
@@ -28,6 +29,7 @@ const ModernAuthModal: React.FC<ModernAuthModalProps> = ({
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { refreshUser } = useAuth();
 
   const handleAuth = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -43,16 +45,44 @@ const ModernAuthModal: React.FC<ModernAuthModalProps> = ({
         setLoading(false);
         return;
       }
-      const { user } = await loginUser({ email: email.trim(), password: password.trim() });
+      
+      // Use the same login logic as SignIn.tsx
+      const res = await fetch('http://localhost:3000/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: email.trim(), password: password.trim() }),
+      });
+
+      if (!res.ok) {
+        const errorData = await res.json();
+        throw new Error(errorData.message || 'Login failed');
+      }
+
+      const data = await res.json();
+      console.log('Login successful, received data:', data);
+      
+      localStorage.setItem('token', data.access_token);
+      localStorage.setItem('user', JSON.stringify(data.user));
+      
+      // Refresh the auth context to update user state
+      await refreshUser();
+      
       toast({
         title: "Login successful!",
-        description: `Welcome back, ${user?.email || email}!`,
+        description: `Welcome back, ${data.user?.email || email}!`,
       });
+      
       onOpenChange(false);
-      // Redirect logic as before
-      setTimeout(() => {
-        navigate('/dashboard');
-      }, 100);
+      
+      // Redirect based on user type
+      console.log('Redirecting user:', data.user);
+      if (data.user.is_admin) {
+        console.log('Redirecting to admin dashboard...');
+        navigate('/admin-dashboard', { replace: true });
+      } else {
+        console.log('Redirecting to dashboard...');
+        navigate('/dashboard', { replace: true });
+      }
     } catch (error: any) {
       let errorMessage = error.message || "An error occurred during authentication";
       toast({

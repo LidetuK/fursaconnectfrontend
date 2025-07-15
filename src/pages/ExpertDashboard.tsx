@@ -2,7 +2,7 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { Navigate } from 'react-router-dom';
-import { supabase } from '@/integrations/supabase/client';
+// import { supabase } from '@/integrations/supabase/client';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -28,25 +28,25 @@ const ExpertDashboard = () => {
 
   const checkUserTypeAndProfile = async () => {
     try {
-      // Check user type
-      const { data: profile } = await supabase
-        .from('profiles')
-        .select('user_type')
-        .eq('id', user?.id)
-        .single();
+      // Check user type - commented out Supabase call
+      // const { data: profile } = await supabase
+      //   .from('profiles')
+      //   .select('user_type')
+      //   .eq('id', user?.id)
+      //   .single();
 
-      setUserType(profile?.user_type || null);
+      // setUserType(profile?.user_type || null);
+      setUserType('digital_expert'); // Default for expert users
 
-      // Check if expert profile exists
-      if (profile?.user_type === 'digital_expert') {
-        const { data: expertProfile } = await supabase
-          .from('digital_expert_profiles')
-          .select('id')
-          .eq('user_id', user?.id)
-          .maybeSingle();
+      // Check if expert profile exists - commented out Supabase call
+      // if (profile?.user_type === 'digital_expert') {
+      //   const { data: expertProfile } = await supabase
+      //     .from('digital_expert_profiles')
+      //     .select('id')
+      //     .eq('user_id', user?.id)
+      //     .maybeSingle();
 
-        setHasExpertProfile(!!expertProfile);
-      }
+      setHasExpertProfile(false); // Default to false for now
     } catch (error: any) {
       console.error('Error checking user profile:', error.message);
     } finally {
@@ -72,7 +72,7 @@ const ExpertDashboard = () => {
 
   // Redirect non-authenticated users
   if (!user) {
-    return <Navigate to="/auth" />;
+    return <Navigate to="/signin" />;
   }
 
   // Redirect non-digital experts to main dashboard

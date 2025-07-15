@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -26,7 +26,8 @@ import {
   Star,
   CheckCircle2,
   ArrowRight,
-  ArrowLeft
+  ArrowLeft,
+  X
 } from 'lucide-react';
 
 const expertiseAreas = [
@@ -64,12 +65,27 @@ type FormData = z.infer<typeof formSchema>;
 export const ExpertRegistryForm = () => {
   const [currentStep, setCurrentStep] = useState(1);
   const [selectedExpertise, setSelectedExpertise] = useState<string[]>([]);
+  const [certificationFiles, setCertificationFiles] = useState<File[]>([]);
+  const [passportPhoto, setPassportPhoto] = useState<File | null>(null);
+  const [isDragOver, setIsDragOver] = useState(false);
+  const [isPhotoDragOver, setIsPhotoDragOver] = useState(false);
+  const certificationInputRef = useRef<HTMLInputElement>(null);
+  const photoInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
   
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
     defaultValues: {
+      name: '',
+      phoneNumber: '',
+      email: '',
+      gender: undefined,
+      currentlyEmployed: undefined,
+      contractType: '',
       expertiseAreas: [],
+      experience: undefined,
+      certifications: undefined,
+      passportPhoto: undefined,
     },
   });
 
@@ -77,13 +93,74 @@ export const ExpertRegistryForm = () => {
   const progress = (currentStep / totalSteps) * 100;
 
   const onSubmit = async (data: FormData) => {
+    console.log('Form submission triggered at step:', currentStep);
+    console.log('Form data:', data);
+    console.log('Form errors:', form.formState.errors);
+    
+    // Check if form is valid
+    if (!form.formState.isValid) {
+      console.log('Form is not valid:', form.formState.errors);
+      toast({
+        title: "Form Validation Error",
+        description: "Please fill in all required fields correctly.",
+        variant: "destructive",
+      });
+      return;
+    }
+    
     try {
-      console.log('Form submitted:', data);
+      // Create FormData for file upload
+      const formData = new FormData();
+      
+      // Add text fields
+      formData.append('name', data.name);
+      formData.append('phoneNumber', data.phoneNumber);
+      formData.append('email', data.email);
+      formData.append('gender', data.gender);
+      formData.append('currentlyEmployed', data.currentlyEmployed);
+      formData.append('contractType', data.contractType || '');
+      formData.append('expertiseAreas', JSON.stringify(data.expertiseAreas));
+      formData.append('experience', data.experience);
+      
+      // Add certification files
+      certificationFiles.forEach((file, index) => {
+        formData.append(`certifications`, file);
+      });
+      
+      // Add passport photo
+      if (passportPhoto) {
+        formData.append('passportPhoto', passportPhoto);
+      }
+      
+      // Send to backend
+      const response = await fetch('http://localhost:3000/experts', {
+        method: 'POST',
+        body: formData,
+      });
+      
+      if (!response.ok) {
+        const errorData = await response.text();
+        console.error('Backend error response:', errorData);
+        throw new Error(`Failed to submit application: ${response.status} ${response.statusText}`);
+      }
+      
+      const result = await response.json();
+      
+      console.log('Form submitted:', result);
       toast({
         title: "Registration Successful!",
         description: "Thank you for joining our expert network. We'll review your application and get back to you soon.",
       });
+      
+      // Reset form
+      form.reset();
+      setCertificationFiles([]);
+      setPassportPhoto(null);
+      setSelectedExpertise([]);
+      setCurrentStep(1);
+      
     } catch (error) {
+      console.error('Submission error:', error);
       toast({
         title: "Registration Failed",
         description: "There was an error submitting your application. Please try again.",
@@ -93,6 +170,7 @@ export const ExpertRegistryForm = () => {
   };
 
   const nextStep = () => {
+    console.log('Next step clicked, current step:', currentStep);
     if (currentStep < totalSteps) {
       setCurrentStep(currentStep + 1);
     }
@@ -104,6 +182,15 @@ export const ExpertRegistryForm = () => {
     }
   };
 
+
+
+  const handleFormKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter' && currentStep < totalSteps) {
+      e.preventDefault();
+      nextStep();
+    }
+  };
+
   const handleExpertiseChange = (area: string, checked: boolean) => {
     const current = form.getValues('expertiseAreas');
     if (checked) {
@@ -112,6 +199,62 @@ export const ExpertRegistryForm = () => {
     } else {
       form.setValue('expertiseAreas', current.filter(item => item !== area));
       setSelectedExpertise(selectedExpertise.filter(item => item !== area));
+    }
+  };
+
+  // File handling functions
+  const handleCertificationFiles = (files: FileList | null) => {
+    if (files) {
+      const newFiles = Array.from(files);
+      setCertificationFiles(prev => [...prev, ...newFiles]);
+    }
+  };
+
+  const handlePassportPhoto = (files: FileList | null) => {
+    if (files && files.length > 0) {
+      setPassportPhoto(files[0]);
+    }
+  };
+
+  const removeCertificationFile = (index: number) => {
+    setCertificationFiles(prev => prev.filter((_, i) => i !== index));
+  };
+
+  const removePassportPhoto = () => {
+    setPassportPhoto(null);
+    if (photoInputRef.current) {
+      photoInputRef.current.value = '';
+    }
+  };
+
+  const handleDragOver = (e: React.DragEvent, isPhoto: boolean = false) => {
+    e.preventDefault();
+    if (isPhoto) {
+      setIsPhotoDragOver(true);
+    } else {
+      setIsDragOver(true);
+    }
+  };
+
+  const handleDragLeave = (e: React.DragEvent, isPhoto: boolean = false) => {
+    e.preventDefault();
+    if (isPhoto) {
+      setIsPhotoDragOver(false);
+    } else {
+      setIsDragOver(false);
+    }
+  };
+
+  const handleDrop = (e: React.DragEvent, isPhoto: boolean = false) => {
+    e.preventDefault();
+    const files = e.dataTransfer.files;
+    
+    if (isPhoto) {
+      setIsPhotoDragOver(false);
+      handlePassportPhoto(files);
+    } else {
+      setIsDragOver(false);
+      handleCertificationFiles(files);
     }
   };
 
@@ -363,7 +506,15 @@ export const ExpertRegistryForm = () => {
                   <Star className="w-4 h-4" />
                   Digital Skills Certifications
                 </Label>
-                <div className="border-2 border-dashed border-border rounded-lg p-8 text-center hover:border-primary transition-colors">
+                <div 
+                  className={`border-2 border-dashed rounded-lg p-8 text-center transition-colors cursor-pointer ${
+                    isDragOver ? 'border-primary bg-primary/5' : 'border-border hover:border-primary'
+                  }`}
+                  onDragOver={(e) => handleDragOver(e)}
+                  onDragLeave={(e) => handleDragLeave(e)}
+                  onDrop={(e) => handleDrop(e)}
+                  onClick={() => certificationInputRef.current?.click()}
+                >
                   <Upload className="w-8 h-8 text-muted-foreground mx-auto mb-2" />
                   <p className="text-sm text-muted-foreground mb-2">
                     Click to upload or drag and drop your certifications
@@ -372,12 +523,29 @@ export const ExpertRegistryForm = () => {
                     PDF, DOC, JPG, PNG (Max 1TB)
                   </p>
                   <Input
+                    ref={certificationInputRef}
                     type="file"
                     multiple
                     accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
                     className="hidden"
-                    {...form.register('certifications')}
+                    onChange={(e) => handleCertificationFiles(e.target.files)}
                   />
+                </div>
+                <div className="mt-4 grid grid-cols-2 gap-2">
+                  {certificationFiles.map((file, index) => (
+                    <div key={index} className="flex items-center justify-between bg-muted p-2 rounded-md">
+                      <span className="text-sm">{file.name}</span>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => removeCertificationFile(index)}
+                        className="h-6 w-6 p-0"
+                      >
+                        <X className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  ))}
                 </div>
               </div>
 
@@ -386,7 +554,15 @@ export const ExpertRegistryForm = () => {
                   <Camera className="w-4 h-4" />
                   Recent Passport Photo *
                 </Label>
-                <div className="border-2 border-dashed border-border rounded-lg p-8 text-center hover:border-primary transition-colors">
+                <div 
+                  className={`border-2 border-dashed rounded-lg p-8 text-center transition-colors cursor-pointer ${
+                    isPhotoDragOver ? 'border-primary bg-primary/5' : 'border-border hover:border-primary'
+                  }`}
+                  onDragOver={(e) => handleDragOver(e, true)}
+                  onDragLeave={(e) => handleDragLeave(e, true)}
+                  onDrop={(e) => handleDrop(e, true)}
+                  onClick={() => photoInputRef.current?.click()}
+                >
                   <Camera className="w-8 h-8 text-muted-foreground mx-auto mb-2" />
                   <p className="text-sm text-muted-foreground mb-2">
                     Upload a recent passport-style photo
@@ -395,12 +571,27 @@ export const ExpertRegistryForm = () => {
                     JPG, PNG (Max 10MB)
                   </p>
                   <Input
+                    ref={photoInputRef}
                     type="file"
                     accept=".jpg,.jpeg,.png"
                     className="hidden"
-                    {...form.register('passportPhoto')}
+                    onChange={(e) => handlePassportPhoto(e.target.files)}
                   />
                 </div>
+                {passportPhoto && (
+                  <div className="mt-4 flex items-center justify-between bg-muted p-2 rounded-md">
+                    <span className="text-sm">{passportPhoto.name}</span>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={removePassportPhoto}
+                      className="h-6 w-6 p-0"
+                    >
+                      <X className="h-4 w-4" />
+                    </Button>
+                  </div>
+                )}
               </div>
             </div>
           </div>
@@ -447,22 +638,20 @@ export const ExpertRegistryForm = () => {
 
       <CardContent className="px-8 pb-8">
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-            {renderStep()}
-
-            <div className="flex justify-between pt-6 border-t border-border">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={prevStep}
-                disabled={currentStep === 1}
-                className="flex items-center gap-2"
-              >
-                <ArrowLeft className="w-4 h-4" />
-                Previous
-              </Button>
-
-              {currentStep < totalSteps ? (
+          {currentStep < totalSteps ? (
+            <div className="space-y-8">
+              {renderStep()}
+              <div className="flex justify-between pt-6 border-t border-border">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={prevStep}
+                  disabled={currentStep === 1}
+                  className="flex items-center gap-2"
+                >
+                  <ArrowLeft className="w-4 h-4" />
+                  Previous
+                </Button>
                 <Button
                   type="button"
                   onClick={nextStep}
@@ -471,17 +660,36 @@ export const ExpertRegistryForm = () => {
                   Next
                   <ArrowRight className="w-4 h-4" />
                 </Button>
-              ) : (
+              </div>
+            </div>
+          ) : (
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+              {renderStep()}
+              <div className="flex justify-between pt-6 border-t border-border">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={prevStep}
+                  className="flex items-center gap-2"
+                >
+                  <ArrowLeft className="w-4 h-4" />
+                  Previous
+                </Button>
                 <Button
                   type="submit"
                   className="flex items-center gap-2 bg-primary hover:bg-primary/90"
+                  onClick={() => {
+                    console.log('Submit button clicked at step:', currentStep);
+                    console.log('Form is valid:', form.formState.isValid);
+                    console.log('Form errors:', form.formState.errors);
+                  }}
                 >
                   <CheckCircle2 className="w-4 h-4" />
                   Submit Application
                 </Button>
-              )}
-            </div>
-          </form>
+              </div>
+            </form>
+          )}
         </Form>
       </CardContent>
     </Card>

@@ -21,9 +21,15 @@ export async function loginUser({ email, password }: { email: string; password: 
 }
 
 export async function getCurrentUser() {
+  const token = localStorage.getItem('token');
+  if (!token) return null;
+
   const res = await fetch('http://localhost:3000/auth/me', {
     method: 'GET',
-    credentials: 'include',
+    headers: {
+      'Authorization': `Bearer ${token}`,
+      'Content-Type': 'application/json',
+    },
   });
   if (res.status === 401) return null;
   if (!res.ok) throw new Error((await res.json()).message || 'Failed to fetch user');

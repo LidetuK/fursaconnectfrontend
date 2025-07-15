@@ -8,7 +8,7 @@ import DashboardContent from '@/components/dashboard/DashboardContent';
 import AIAssistant from '@/components/AIAssistant/AIAssistant';
 import { dashboardServices } from '@/components/dashboard/DashboardServices';
 import { useDashboardState } from '@/hooks/useDashboardState';
-import { supabase } from '@/integrations/supabase/client';
+// import { supabase } from '@/integrations/supabase/client';
 
 const Dashboard = () => {
   const { user, userType } = useAuth();
@@ -37,23 +37,15 @@ const Dashboard = () => {
   
   // If not authenticated, redirect to auth page
   if (!user) {
-    return <Navigate to="/auth" />;
+    return <Navigate to="/signin" />;
   }
 
-  // Redirect users based on their type
-  if (userType === 'digital_expert') {
-    return <Navigate to="/expert-dashboard" />;
-  }
-  
+  // Redirect admin users to admin dashboard
   if (userType === 'admin') {
     return <Navigate to="/admin-dashboard" />;
   }
 
-  // Only SME users should access this dashboard
-  if (userType && userType !== 'sme') {
-    return <Navigate to="/auth" />;
-  }
-
+  // Regular users can access this dashboard
   return (
     <div className="flex h-screen bg-background futuristic-grid">
       {/* Sidebar */}

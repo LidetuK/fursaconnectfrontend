@@ -8,46 +8,59 @@ import { useAuth } from '@/hooks/useAuth';
 import { loginUser, registerUser } from '@/lib/api';
 
 const SignIn = () => {
-  const [tab, setTab] = useState<"signin" | "signup">("signin");
+  // Only show sign-in (no sign-up)
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
   const navigate = useNavigate();
   const { toast } = useToast();
-  const { user } = useAuth();
+  const { refreshUser, user } = useAuth();
 
-  // Redirect if already logged in
+  // If user is already logged in, redirect to appropriate dashboard
   useEffect(() => {
     if (user) {
-      navigate('/dashboard');
+      console.log('User already logged in, redirecting...');
+      if (user.is_admin) {
+        navigate('/admin-dashboard', { replace: true });
+      } else {
+        navigate('/dashboard', { replace: true });
+      }
     }
   }, [user, navigate]);
 
-  const handleAuth = async (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
+    setError('');
+    
+    console.log('Frontend login attempt:', { email, password });
+    
     try {
-      if (tab === "signup") {
-        await registerUser({ email, password, name: "user" });
-        toast({
-          title: "Account created successfully!",
-          description: "Registration successful. You can now sign in.",
-        });
-        setTab("signin");
+      // Use the loginUser function from api.ts
+      const data = await loginUser({ email, password });
+      console.log('Login successful, received data:', data);
+      
+      // Store token and user data
+      localStorage.setItem('token', data.access_token);
+      localStorage.setItem('user', JSON.stringify(data.user));
+      
+      console.log('User data:', data.user);
+      console.log('Is admin?', data.user.is_admin);
+      
+      // Refresh the auth context to update user state
+      await refreshUser();
+      
+      console.log('About to redirect user:', data.user);
+      if (data.user.is_admin) {
+        console.log('Redirecting to admin dashboard...');
+        navigate('/admin-dashboard', { replace: true });
       } else {
-        const { user } = await loginUser({ email, password });
-        toast({
-          title: "Login successful!",
-          description: `Welcome back, ${user?.email || email}!`,
-        });
-        window.location.href = '/dashboard'; // Force reload after login
+        console.log('Redirecting to dashboard...');
+        navigate('/dashboard', { replace: true });
       }
-    } catch (error: any) {
-      toast({
-        title: tab === "signup" ? "Sign up failed" : "Sign in failed",
-        description: error.message || "An error occurred during authentication",
-        variant: "destructive",
-      });
+    } catch (err: any) {
+      setError(err.message || 'Login failed');
     } finally {
       setLoading(false);
     }
@@ -64,59 +77,29 @@ const SignIn = () => {
           />
         </div>
         <h2 className="mt-6 text-center text-3xl font-bold tracking-tight text-gray-900">
-          {tab === "signin" ? "Welcome back" : "Create your account"}
+          Sign In
         </h2>
         <p className="mt-2 text-center text-sm text-gray-600">
-          {tab === "signin" ? "Sign in to continue your journey" : "Join thousands of forward-thinking businesses"}
+          Sign in to access your dashboard
         </p>
       </div>
 
       <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
         <div className="bg-white/80 backdrop-blur-sm py-8 px-4 shadow-xl border border-white/20 sm:rounded-2xl sm:px-10">
-          {/* Tab Selector */}
-          <div className="flex bg-gray-100 rounded-xl p-1 mb-6">
-            <Button
-              variant={tab === "signin" ? "default" : "ghost"}
-              onClick={() => setTab("signin")}
-              disabled={loading}
-              className={`flex-1 rounded-lg font-medium transition-all ${
-                tab === "signin" 
-                  ? "bg-white shadow-sm text-purple-600" 
-                  : "text-gray-600 hover:text-gray-800"
-              }`}
-            >
-              <LogIn className="mr-2 h-4 w-4" />
-              Sign In
-            </Button>
-            <Button
-              variant={tab === "signup" ? "default" : "ghost"}
-              onClick={() => setTab("signup")}
-              disabled={loading}
-              className={`flex-1 rounded-lg font-medium transition-all ${
-                tab === "signup" 
-                  ? "bg-white shadow-sm text-purple-600" 
-                  : "text-gray-600 hover:text-gray-800"
-              }`}
-            >
-              <UserPlus className="mr-2 h-4 w-4" />
-              Sign Up
-            </Button>
-          </div>
-
-          <form className="space-y-6" onSubmit={handleAuth}>
+          <form className="space-y-6" onSubmit={handleLogin}>
             <div>
               <label htmlFor="email" className="block text-sm font-semibold text-gray-700 mb-2">
-                Email address
+                Email or Username
               </label>
               <input
                 id="email"
                 name="email"
-                type="email"
+                type="text"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 className="appearance-none block w-full px-4 py-3 border border-gray-200 rounded-xl shadow-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all duration-200 bg-white/50"
-                placeholder="Enter your email"
+                placeholder="Enter your email or username"
               />
             </div>
 
@@ -145,9 +128,10 @@ const SignIn = () => {
                 {loading ? (
                   <Loader2 className="animate-spin mr-2 h-4 w-4" />
                 ) : null}
-                {tab === "signin" ? "Sign In" : "Sign Up"}
+                Sign In
               </Button>
             </div>
+            {error && <div className="text-center text-red-600 font-medium mt-2">{error}</div>}
           </form>
 
           <div className="mt-6 text-center">
