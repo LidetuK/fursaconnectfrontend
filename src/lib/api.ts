@@ -1,5 +1,5 @@
 export async function registerUser({ email, password, name }: { email: string; password: string; name: string }) {
-  const res = await fetch('http://localhost:3000/auth/register', {
+  const res = await fetch('https://premium-promospace-production.up.railway.app/auth/register', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ email, password, name }),
@@ -10,7 +10,7 @@ export async function registerUser({ email, password, name }: { email: string; p
 }
 
 export async function loginUser({ email, password }: { email: string; password: string }) {
-  const res = await fetch('http://localhost:3000/auth/login', {
+  const res = await fetch('https://premium-promospace-production.up.railway.app/auth/login', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ email, password }),
@@ -24,7 +24,7 @@ export async function getCurrentUser() {
   const token = localStorage.getItem('token');
   if (!token) return null;
 
-  const res = await fetch('http://localhost:3000/auth/me', {
+  const res = await fetch('https://premium-promospace-production.up.railway.app/auth/me', {
     method: 'GET',
     headers: {
       'Authorization': `Bearer ${token}`,

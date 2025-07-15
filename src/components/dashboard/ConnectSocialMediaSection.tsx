@@ -114,7 +114,7 @@ const ConnectSocialMediaSection = () => {
     // Fetch Twitter username from backend if connected
     const fetchTwitterUsername = async () => {
       try {
-        const response = await fetch('http://localhost:3000/user/social-accounts/twitter', {
+        const response = await fetch('https://premium-promospace-production.up.railway.app/user/social-accounts/twitter', {
           method: 'GET',
           credentials: 'include',
         });
@@ -137,7 +137,7 @@ const ConnectSocialMediaSection = () => {
     // Fetch YouTube channel name from backend if connected
     const fetchYoutubeChannel = async () => {
       try {
-        const response = await fetch('http://localhost:3000/user/social-accounts/youtube', {
+        const response = await fetch('https://premium-promospace-production.up.railway.app/user/social-accounts/youtube', {
           method: 'GET',
           credentials: 'include',
         });
@@ -159,7 +159,7 @@ const ConnectSocialMediaSection = () => {
     // Fetch LinkedIn name from backend if connected
     const fetchLinkedinName = async () => {
       try {
-        const response = await fetch('http://localhost:3000/user/social-accounts/linkedin', {
+        const response = await fetch('https://premium-promospace-production.up.railway.app/user/social-accounts/linkedin', {
           method: 'GET',
           credentials: 'include',
         });
@@ -180,15 +180,15 @@ const ConnectSocialMediaSection = () => {
   const handleConnect = (platformId: string) => {
     if (platformId === 'twitter') {
       // Redirect to backend Twitter OAuth 2.0 endpoint
-      window.location.href = 'http://localhost:3000/auth/twitter2';
+      window.location.href = 'https://premium-promospace-production.up.railway.app/auth/twitter2';
       return;
     }
     if (platformId === 'youtube') {
-      window.location.href = 'http://localhost:3000/auth/youtube';
+      window.location.href = 'https://premium-promospace-production.up.railway.app/auth/youtube';
       return;
     }
     if (platformId === 'linkedin') {
-      window.location.href = 'http://localhost:3000/auth/linkedin';
+      window.location.href = 'https://premium-promospace-production.up.railway.app/auth/linkedin';
       return;
     }
     setPlatforms(platforms.map(platform => 
@@ -201,7 +201,7 @@ const ConnectSocialMediaSection = () => {
   const handleDisconnect = async (platformId: string) => {
     if (platformId === 'twitter' || platformId === 'youtube' || platformId === 'linkedin') {
       try {
-        const response = await fetch(`http://localhost:3000/user/social-accounts/${platformId}`, {
+        const response = await fetch(`https://premium-promospace-production.up.railway.app/user/social-accounts/${platformId}`, {
           method: 'DELETE',
           credentials: 'include',
         });

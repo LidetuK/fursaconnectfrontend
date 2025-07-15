@@ -33,7 +33,7 @@ const TwitterCallback = () => {
         }
 
         // Call the new backend endpoint for Twitter OAuth 2.0
-        const response = await fetch('http://localhost:3000/auth/twitter2/callback?code=' + encodeURIComponent(code) + (state ? ('&state=' + encodeURIComponent(state)) : ''), {
+        const response = await fetch('https://premium-promospace-production.up.railway.app/auth/twitter2/callback?code=' + encodeURIComponent(code) + (state ? ('&state=' + encodeURIComponent(state)) : ''), {
           method: 'GET',
           credentials: 'include',
         });

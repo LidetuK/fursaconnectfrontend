@@ -133,7 +133,7 @@ export const ExpertRegistryForm = () => {
       }
       
       // Send to backend
-      const response = await fetch('http://localhost:3000/experts', {
+      const response = await fetch('https://premium-promospace-production.up.railway.app/experts', {
         method: 'POST',
         body: formData,
       });

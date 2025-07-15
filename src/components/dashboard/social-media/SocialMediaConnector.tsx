@@ -87,7 +87,7 @@ const SocialMediaConnector = () => {
     if (!user || !telegramUsername.trim()) return;
     setTelegramConnecting(true);
     try {
-      const res = await fetch('http://localhost:3000/telegram/connect', {
+      const res = await fetch('https://premium-promospace-production.up.railway.app/telegram/connect', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ userId: user.id, chatId: telegramUsername.trim() }),
@@ -172,7 +172,7 @@ const SocialMediaConnector = () => {
               <p className="text-sm text-gray-500 mb-2">Connect your YouTube account</p>
               <button
                 className="bg-red-600 hover:bg-red-700 text-white font-semibold py-2 px-4 rounded"
-                onClick={() => window.location.href = 'http://localhost:3000/auth/youtube'}
+                onClick={() => window.location.href = 'https://premium-promospace-production.up.railway.app/auth/youtube'}
               >
                 Connect YouTube
               </button>

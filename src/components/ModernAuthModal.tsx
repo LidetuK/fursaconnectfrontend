@@ -47,7 +47,7 @@ const ModernAuthModal: React.FC<ModernAuthModalProps> = ({
       }
       
       // Use the same login logic as SignIn.tsx
-      const res = await fetch('http://localhost:3000/auth/login', {
+      const res = await fetch('https://premium-promospace-production.up.railway.app/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: email.trim(), password: password.trim() }),

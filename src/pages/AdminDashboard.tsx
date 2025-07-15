@@ -38,7 +38,7 @@ const AdminDashboard = () => {
   const loadAdminData = async () => {
     try {
       // Load experts from NestJS backend
-      const response = await fetch('http://localhost:3000/experts');
+      const response = await fetch('https://premium-promospace-production.up.railway.app/experts');
       const data = await response.json();
       setExperts(data.experts || []);
     } catch (error: any) {
@@ -89,7 +89,7 @@ const AdminDashboard = () => {
 
   const handleDeleteExpert = async (id: number) => {
     if (!window.confirm('Are you sure you want to delete this expert?')) return;
-    const res = await fetch(`http://localhost:3000/experts/${id}`, { method: 'DELETE' });
+    const res = await fetch(`https://premium-promospace-production.up.railway.app/experts/${id}`, { method: 'DELETE' });
     if (res.ok) {
       setExperts(experts.filter(e => e.id !== id));
       toast({ title: 'Expert deleted' });
@@ -216,7 +216,7 @@ const AdminDashboard = () => {
                             <div className="flex-shrink-0">
                               {expert.passport_photo_url ? (
                                 <img
-                                  src={`http://localhost:3000/${expert.passport_photo_url.replace('./', '')}`}
+                                  src={`https://premium-promospace-production.up.railway.app/${expert.passport_photo_url.replace('./', '')}`}
                                   alt={`${expert.name}'s photo`}
                                   className="w-16 h-16 rounded-full object-cover border-2 border-gray-200"
                                 />
@@ -284,7 +284,7 @@ const AdminDashboard = () => {
                                     {expert.certifications_url.split(',').map((url, index) => (
                                       <a
                                         key={index}
-                                        href={`http://localhost:3000/${url.trim().replace('./', '')}`}
+                                        href={`https://premium-promospace-production.up.railway.app/${url.trim().replace('./', '')}`}
                                         target="_blank"
                                         rel="noopener noreferrer"
                                         className="inline-flex items-center px-2 py-1 text-xs bg-blue-50 text-blue-700 rounded-md hover:bg-blue-100 transition-colors"

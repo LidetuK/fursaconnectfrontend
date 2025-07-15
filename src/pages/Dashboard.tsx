@@ -18,7 +18,7 @@ const Dashboard = () => {
   // Quick fix: Sync Google access token from backend to Supabase
   useEffect(() => {
     if (user) {
-      fetch('http://localhost:3000/auth/google/get-token', {
+      fetch('https://premium-promospace-production.up.railway.app/auth/google/get-token', {
         method: 'GET',
         credentials: 'include',
       })
