@@ -7,24 +7,42 @@ import * as cookieParser from 'cookie-parser';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import { join } from 'path';
 
+console.log('Starting application...');
 console.log('JWT_SECRET:', process.env.JWT_SECRET); // ✅ Should print the value now
+console.log('NODE_ENV:', process.env.NODE_ENV);
+console.log('PORT:', process.env.PORT);
 
 async function bootstrap() {
-  const app = await NestFactory.create<NestExpressApplication>(AppModule);
-  app.use(cookieParser());
+  try {
+    console.log('Creating NestJS application...');
+    const app = await NestFactory.create<NestExpressApplication>(AppModule);
+    
+    console.log('Setting up middleware...');
+    app.use(cookieParser());
 
-  // Serve static files from uploads directory
-  app.useStaticAssets(join(__dirname, '..', 'uploads'), {
-    prefix: '/uploads/',
-  });
+    // Serve static files from uploads directory
+    app.useStaticAssets(join(__dirname, '..', 'uploads'), {
+      prefix: '/uploads/',
+    });
 
-  app.enableCors({
-    origin: process.env.NODE_ENV === 'production' ? true : 'http://localhost:8080',
-    credentials: true,
-  });
+    app.enableCors({
+      origin: process.env.NODE_ENV === 'production' ? true : 'http://localhost:8080',
+      credentials: true,
+    });
 
-  const port = process.env.PORT || 3000;
-  await app.listen(port);
-  console.log(`Application is running on: http://localhost:${port}`);
+    const port = process.env.PORT || 3000;
+    console.log(`Attempting to listen on port: ${port}`);
+    
+    await app.listen(port);
+    console.log(`Application is running on: http://localhost:${port}`);
+    console.log('Application started successfully!');
+  } catch (error) {
+    console.error('Failed to start application:', error);
+    process.exit(1);
+  }
 }
-bootstrap();
+
+bootstrap().catch(error => {
+  console.error('Bootstrap failed:', error);
+  process.exit(1);
+});

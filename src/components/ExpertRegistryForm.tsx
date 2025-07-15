@@ -640,18 +640,18 @@ export const ExpertRegistryForm = () => {
         <Form {...form}>
           {currentStep < totalSteps ? (
             <div className="space-y-8">
-              {renderStep()}
-              <div className="flex justify-between pt-6 border-t border-border">
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={prevStep}
-                  disabled={currentStep === 1}
-                  className="flex items-center gap-2"
-                >
-                  <ArrowLeft className="w-4 h-4" />
-                  Previous
-                </Button>
+            {renderStep()}
+            <div className="flex justify-between pt-6 border-t border-border">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={prevStep}
+                disabled={currentStep === 1}
+                className="flex items-center gap-2"
+              >
+                <ArrowLeft className="w-4 h-4" />
+                Previous
+              </Button>
                 <Button
                   type="button"
                   onClick={nextStep}
@@ -687,8 +687,8 @@ export const ExpertRegistryForm = () => {
                   <CheckCircle2 className="w-4 h-4" />
                   Submit Application
                 </Button>
-              </div>
-            </form>
+            </div>
+          </form>
           )}
         </Form>
       </CardContent>

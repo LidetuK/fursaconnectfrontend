@@ -45,7 +45,7 @@ export class ExpertsController {
       
       // Handle file URLs
       const certificationsUrl = files.certifications?.map(file => file.path).join(',') || null;
-      const passportPhotoUrl = files.passportPhoto?.[0]?.path || null;
+    const passportPhotoUrl = files.passportPhoto?.[0]?.path || null;
       
       const expertData = {
         name: body.name,
@@ -73,8 +73,8 @@ export class ExpertsController {
   @Get()
   async getAllExperts() {
     try {
-      const experts = await this.expertsService.getAllExperts();
-      return { experts };
+    const experts = await this.expertsService.getAllExperts();
+    return { experts };
     } catch (error) {
       console.error('Error fetching experts:', error);
       throw new BadRequestException('Failed to fetch experts');
@@ -84,8 +84,8 @@ export class ExpertsController {
   @Delete(':id')
   async deleteExpert(@Param('id') id: number) {
     try {
-      await this.expertsService.deleteExpert(id);
-      return { success: true };
+    await this.expertsService.deleteExpert(id);
+    return { success: true };
     } catch (error) {
       console.error('Error deleting expert:', error);
       throw new BadRequestException('Failed to delete expert');

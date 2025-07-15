@@ -38,9 +38,9 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       }
       
       // Then try to get fresh data from backend
-      const u = await getCurrentUser();
+    const u = await getCurrentUser();
       if (u) {
-        setUser(u);
+    setUser(u);
         // Set userType based on is_admin flag
         if (u.is_admin) {
           setUserType('admin');

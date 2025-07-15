@@ -7,5 +7,5 @@ healthcheckPath = "/"
 healthcheckTimeout = 600
 
 [deploy.envs]
-NIXPACKS_NODE_VERSION = "18"
+NIXPACKS_NODE_VERSION = "20"
 NIXPACKS_NODE_PACKAGE_MANAGER = "npm" 

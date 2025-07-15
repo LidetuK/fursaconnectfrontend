@@ -250,8 +250,8 @@ const AdminDashboard = () => {
                                     expert.experience === '6-plus' ? '6+ years' : expert.experience
                                   }</p>
                                 </div>
-                                <div>
-                                  {expert.contract_type && (
+                      <div>
+                        {expert.contract_type && (
                                     <p><strong>Contract Type:</strong> {expert.contract_type}</p>
                                   )}
                                   <p><strong>Expertise Areas:</strong></p>
@@ -277,7 +277,7 @@ const AdminDashboard = () => {
                               </div>
 
                               {/* Certifications */}
-                              {expert.certifications_url && (
+                        {expert.certifications_url && (
                                 <div className="mt-3">
                                   <p className="text-sm font-medium text-gray-700 mb-1">Certifications:</p>
                                   <div className="flex flex-wrap gap-2">
@@ -305,19 +305,19 @@ const AdminDashboard = () => {
 
                           {/* Action Buttons */}
                           <div className="flex flex-col space-y-2">
-                            <Button
+                        <Button
                               onClick={() => handleDeleteExpert(expert.id)}
-                              variant="destructive"
+                          variant="destructive"
                               size="sm"
-                            >
-                              Delete
-                            </Button>
+                        >
+                          Delete
+                        </Button>
                           </div>
-                        </div>
                       </div>
-                    ))}
+                    </div>
+                  ))}
                   </div>
-                )}
+                  )}
               </CardContent>
             </Card>
           </TabsContent>
