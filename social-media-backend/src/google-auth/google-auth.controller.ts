@@ -1,0 +1,90 @@
+import { Controller, Get, Query, Res, Req } from '@nestjs/common';
+import { GoogleAuthService } from './google-auth.service';
+import { Response, Request } from 'express';
+import { JwtService } from '@nestjs/jwt';
+import axios from 'axios';
+
+@Controller('auth/google')
+export class GoogleAuthController {
+  constructor(
+    private readonly googleAuthService: GoogleAuthService,
+    private readonly jwtService: JwtService
+  ) {}
+
+  @Get()
+  async googleAuth(@Res() res: Response) {
+    const url = this.googleAuthService.getGoogleAuthUrl();
+    return res.redirect(url);
+  }
+
+  @Get('callback')
+  async googleAuthCallback(@Query('code') code: string, @Res() res: Response) {
+    if (!code) {
+      return res.status(400).json({ error: 'Missing code' });
+    }
+    try {
+      const tokens = await this.googleAuthService.getTokens(code);
+      console.log('Tokens:', tokens);
+      const userInfo = await this.googleAuthService.getUserInfo(tokens.access_token);
+      console.log('UserInfo:', userInfo);
+      // Issue JWT
+      const payload = {
+        email: userInfo.email,
+        sub: userInfo.id,
+        name: userInfo.name,
+        googleAccessToken: tokens.access_token, // Add Google access token to JWT
+      };
+      const jwt = this.jwtService.sign(payload);
+      // Set JWT as httpOnly cookie
+      res.cookie('jwt', jwt, { httpOnly: true });
+      // Redirect to dashboard
+      const redirectUrl = `http://localhost:8080/dashboard#social-media-marketing`;
+      return res.redirect(redirectUrl);
+    } catch (err) {
+      console.error('OAuth error:', err);
+      return res.status(500).json({ error: 'OAuth failed', details: err.message });
+    }
+  }
+
+  @Get('business-locations')
+  async getBusinessLocations(@Res() res: Response, @Req() req: Request) {
+    try {
+      // Read JWT from cookie
+      const token = req.cookies['jwt'];
+      if (!token) {
+        return res.status(401).json({ error: 'Missing authentication token' });
+      }
+      // Decode JWT to get user info and Google access token
+      const payload = this.jwtService.decode(token) as any;
+      const googleAccessToken = payload?.googleAccessToken;
+      if (!googleAccessToken) {
+        return res.status(400).json({ error: 'No Google access token found in session. Please re-authenticate.' });
+      }
+      // Call Google Business Profile API to fetch locations
+      const response = await axios.get('https://mybusinessbusinessinformation.googleapis.com/v1/accounts', {
+        headers: {
+          Authorization: `Bearer ${googleAccessToken}`,
+        },
+      });
+      return res.json({ locations: response.data });
+    } catch (err) {
+      console.error('Error fetching business locations:', err?.response?.data || err);
+      return res.status(500).json({ error: 'Failed to fetch business locations', details: err?.response?.data || err.message });
+    }
+  }
+
+  @Get('get-token')
+  async getGoogleToken(@Res() res: Response, @Req() req: Request) {
+    try {
+      const token = req.cookies['jwt'];
+      if (!token) {
+        return res.status(401).json({ error: 'Missing authentication token' });
+      }
+      const payload = this.jwtService.decode(token) as any;
+      return res.json({ googleAccessToken: payload?.googleAccessToken });
+    } catch (err) {
+      console.error('Error getting Google access token:', err);
+      return res.status(500).json({ error: 'Failed to get Google access token', details: err.message });
+    }
+  }
+}

@@ -1,0 +1,137 @@
+import { Controller, Get, Req, Res } from '@nestjs/common';
+import { Response, Request } from 'express';
+import axios from 'axios';
+import { JwtService } from '@nestjs/jwt';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { SocialAccount } from './users/social-account.entity';
+import { User } from './users/user.entity';
+
+@Controller('auth/youtube')
+export class YouTubeAuthController {
+  constructor(
+    private readonly jwtService: JwtService,
+    @InjectRepository(SocialAccount)
+    private readonly socialAccountRepo: Repository<SocialAccount>,
+  ) {}
+
+  @Get()
+  async redirectToGoogle(@Res() res: Response) {
+    const clientId = process.env.GOOGLE_CLIENT_ID;
+    const redirectUri = encodeURIComponent(process.env.YOUTUBE_REDIRECT_URI || 'http://localhost:3000/auth/youtube/callback');
+    const scope = encodeURIComponent('https://www.googleapis.com/auth/youtube.readonly https://www.googleapis.com/auth/youtube.upload');
+    const state = 'your_custom_state'; // You can use JWT or user ID for security
+
+    const authUrl = `https://accounts.google.com/o/oauth2/v2/auth?client_id=${clientId}&redirect_uri=${redirectUri}&response_type=code&scope=${scope}&access_type=offline&state=${state}&prompt=consent`;
+
+    return res.redirect(authUrl);
+  }
+
+  @Get('callback')
+  async handleCallback(@Req() req: Request, @Res() res: Response) {
+    const code = req.query.code as string;
+    if (!code) {
+      return res.status(400).send('Missing code');
+    }
+
+    // 1. Get user from JWT cookie
+    const jwt = req.cookies['jwt'];
+    if (!jwt) {
+      return res.status(401).send('Missing authentication token');
+    }
+    const payload = this.jwtService.decode(jwt) as any;
+    const userId = payload?.sub;
+    if (!userId) {
+      return res.status(401).send('Invalid session');
+    }
+
+    try {
+      // 2. Exchange code for tokens
+      const tokenRes = await axios.post('https://oauth2.googleapis.com/token', null, {
+        params: {
+          code,
+          client_id: process.env.GOOGLE_CLIENT_ID,
+          client_secret: process.env.GOOGLE_CLIENT_SECRET,
+          redirect_uri: process.env.YOUTUBE_REDIRECT_URI || 'http://localhost:3000/auth/youtube/callback',
+          grant_type: 'authorization_code',
+        },
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+        },
+      });
+
+      const { access_token, refresh_token, expires_in } = tokenRes.data;
+
+      // 3. Store tokens in social_accounts table
+      await this.socialAccountRepo.upsert({
+        user_id: userId,
+        platform: 'youtube',
+        access_token,
+        refresh_token,
+        expires_at: new Date(Date.now() + expires_in * 1000),
+      }, ['user_id', 'platform']);
+
+      // 4. Redirect to dashboard
+      return res.redirect('http://localhost:8080/dashboard');
+    } catch (err: any) {
+      console.error('YouTube token exchange error:', err.response?.data || err.message);
+      return res.status(500).send('Failed to exchange code for tokens');
+    }
+  }
+
+  @Get('channel')
+  async getChannelInfo(@Req() req: Request, @Res() res: Response) {
+    // 1. Get user from JWT cookie
+    const jwt = req.cookies['jwt'];
+    if (!jwt) {
+      return res.status(401).json({ error: 'Missing authentication token' });
+    }
+    const payload = this.jwtService.decode(jwt) as any;
+    const userId = payload?.sub;
+    if (!userId) {
+      return res.status(401).json({ error: 'Invalid session' });
+    }
+
+    // 2. Get YouTube access token from social_accounts
+    const account = await this.socialAccountRepo.findOne({ where: { user_id: userId, platform: 'youtube' } });
+    if (!account || !account.access_token) {
+      return res.status(400).json({ error: 'YouTube account not connected' });
+    }
+    const accessToken = account.access_token;
+
+    try {
+      // 3. Get channel info
+      const channelRes = await axios.get('https://www.googleapis.com/youtube/v3/channels', {
+        params: {
+          part: 'snippet,contentDetails,statistics',
+          mine: true,
+        },
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+        },
+      });
+      const channel = channelRes.data.items[0];
+      if (!channel) {
+        return res.status(404).json({ error: 'No channel found' });
+      }
+      // 4. Get recent videos (from uploads playlist)
+      const uploadsPlaylistId = channel.contentDetails.relatedPlaylists.uploads;
+      const videosRes = await axios.get('https://www.googleapis.com/youtube/v3/playlistItems', {
+        params: {
+          part: 'snippet,contentDetails',
+          playlistId: uploadsPlaylistId,
+          maxResults: 10,
+        },
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+        },
+      });
+      const videos = videosRes.data.items;
+      // 5. Return channel info and videos
+      return res.json({ channel, videos });
+    } catch (err: any) {
+      console.error('YouTube API error:', err.response?.data || err.message);
+      return res.status(500).json({ error: 'Failed to fetch YouTube data' });
+    }
+  }
+} 
