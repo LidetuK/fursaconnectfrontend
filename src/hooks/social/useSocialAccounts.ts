@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from "@/integrations/supabase/client";
@@ -16,7 +16,7 @@ export const useSocialAccounts = () => {
   const [socialAccounts, setSocialAccounts] = useState<SocialAccount[]>([]);
 
   // Load user's connected social accounts from backend
-  const loadUserSocialAccounts = async () => {
+  const loadUserSocialAccounts = useCallback(async () => {
     if (!user) return [];
     setIsLoading(true);
     try {
@@ -49,13 +49,13 @@ export const useSocialAccounts = () => {
       setIsLoading(false);
       return [];
     }
-  };
+  }, [user, toast]);
 
   useEffect(() => {
     if (user) {
       loadUserSocialAccounts();
     }
-  }, [user]);
+  }, [user, loadUserSocialAccounts]);
 
   return {
     socialAccounts: socialAccounts || [],

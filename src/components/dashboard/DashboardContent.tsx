@@ -30,7 +30,7 @@ interface DashboardContentProps {
 const DashboardContent = ({ activeSection, packageType }: DashboardContentProps) => {
   const { user } = useAuth();
 
-const renderActiveSection = () => {
+  const renderActiveSection = () => {
     switch (activeSection) {
       case 'profile':
         return <UserProfile />;
@@ -55,7 +55,7 @@ const renderActiveSection = () => {
         const googleAccessToken = user?.googleAccessToken;
         return googleAccessToken ? (
           <>
-            <GoogleBusinessPerformance accessToken={googleAccessToken} />
+          <GoogleBusinessPerformance accessToken={googleAccessToken} />
             <div className="mt-8">
               <YouTubePostSection />
             </div>

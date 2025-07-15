@@ -5,11 +5,11 @@
 
 @layer base {
   :root {
-    --background: 240 10% 3.9%;
-    --foreground: 0 0% 98%;
+    --background: 210 20% 98%; /* #F9FAFB */
+    --foreground: 0 0% 0%;
     
-    --card: 240 10% 3.9%;
-    --card-foreground: 0 0% 98%;
+    --card: 0 0% 100%; /* #FFFFFF */
+    --card-foreground: 0 0% 0%;
     
     --popover: 240 5% 6%;
     --popover-foreground: 0 0% 98%;
@@ -44,14 +44,15 @@
     --glass-bg: rgba(11, 149, 129, 0.1);
     --glass-border: rgba(11, 149, 129, 0.2);
     
-    --sidebar-background: 240 10% 3.9%;
-    --sidebar-foreground: 0 0% 98%;
+    --sidebar-background: 0 0% 100%; /* #FFFFFF */
+    --sidebar-foreground: 0 0% 0%;
     --sidebar-primary: 174 75% 29%;
     --sidebar-primary-foreground: 0 0% 98%;
     --sidebar-accent: 240 7% 7%;
     --sidebar-accent-foreground: 174 75% 29%;
     --sidebar-border: 240 4% 16%;
     --sidebar-ring: 174 75% 29%;
+    --sidebar-active: 166 60% 94%; /* #E6F7F3 */
   }
 
   * {

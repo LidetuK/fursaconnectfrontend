@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { RefreshCw, Check, Plus } from 'lucide-react';
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -11,6 +11,7 @@ import {
   Youtube,
   MessageCircle
 } from 'lucide-react';
+import { useSocialAccounts } from '@/hooks/social/useSocialAccounts';
 
 interface SocialPlatform {
   id: string;
@@ -40,7 +41,7 @@ const ConnectSocialMediaSection = () => {
       icon: <Linkedin className="w-6 h-6" />,
       color: 'bg-blue-600',
       description: 'Share professional updates and manage company pages',
-      connected: true,
+      connected: false, // Set to false so Connect button is shown
       username: 'SkillLink Africa',
       popular: true
     },
@@ -50,7 +51,7 @@ const ConnectSocialMediaSection = () => {
       icon: <Youtube className="w-6 h-6" />,
       color: 'bg-red-500',
       description: 'Connect and manage your YouTube channel',
-      connected: true,
+      connected: false, // Set to false so Connect button is shown
       username: 'SkillLink Channel',
       popular: true
     },
@@ -86,10 +87,139 @@ const ConnectSocialMediaSection = () => {
     }
   ]);
 
+  const [twitterUsername, setTwitterUsername] = useState<string>('');
+  const [youtubeChannel, setYoutubeChannel] = useState<string>('');
+  const [linkedinName, setLinkedinName] = useState<string>('');
+
+  const { socialAccounts, loadUserSocialAccounts } = useSocialAccounts();
+
+  // Sync platforms state with backend socialAccounts
+  useEffect(() => {
+    setPlatforms(prev =>
+      prev.map(p => {
+        const found = socialAccounts.find(acc => acc.platform === p.id);
+        return found
+          ? { ...p, connected: true, username: found.platform_user_id || p.username }
+          : { ...p, connected: false };
+      })
+    );
+  }, [socialAccounts]);
+
+  // Optionally, load social accounts on mount
+  useEffect(() => {
+    loadUserSocialAccounts();
+  }, [loadUserSocialAccounts]);
+
+  useEffect(() => {
+    // Fetch Twitter username from backend if connected
+    const fetchTwitterUsername = async () => {
+      try {
+        const response = await fetch('http://localhost:3000/user/social-accounts/twitter', {
+          method: 'GET',
+          credentials: 'include',
+        });
+        if (response.ok) {
+          const data = await response.json();
+          setTwitterUsername(data.username || '');
+        }
+      } catch (error) {
+        setTwitterUsername('');
+      }
+    };
+    // Only fetch if Twitter is connected
+    const twitterPlatform = platforms.find(p => p.id === 'twitter');
+    if (twitterPlatform?.connected) {
+      fetchTwitterUsername();
+    }
+  }, [platforms]);
+
+  useEffect(() => {
+    // Fetch YouTube channel name from backend if connected
+    const fetchYoutubeChannel = async () => {
+      try {
+        const response = await fetch('http://localhost:3000/user/social-accounts/youtube', {
+          method: 'GET',
+          credentials: 'include',
+        });
+        if (response.ok) {
+          const data = await response.json();
+          setYoutubeChannel(data.channelName || '');
+        }
+      } catch (error) {
+        setYoutubeChannel('');
+      }
+    };
+    const youtubePlatform = platforms.find(p => p.id === 'youtube');
+    if (youtubePlatform?.connected) {
+      fetchYoutubeChannel();
+    }
+  }, [platforms]);
+
+  useEffect(() => {
+    // Fetch LinkedIn name from backend if connected
+    const fetchLinkedinName = async () => {
+      try {
+        const response = await fetch('http://localhost:3000/user/social-accounts/linkedin', {
+          method: 'GET',
+          credentials: 'include',
+        });
+        if (response.ok) {
+          const data = await response.json();
+          setLinkedinName(data.name || '');
+        }
+      } catch (error) {
+        setLinkedinName('');
+      }
+    };
+    const linkedinPlatform = platforms.find(p => p.id === 'linkedin');
+    if (linkedinPlatform?.connected) {
+      fetchLinkedinName();
+    }
+  }, [platforms]);
+
   const handleConnect = (platformId: string) => {
+    if (platformId === 'twitter') {
+      // Redirect to backend Twitter OAuth 2.0 endpoint
+      window.location.href = 'http://localhost:3000/auth/twitter2';
+      return;
+    }
+    if (platformId === 'youtube') {
+      window.location.href = 'http://localhost:3000/auth/youtube';
+      return;
+    }
+    if (platformId === 'linkedin') {
+      window.location.href = 'http://localhost:3000/auth/linkedin';
+      return;
+    }
     setPlatforms(platforms.map(platform => 
       platform.id === platformId 
         ? { ...platform, connected: !platform.connected }
+        : platform
+    ));
+  };
+
+  const handleDisconnect = async (platformId: string) => {
+    if (platformId === 'twitter' || platformId === 'youtube' || platformId === 'linkedin') {
+      try {
+        const response = await fetch(`http://localhost:3000/user/social-accounts/${platformId}`, {
+          method: 'DELETE',
+          credentials: 'include',
+        });
+        if (response.ok) {
+          // Instead of just updating local state, reload from backend
+          await loadUserSocialAccounts();
+          if (platformId === 'twitter') setTwitterUsername('');
+          if (platformId === 'youtube') setYoutubeChannel('');
+          if (platformId === 'linkedin') setLinkedinName('');
+        }
+      } catch (error) {
+        // Optionally show error feedback
+      }
+      return;
+    }
+    setPlatforms(platforms.map(platform =>
+      platform.id === platformId
+        ? { ...platform, connected: false, username: '' }
         : platform
     ));
   };
@@ -165,13 +295,23 @@ const ConnectSocialMediaSection = () => {
                       {platform.icon}
                     </div>
                     <div className="flex-1">
-                      <p className="text-sm font-medium">{platform.username}</p>
+                      <p className="text-sm font-medium">
+                        {platform.id === 'twitter' ? (
+                          twitterUsername ? `@${twitterUsername}` : 'Connected'
+                        ) : platform.id === 'youtube' ? (
+                          youtubeChannel ? youtubeChannel : 'Connected'
+                        ) : platform.id === 'linkedin' ? (
+                          linkedinName ? linkedinName : 'Connected'
+                        ) : (
+                          platform.username
+                        )}
+                      </p>
                     </div>
                   </div>
                   <Button 
                     variant="outline" 
                     className="w-full"
-                    onClick={() => handleConnect(platform.id)}
+                    onClick={() => handleDisconnect(platform.id)}
                   >
                     Disconnect {platform.name}
                   </Button>

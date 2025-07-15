@@ -47,15 +47,9 @@ const DashboardSidebar = ({ services, packageType, activeSection, onSectionChang
       hasSubItems: false
     },
     {
-      id: 'web-dev',
-      title: 'Web Development',
-      icon: <Code className="w-5 h-5" />,
-      hasSubItems: false
-    },
-    {
-      id: 'seo',
-      title: 'SEO',
-      icon: <Search className="w-5 h-5" />,
+      id: 'connect-social-media',
+      title: 'Connect Social Media',
+      icon: <Share2 className="w-5 h-5" />,
       hasSubItems: false
     },
     {
@@ -70,15 +64,21 @@ const DashboardSidebar = ({ services, packageType, activeSection, onSectionChang
       ]
     },
     {
-      id: 'connect-social-media',
-      title: 'Connect Social Media',
-      icon: <Share2 className="w-5 h-5" />,
-      hasSubItems: false
-    },
-    {
       id: 'content',
       title: 'Content Creation',
       icon: <PenTool className="w-5 h-5" />,
+      hasSubItems: false
+    },
+    {
+      id: 'web-dev',
+      title: 'Web Development',
+      icon: <Code className="w-5 h-5" />,
+      hasSubItems: false
+    },
+    {
+      id: 'seo',
+      title: 'SEO',
+      icon: <Search className="w-5 h-5" />,
       hasSubItems: false
     },
     {
@@ -153,10 +153,6 @@ const DashboardSidebar = ({ services, packageType, activeSection, onSectionChang
                 className="h-12 w-auto animate-glow"
               />
               <div className="absolute inset-0 bg-primary/20 blur-xl rounded-full animate-pulse" />
-            </div>
-            <div className="ml-3">
-              <h1 className="text-lg font-bold gradient-text">SkillLink</h1>
-              <p className="text-xs text-muted-foreground">Digital Hub</p>
             </div>
           </div>
           <button

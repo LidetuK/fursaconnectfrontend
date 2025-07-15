@@ -102,13 +102,11 @@ const SocialMediaPostSection = () => {
         setPostText('');
       } else if (selectedPlatform === 'linkedin') {
         if (!user) throw new Error('You must be logged in to post to LinkedIn.');
-        // Use FormData for images + text + organizationUrn
+        // Use FormData for images + text only (no organizationUrn)
         const formData = new FormData();
         formData.append('text', postText);
         images.forEach((img, idx) => formData.append('images', img));
-        if (selectedOrganization && selectedOrganization !== 'personal') {
-          formData.append('organizationUrn', selectedOrganization);
-        }
+        // Do NOT append organizationUrn, always post as personal
         const response = await fetch('http://localhost:3000/auth/linkedin/post', {
           method: 'POST',
           credentials: 'include',

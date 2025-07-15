@@ -7,6 +7,8 @@ export function YouTubePostSection() {
   const [videos, setVideos] = useState<any[]>([]);
   const [twitter, setTwitter] = useState<{ profile: any, tweets: any[] } | null>(null);
   const [twitterError, setTwitterError] = useState<string | null>(null);
+  const [linkedinPosts, setLinkedinPosts] = useState<any[]>([]);
+  const [linkedinError, setLinkedinError] = useState<string | null>(null);
 
   useEffect(() => {
     const fetchYouTubeData = async () => {
@@ -49,6 +51,26 @@ export function YouTubePostSection() {
       }
     };
     fetchTwitterData();
+  }, []);
+
+  useEffect(() => {
+    const fetchLinkedinPosts = async () => {
+      setLinkedinError(null);
+      try {
+        const res = await fetch('http://localhost:3000/auth/linkedin/posts', {
+          credentials: 'include',
+        });
+        const data = await res.json();
+        if (data.error) {
+          setLinkedinError(data.error);
+        } else {
+          setLinkedinPosts(data.posts || []);
+        }
+      } catch (e: any) {
+        setLinkedinError(e.message);
+      }
+    };
+    fetchLinkedinPosts();
   }, []);
 
   return (
@@ -134,6 +156,31 @@ export function YouTubePostSection() {
         )}
         {!twitterError && twitter && (!twitter.tweets || twitter.tweets.length === 0) && (
           <div className="text-gray-500">No recent tweets found.</div>
+        )}
+      </div>
+
+      {/* LinkedIn Section */}
+      <div className="bg-white rounded-lg shadow-md p-6">
+        <h2 className="text-2xl font-bold text-gray-800 mb-4">LinkedIn Recent Posts</h2>
+        {linkedinError && <div className="text-red-600">{linkedinError}</div>}
+        {!linkedinError && linkedinPosts && linkedinPosts.length > 0 && (
+          <div>
+            <h4 className="text-lg font-semibold mb-2">Recent LinkedIn Posts</h4>
+            <div className="space-y-4">
+              {linkedinPosts.map((post: any) => (
+                <div key={post.id || post.activity} className="bg-gray-50 rounded-lg p-4 shadow-sm">
+                  <p className="text-gray-800 mb-2">
+                    {post.specificContent?.['com.linkedin.ugc.ShareContent']?.shareCommentary?.text || 'No text'}
+                  </p>
+                  <p className="text-xs text-gray-500">URN: {post.id || post.activity}</p>
+                  <p className="text-xs text-gray-400">Last Modified: {post.lastModified?.time ? new Date(post.lastModified.time).toLocaleString() : 'N/A'}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+        {!linkedinError && linkedinPosts && linkedinPosts.length === 0 && (
+          <div className="text-gray-500">No recent LinkedIn posts found.</div>
         )}
       </div>
     </div>
