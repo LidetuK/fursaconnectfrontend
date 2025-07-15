@@ -4,7 +4,7 @@ builder = "nixpacks"
 [deploy]
 startCommand = "npm run start:prod"
 healthcheckPath = "/"
-healthcheckTimeout = 300
+healthcheckTimeout = 600
 
 [deploy.envs]
 NIXPACKS_NODE_VERSION = "18"
