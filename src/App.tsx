@@ -11,6 +11,7 @@ import NotFound from "./pages/NotFound";
 import Dashboard from "./pages/Dashboard";
 import ExpertDashboard from "./pages/ExpertDashboard";
 import AdminDashboard from "./pages/AdminDashboard";
+import ExpertRegistry from "./pages/ExpertRegistry";
 import SignIn from "./pages/SignIn";
 import Payment from "./pages/Payment";
 import SocialAuthCallback from "./pages/SocialAuthCallback";
@@ -34,6 +35,7 @@ function App() {
             <Router>
               <Routes>
                 <Route path="/" element={<Index />} />
+                <Route path="/expertregistry" element={<ExpertRegistry />} />
                 <Route path="/signin" element={<SignIn />} />
                 <Route path="/auth" element={<SignIn />} />
                 <Route path="/auth/social-callback" element={<SocialAuthCallback />} />
