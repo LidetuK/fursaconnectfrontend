@@ -7,7 +7,7 @@ import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Loader2, LogIn, UserPlus } from "lucide-react";
-import { registerUser, loginUser } from '@/lib/api';
+import { registerUser, loginUser, registerSme } from '@/lib/api';
 import { useAuth } from '@/hooks/useAuth';
 
 type ModernAuthModalProps = {
@@ -30,20 +30,34 @@ const ModernAuthModal: React.FC<ModernAuthModalProps> = ({
   const navigate = useNavigate();
   const { toast } = useToast();
   const { refreshUser } = useAuth();
+  const [userType, setUserType] = useState<'client' | 'digital_expert' | 'sme'>('client');
+  const [companyName, setCompanyName] = useState('');
+  const [companyLogo, setCompanyLogo] = useState<File | null>(null);
+  const [logoPreview, setLogoPreview] = useState<string | null>(null);
 
   const handleAuth = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     try {
       if (tab === "signup") {
-        await registerUser({ email: email.trim(), password: password.trim(), name: "user" });
-        toast({
-          title: "Account created successfully!",
-          description: "Registration successful. You can now sign in.",
-        });
-        setTab("signin");
-        setLoading(false);
-        return;
+        if (userType === 'sme') {
+          if (!companyName || !companyLogo) {
+            toast({ title: 'All SME fields required', description: 'Please provide company name and logo.', variant: 'destructive' });
+            setLoading(false);
+            return;
+          }
+          await registerSme({ email: email.trim(), company_name: companyName.trim(), password: password.trim(), company_logo: companyLogo });
+          toast({ title: 'SME account created!', description: 'Registration successful. You can now sign in.' });
+          setTab('signin');
+          setLoading(false);
+          return;
+        } else {
+          await registerUser({ email: email.trim(), password: password.trim(), name: userType });
+          toast({ title: 'Account created successfully!', description: 'Registration successful. You can now sign in.' });
+          setTab('signin');
+          setLoading(false);
+          return;
+        }
       }
       
       // Use the same login logic as SignIn.tsx
@@ -133,6 +147,37 @@ const ModernAuthModal: React.FC<ModernAuthModalProps> = ({
         </div>
 
         <form className="space-y-4" onSubmit={handleAuth} aria-describedby="auth-modal-desc">
+          {/* User Type Selector (Sign Up only) */}
+          {tab === 'signup' && (
+            <div className="space-y-2">
+              <label className="text-sm font-medium text-gray-700">Account Type</label>
+              <div className="flex gap-2">
+                <Button type="button" variant={userType === 'client' ? 'default' : 'outline'} onClick={() => setUserType('client')} disabled={loading}>Client</Button>
+                <Button type="button" variant={userType === 'digital_expert' ? 'default' : 'outline'} onClick={() => setUserType('digital_expert')} disabled={loading}>Digital Expert</Button>
+                <Button type="button" variant={userType === 'sme' ? 'default' : 'outline'} onClick={() => setUserType('sme')} disabled={loading}>SME</Button>
+              </div>
+            </div>
+          )}
+          {/* Company Name (SME only) */}
+          {tab === 'signup' && userType === 'sme' && (
+            <div className="space-y-2">
+              <label htmlFor="company_name" className="text-sm font-medium text-gray-700">Company Name</label>
+              <Input id="company_name" type="text" placeholder="Enter your company name" value={companyName} onChange={e => setCompanyName(e.target.value)} required disabled={loading} className="h-12" />
+            </div>
+          )}
+          {/* Company Logo (SME only) */}
+          {tab === 'signup' && userType === 'sme' && (
+            <div className="space-y-2">
+              <label htmlFor="company_logo" className="text-sm font-medium text-gray-700">Company Logo (PNG, JPG, JPEG)</label>
+              <Input id="company_logo" type="file" accept=".png,.jpg,.jpeg" onChange={e => {
+                const file = e.target.files?.[0] || null;
+                setCompanyLogo(file);
+                if (file) setLogoPreview(URL.createObjectURL(file));
+                else setLogoPreview(null);
+              }} required disabled={loading} className="h-12" />
+              {logoPreview && <img src={logoPreview} alt="Logo Preview" className="h-16 mt-2 rounded shadow" />}
+            </div>
+          )}
           <div className="space-y-2">
             <label htmlFor="email" className="text-sm font-medium text-gray-700">
               Email
