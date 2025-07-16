@@ -49,7 +49,7 @@ import { ExpertsModule } from './experts/experts.module';
     AuthModule,
     ExpertsModule,
   ],
-  controllers: [AppController, AuthController, GoogleAuthController, LinkedInAuthController, UsersController, TwitterOAuth2Controller, GoogleAdsController, YouTubeAuthController, TelegramAuthController],
+  controllers: [AppController, GoogleAuthController, LinkedInAuthController, UsersController, TwitterOAuth2Controller, GoogleAdsController, YouTubeAuthController, TelegramAuthController],
   providers: [AppService, GoogleAuthService, LinkedInAuthService, TelegramAuthService],
 })
 export class AppModule {}
