@@ -78,6 +78,40 @@ export class AuthController {
       return response;
     }
 
+    // If not found in users, try smes table (by email)
+    user = await this.dataSource.query(
+      'SELECT * FROM smes WHERE email = $1',
+      [body.email]
+    );
+    console.log('SME user search result:', user);
+
+    if (user[0]) {
+      // SME user found
+      console.log('SME user found, checking password...');
+      const valid = await bcrypt.compare(body.password, user[0].password);
+      console.log('Password valid:', valid);
+      if (!valid) throw new UnauthorizedException('Invalid credentials');
+      
+      const payload = { 
+        sub: user[0].id, 
+        email: user[0].email,
+        company_name: user[0].company_name,
+        is_sme: true 
+      };
+      
+      const response = {
+        access_token: this.jwtService.sign(payload),
+        user: { 
+          id: user[0].id, 
+          email: user[0].email,
+          company_name: user[0].company_name,
+          is_sme: true 
+        }
+      };
+      console.log('Sending SME response:', response);
+      return response;
+    }
+
     throw new UnauthorizedException('Invalid credentials');
   }
 
