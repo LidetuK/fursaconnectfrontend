@@ -1,3 +1,4 @@
+// Triggering redeploy: test comment for Railway deployment
 import { Controller, Get } from '@nestjs/common';
 import { AppService } from './app.service';
 
