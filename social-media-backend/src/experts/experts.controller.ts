@@ -21,6 +21,22 @@ export class ExpertsController {
         cb(null, uniqueSuffix + extname(file.originalname));
       },
     }),
+    fileFilter: (req, file, cb) => {
+      const allowedExtensions = ['.pdf', '.doc', '.docx', '.jpg', '.jpeg', '.png'];
+      const allowedMimeTypes = [
+        'application/pdf',
+        'application/msword',
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        'image/jpeg',
+        'image/png',
+      ];
+      const ext = extname(file.originalname).toLowerCase();
+      if (allowedExtensions.includes(ext) && allowedMimeTypes.includes(file.mimetype)) {
+        cb(null, true);
+      } else {
+        cb(new Error('Invalid file type'), false);
+      }
+    },
   }))
   async createExpert(
     @Body() body: Record<string, any>,
