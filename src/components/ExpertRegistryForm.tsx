@@ -29,6 +29,8 @@ import {
   ArrowLeft,
   X
 } from 'lucide-react';
+import { uploadExpertPhotoToSupabase } from '@/lib/uploadExpertPhotoToSupabase';
+import { uploadExpertCertificationsToSupabase } from '@/lib/uploadExpertCertificationsToSupabase';
 
 const expertiseAreas = [
   'Web Development',
@@ -109,56 +111,62 @@ export const ExpertRegistryForm = () => {
     }
     
     try {
-      // Create FormData for file upload
-      const formData = new FormData();
-      
-      // Add text fields
-      formData.append('name', data.name);
-      formData.append('phoneNumber', data.phoneNumber);
-      formData.append('email', data.email);
-      formData.append('gender', data.gender);
-      formData.append('currentlyEmployed', data.currentlyEmployed);
-      formData.append('contractType', data.contractType || '');
-      formData.append('expertiseAreas', JSON.stringify(data.expertiseAreas));
-      formData.append('experience', data.experience);
-      
-      // Add certification files
-      certificationFiles.forEach((file, index) => {
-        formData.append(`certifications`, file);
-      });
-      
-      // Add passport photo
+      // Upload passport photo to Supabase if present
+      let passportPhotoUrl = '';
       if (passportPhoto) {
-        formData.append('passportPhoto', passportPhoto);
+        try {
+          passportPhotoUrl = await uploadExpertPhotoToSupabase(passportPhoto);
+        } catch (uploadErr: any) {
+          toast({ title: 'Photo upload failed', description: uploadErr.message, variant: 'destructive' });
+          return;
+        }
       }
-      
+      // Upload certifications to Supabase if present
+      let certificationUrls: string[] = [];
+      if (certificationFiles.length > 0) {
+        try {
+          certificationUrls = await uploadExpertCertificationsToSupabase(certificationFiles);
+        } catch (uploadErr: any) {
+          toast({ title: 'Certification upload failed', description: uploadErr.message, variant: 'destructive' });
+          return;
+        }
+      }
+      // Prepare payload
+      const payload: any = {
+        name: data.name,
+        phoneNumber: data.phoneNumber,
+        email: data.email,
+        gender: data.gender,
+        currentlyEmployed: data.currentlyEmployed,
+        contractType: data.contractType || '',
+        expertiseAreas: JSON.stringify(data.expertiseAreas),
+        experience: data.experience,
+        certifications: JSON.stringify(certificationUrls),
+        passportPhoto: passportPhotoUrl,
+      };
       // Send to backend
       const response = await fetch('https://premium-promospace-production.up.railway.app/experts', {
         method: 'POST',
-        body: formData,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
       });
-      
       if (!response.ok) {
         const errorData = await response.text();
         console.error('Backend error response:', errorData);
         throw new Error(`Failed to submit application: ${response.status} ${response.statusText}`);
       }
-      
       const result = await response.json();
-      
       console.log('Form submitted:', result);
       toast({
         title: "Registration Successful!",
         description: "Thank you for joining our expert network. We'll review your application and get back to you soon.",
       });
-      
       // Reset form
       form.reset();
       setCertificationFiles([]);
       setPassportPhoto(null);
       setSelectedExpertise([]);
       setCurrentStep(1);
-      
     } catch (error) {
       console.error('Submission error:', error);
       toast({

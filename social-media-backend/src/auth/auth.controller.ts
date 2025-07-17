@@ -1,4 +1,4 @@
-import { Controller, Post, Get, Body, UnauthorizedException, Req, UseInterceptors, UploadedFile, BadRequestException } from '@nestjs/common';
+import { Controller, Post, Get, Body, UnauthorizedException, Req, UseInterceptors, UploadedFile, BadRequestException, Param, Delete } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { DataSource } from 'typeorm';
@@ -140,6 +140,12 @@ export class AuthController {
   async getSmes() {
     const smes = await this.dataSource.query('SELECT id, email, company_name, company_logo FROM smes ORDER BY id DESC');
     return { smes };
+  }
+
+  @Delete('smes/:id')
+  async deleteSme(@Param('id') id: number) {
+    await this.dataSource.query('DELETE FROM smes WHERE id = $1', [id]);
+    return { message: 'SME deleted successfully' };
   }
 
   @Get('me')

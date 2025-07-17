@@ -110,6 +110,17 @@ const AdminDashboard = () => {
     }
   };
 
+  const handleDeleteSme = async (id: number) => {
+    if (!window.confirm('Are you sure you want to delete this SME?')) return;
+    const res = await fetch(`https://premium-promospace-production.up.railway.app/auth/smes/${id}`, { method: 'DELETE' });
+    if (res.ok) {
+      setSmes(smes.filter(sme => sme.id !== id));
+      toast({ title: 'SME deleted' });
+    } else {
+      toast({ title: 'Failed to delete SME', variant: 'destructive' });
+    }
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-50 via-white to-blue-50">
       {/* Header */}
@@ -228,7 +239,7 @@ const AdminDashboard = () => {
                             <div className="flex-shrink-0">
                               {expert.passport_photo_url ? (
                                 <img
-                                  src={`https://premium-promospace-production.up.railway.app/${expert.passport_photo_url.replace('./', '')}`}
+                                  src={expert.passport_photo_url}
                                   alt={`${expert.name}'s photo`}
                                   className="w-16 h-16 rounded-full object-cover border-2 border-gray-200"
                                 />
@@ -293,10 +304,18 @@ const AdminDashboard = () => {
                                 <div className="mt-3">
                                   <p className="text-sm font-medium text-gray-700 mb-1">Certifications:</p>
                                   <div className="flex flex-wrap gap-2">
-                                    {expert.certifications_url.split(',').map((url, index) => (
+                                    {(() => {
+                                      let certs: string[] = [];
+                                      try {
+                                        certs = JSON.parse(expert.certifications_url);
+                                      } catch {
+                                        certs = expert.certifications_url.split(',');
+                                      }
+                                      return certs;
+                                    })().map((url, index) => (
                                       <a
                                         key={index}
-                                        href={`https://premium-promospace-production.up.railway.app/${url.trim().replace('./', '')}`}
+                                        href={url.trim()}
                                         target="_blank"
                                         rel="noopener noreferrer"
                                         className="inline-flex items-center px-2 py-1 text-xs bg-blue-50 text-blue-700 rounded-md hover:bg-blue-100 transition-colors"
@@ -357,7 +376,7 @@ const AdminDashboard = () => {
                         <div className="flex-shrink-0">
                           {sme.company_logo ? (
                             <img
-                              src={`https://premium-promospace-production.up.railway.app/${sme.company_logo.replace('./', '')}`}
+                              src={sme.company_logo}
                               alt={`${sme.company_name} logo`}
                               className="w-16 h-16 rounded-full object-cover border-2 border-gray-200"
                             />
@@ -372,6 +391,12 @@ const AdminDashboard = () => {
                           <h3 className="text-lg font-semibold text-gray-900">{sme.company_name}</h3>
                           <p className="text-sm text-gray-600"><strong>Email:</strong> {sme.email}</p>
                         </div>
+                        <button
+                          onClick={() => handleDeleteSme(sme.id)}
+                          className="ml-4 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg font-semibold shadow transition-all"
+                        >
+                          Delete
+                        </button>
                       </div>
                     ))}
                   </div>
