@@ -37,16 +37,11 @@ export async function getCurrentUser() {
   return data.user;
 }
 
-export async function registerSme({ email, company_name, password, company_logo }: { email: string; company_name: string; password: string; company_logo: File }) {
-  const formData = new FormData();
-  formData.append('email', email);
-  formData.append('company_name', company_name);
-  formData.append('password', password);
-  formData.append('company_logo', company_logo);
-
+export async function registerSme({ email, company_name, password, company_logo }: { email: string; company_name: string; password: string; company_logo: string }) {
   const res = await fetch('https://premium-promospace-production.up.railway.app/auth/register-sme', {
     method: 'POST',
-    body: formData,
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, company_name, password, company_logo }),
     credentials: 'include',
   });
   if (!res.ok) throw new Error((await res.json()).message || 'SME registration failed');

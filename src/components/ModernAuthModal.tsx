@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Loader2, LogIn, UserPlus } from "lucide-react";
 import { registerUser, loginUser, registerSme } from '@/lib/api';
 import { useAuth } from '@/hooks/useAuth';
+import { uploadLogoToSupabase } from '@/lib/uploadToSupabase';
 
 type ModernAuthModalProps = {
   open: boolean;
@@ -45,7 +46,16 @@ const ModernAuthModal: React.FC<ModernAuthModalProps> = ({
           setLoading(false);
           return;
         }
-        await registerSme({ email: email.trim(), company_name: companyName.trim(), password: password.trim(), company_logo: companyLogo });
+        // Upload logo to Supabase Storage
+        let logoUrl = '';
+        try {
+          logoUrl = await uploadLogoToSupabase(companyLogo);
+        } catch (uploadErr: any) {
+          toast({ title: 'Logo upload failed', description: uploadErr.message, variant: 'destructive' });
+          setLoading(false);
+          return;
+        }
+        await registerSme({ email: email.trim(), company_name: companyName.trim(), password: password.trim(), company_logo: logoUrl });
         toast({ title: 'SME account created!', description: 'Registration successful. You can now sign in.' });
         setTab('signin');
         setLoading(false);

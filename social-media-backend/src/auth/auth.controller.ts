@@ -116,31 +116,11 @@ export class AuthController {
   }
 
   @Post('register-sme')
-  @UseInterceptors(FileInterceptor('company_logo', {
-    storage: diskStorage({
-      destination: './uploads/smes',
-      filename: (req, file, cb) => {
-        const ext = path.extname(file.originalname);
-        const unique = Date.now() + '-' + Math.round(Math.random() * 1e9);
-        cb(null, unique + ext);
-      },
-    }),
-    fileFilter: (req, file, cb) => {
-      const allowed = ['.png', '.jpg', '.jpeg'];
-      const ext = path.extname(file.originalname).toLowerCase();
-      if (!allowed.includes(ext)) {
-        return cb(new BadRequestException('Only PNG, JPG, and JPEG files are allowed'), false);
-      }
-      cb(null, true);
-    },
-    limits: { fileSize: 5 * 1024 * 1024 }, // 5MB max
-  }))
   async registerSme(
-    @Body() body: { email: string; company_name: string; password: string },
-    @UploadedFile() file: Express.Multer.File
+    @Body() body: { email: string; company_name: string; password: string; company_logo: string }
   ) {
-    const { email, company_name, password } = body;
-    if (!email || !company_name || !password || !file) {
+    const { email, company_name, password, company_logo } = body;
+    if (!email || !company_name || !password || !company_logo) {
       throw new BadRequestException('All fields are required, including company_logo');
     }
     // Check if SME already exists
@@ -149,10 +129,9 @@ export class AuthController {
       throw new BadRequestException('Email already registered');
     }
     const hashed = await bcrypt.hash(password, 10);
-    const logoPath = file.path.replace(/\\/g, '/');
     await this.dataSource.query(
       'INSERT INTO smes (email, company_name, password, company_logo) VALUES ($1, $2, $3, $4)',
-      [email, company_name, hashed, logoPath]
+      [email, company_name, hashed, company_logo]
     );
     return { message: 'SME registration successful' };
   }
