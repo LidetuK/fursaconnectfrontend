@@ -157,6 +157,12 @@ export class AuthController {
     return { message: 'SME registration successful' };
   }
 
+  @Get('smes')
+  async getSmes() {
+    const smes = await this.dataSource.query('SELECT id, email, company_name, company_logo FROM smes ORDER BY id DESC');
+    return { smes };
+  }
+
   @Get('me')
   async getCurrentUser(@Req() req: any) {
     try {

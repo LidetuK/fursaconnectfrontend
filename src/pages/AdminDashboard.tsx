@@ -23,11 +23,19 @@ interface Expert {
   created_at: string;
 }
 
+interface SME {
+  id: number;
+  email: string;
+  company_name: string;
+  company_logo?: string;
+}
+
 const AdminDashboard = () => {
   const { user, signOut } = useAuth();
   const { toast } = useToast();
   const [loading, setLoading] = useState(true);
   const [experts, setExperts] = useState<Expert[]>([]);
+  const [smes, setSmes] = useState<SME[]>([]);
 
   useEffect(() => {
     if (user) {
@@ -41,6 +49,10 @@ const AdminDashboard = () => {
       const response = await fetch('https://premium-promospace-production.up.railway.app/experts');
       const data = await response.json();
       setExperts(data.experts || []);
+      // Load SMEs
+      const smesRes = await fetch('https://premium-promospace-production.up.railway.app/auth/smes');
+      const smesData = await smesRes.json();
+      setSmes(smesData.smes || []);
     } catch (error: any) {
       console.error('Error loading admin data:', error.message);
       toast({
@@ -131,7 +143,7 @@ const AdminDashboard = () => {
           <TabsList className="grid w-full grid-cols-4">
             <TabsTrigger value="overview">Overview</TabsTrigger>
             <TabsTrigger value="experts">Experts</TabsTrigger>
-            <TabsTrigger value="users">Users</TabsTrigger>
+            <TabsTrigger value="smes">SMEs</TabsTrigger>
             <TabsTrigger value="analytics">Analytics</TabsTrigger>
           </TabsList>
 
@@ -322,20 +334,48 @@ const AdminDashboard = () => {
             </Card>
           </TabsContent>
           
-          <TabsContent value="users" className="space-y-6">
+          <TabsContent value="smes" className="space-y-6">
             <Card>
               <CardHeader>
-                <CardTitle>User Management</CardTitle>
+                <CardTitle>Registered SMEs</CardTitle>
                 <CardDescription>
-                  Manage system users (coming soon)
+                  View and manage registered SMEs
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="text-center py-8">
-                  <Users className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-                  <h3 className="text-lg font-medium text-gray-900 mb-2">User management coming soon</h3>
-                  <p className="text-gray-500">This feature will be available in the next update.</p>
-                </div>
+                {smes.length === 0 ? (
+                  <div className="text-center py-8">
+                    <Users className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+                    <h3 className="text-lg font-medium text-gray-900 mb-2">No SMEs found</h3>
+                    <p className="text-gray-500">SMEs will appear here once they register.</p>
+                  </div>
+                ) : (
+                  <div className="space-y-6">
+                    {smes.map((sme) => (
+                      <div key={sme.id} className="bg-white border rounded-lg p-6 shadow-sm flex items-center gap-6">
+                        {/* SME Logo */}
+                        <div className="flex-shrink-0">
+                          {sme.company_logo ? (
+                            <img
+                              src={`https://premium-promospace-production.up.railway.app/${sme.company_logo.replace('./', '')}`}
+                              alt={`${sme.company_name} logo`}
+                              className="w-16 h-16 rounded-full object-cover border-2 border-gray-200"
+                            />
+                          ) : (
+                            <div className="w-16 h-16 rounded-full bg-gray-200 flex items-center justify-center">
+                              <Users className="w-8 h-8 text-gray-400" />
+                            </div>
+                          )}
+                        </div>
+                        {/* SME Details */}
+                        <div className="flex-1 min-w-0">
+                          <h3 className="text-lg font-semibold text-gray-900">{sme.company_name}</h3>
+                          <p className="text-sm text-gray-600"><strong>Email:</strong> {sme.email}</p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </CardContent>
             </Card>
           </TabsContent>
