@@ -74,6 +74,7 @@ export const ExpertRegistryForm = () => {
   const certificationInputRef = useRef<HTMLInputElement>(null);
   const photoInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
+  const [submitting, setSubmitting] = useState(false);
   
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
@@ -95,6 +96,8 @@ export const ExpertRegistryForm = () => {
   const progress = (currentStep / totalSteps) * 100;
 
   const onSubmit = async (data: FormData) => {
+    if (submitting) return; // Prevent duplicate submissions
+    setSubmitting(true);
     console.log('Form submission triggered at step:', currentStep);
     console.log('Form data:', data);
     console.log('Form errors:', form.formState.errors);
@@ -107,6 +110,7 @@ export const ExpertRegistryForm = () => {
         description: "Please fill in all required fields correctly.",
         variant: "destructive",
       });
+      setSubmitting(false);
       return;
     }
     
@@ -117,7 +121,8 @@ export const ExpertRegistryForm = () => {
         try {
           passportPhotoUrl = await uploadExpertPhotoToSupabase(passportPhoto);
         } catch (uploadErr: any) {
-          toast({ title: 'Photo upload failed', description: uploadErr.message, variant: 'destructive' });
+          toast({ title: 'Photo upload failed', description: uploadErr.message || 'Could not upload photo. Please try again.', variant: 'destructive' });
+          setSubmitting(false);
           return;
         }
       }
@@ -127,7 +132,8 @@ export const ExpertRegistryForm = () => {
         try {
           certificationUrls = await uploadExpertCertificationsToSupabase(certificationFiles);
         } catch (uploadErr: any) {
-          toast({ title: 'Certification upload failed', description: uploadErr.message, variant: 'destructive' });
+          toast({ title: 'Certification upload failed', description: uploadErr.message || 'Could not upload certifications. Please try again.', variant: 'destructive' });
+          setSubmitting(false);
           return;
         }
       }
@@ -151,9 +157,18 @@ export const ExpertRegistryForm = () => {
         body: JSON.stringify(payload),
       });
       if (!response.ok) {
-        const errorData = await response.text();
-        console.error('Backend error response:', errorData);
-        throw new Error(`Failed to submit application: ${response.status} ${response.statusText}`);
+        let errorMsg = 'Registration failed. Please try again.';
+        try {
+          const errorData = await response.json();
+          errorMsg = errorData.message || errorMsg;
+        } catch (e) {
+          // fallback to text
+          const errorText = await response.text();
+          if (errorText) errorMsg = errorText;
+        }
+        toast({ title: 'Registration Failed', description: errorMsg, variant: 'destructive' });
+        setSubmitting(false);
+        return;
       }
       const result = await response.json();
       console.log('Form submitted:', result);
@@ -167,13 +182,14 @@ export const ExpertRegistryForm = () => {
       setPassportPhoto(null);
       setSelectedExpertise([]);
       setCurrentStep(1);
-    } catch (error) {
-      console.error('Submission error:', error);
+      setSubmitting(false);
+    } catch (error: any) {
       toast({
         title: "Registration Failed",
-        description: "There was an error submitting your application. Please try again.",
+        description: error?.message || "There was an error submitting your application. Please try again.",
         variant: "destructive",
       });
+      setSubmitting(false);
     }
   };
 
@@ -691,6 +707,7 @@ export const ExpertRegistryForm = () => {
                     console.log('Form is valid:', form.formState.isValid);
                     console.log('Form errors:', form.formState.errors);
                   }}
+                  disabled={submitting}
                 >
                   <CheckCircle2 className="w-4 h-4" />
                   Submit Application
