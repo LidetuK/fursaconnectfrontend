@@ -4,14 +4,14 @@ import { Carousel, CarouselContent, CarouselItem } from "@/components/ui/carouse
 
 const clients = [
   {
-    name: "AJUA",
+    name: "Awash Group",
     logo: "https://res.cloudinary.com/dkzw06zke/image/upload/v1748200778/005c2338-6679-411a-af23-e02de20353f4_m3aeb1.jpg",
-    industry: "Technology"
+    industry: "Logistics"
   },
   {
-    name: "Cargo AWASH",
+    name: "Red Communication",
     logo: "https://res.cloudinary.com/dkzw06zke/image/upload/v1748200778/0c24431c-e0c2-4b4a-affb-9c41424f9cf4_gydy0x.jpg",
-    industry: "Logistics"
+    industry: "Marketing"
   },
   {
     name: "Maheder Foods",

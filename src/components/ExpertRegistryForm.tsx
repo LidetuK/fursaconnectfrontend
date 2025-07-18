@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -6,11 +6,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
-import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { useToast } from '@/hooks/use-toast';
 import { 
@@ -21,180 +18,117 @@ import {
   Briefcase, 
   Code, 
   Upload, 
-  Calendar,
-  Camera,
-  Star,
-  CheckCircle2,
-  ArrowRight,
-  ArrowLeft,
-  X
+  Camera, 
+  Star, 
+  ArrowLeft, 
+  ArrowRight, 
+  CheckCircle2, 
+  X 
 } from 'lucide-react';
 import { uploadExpertPhotoToSupabase } from '@/lib/uploadExpertPhotoToSupabase';
 import { uploadExpertCertificationsToSupabase } from '@/lib/uploadExpertCertificationsToSupabase';
 
-const expertiseAreas = [
-  'Web Development',
-  'Mobile App Development', 
-  'Graphic Design',
-  'UI/UX Design',
-  'Google Ads',
-  'Meta Ads',
-  'TikTok Ads',
-  'Email Marketing',
-  'Cybersecurity',
-  'Data Analysis',
-  'Photography',
-  'Videography',
-  'Video Production',
-  'Software Development'
-];
-
+// Form schema
 const formSchema = z.object({
-  name: z.string().min(2, 'Name must be at least 2 characters'),
-  phoneNumber: z.string().min(10, 'Please enter a valid phone number'),
-  email: z.string().email('Please enter a valid email address'),
-  gender: z.enum(['male', 'female'], { required_error: 'Please select your gender' }),
-  currentlyEmployed: z.enum(['yes', 'no'], { required_error: 'Please select employment status' }),
+  name: z.string().min(1, 'Name is required'),
+  phoneNumber: z.string().min(1, 'Phone number is required'),
+  email: z.string().email('Valid email is required'),
+  gender: z.enum(['male', 'female']),
+  currentlyEmployed: z.enum(['yes', 'no']),
   contractType: z.string().optional(),
-  expertiseAreas: z.array(z.string()).min(1, 'Please select at least one area of expertise'),
-  experience: z.enum(['less-than-1', '1-3', '4-5', '6-plus'], { required_error: 'Please select your experience level' }),
-  certifications: z.any().optional(),
-  passportPhoto: z.any().optional(),
+  expertiseAreas: z.array(z.string()).min(1, 'At least one expertise area is required'),
+  experience: z.enum(['less-than-1', '1-3', '4-5', '6-plus']),
 });
 
 type FormData = z.infer<typeof formSchema>;
 
+const expertiseAreas = [
+  'Web Development', 'Mobile Development', 'UI/UX Design', 'Digital Marketing',
+  'Content Creation', 'SEO', 'Social Media Management', 'Data Analysis',
+  'Graphic Design', 'Video Editing', 'E-commerce', 'Project Management'
+];
+
 export const ExpertRegistryForm = () => {
+  const { toast } = useToast();
   const [currentStep, setCurrentStep] = useState(1);
-  const [selectedExpertise, setSelectedExpertise] = useState<string[]>([]);
+  const [submitting, setSubmitting] = useState(false);
+  
+  // Separate state for each step to prevent corruption
+  const [step1Data, setStep1Data] = useState({
+    name: '',
+    phoneNumber: '',
+    email: '',
+    gender: '' as 'male' | 'female' | ''
+  });
+  
+  const [step2Data, setStep2Data] = useState({
+    currentlyEmployed: '' as 'yes' | 'no' | '',
+    contractType: ''
+  });
+  
+  const [step3Data, setStep3Data] = useState({
+    expertiseAreas: [] as string[],
+    experience: '' as 'less-than-1' | '1-3' | '4-5' | '6-plus' | ''
+  });
+  
   const [certificationFiles, setCertificationFiles] = useState<File[]>([]);
   const [passportPhoto, setPassportPhoto] = useState<File | null>(null);
   const [isDragOver, setIsDragOver] = useState(false);
   const [isPhotoDragOver, setIsPhotoDragOver] = useState(false);
+  
   const certificationInputRef = useRef<HTMLInputElement>(null);
   const photoInputRef = useRef<HTMLInputElement>(null);
-  const { toast } = useToast();
-  const [submitting, setSubmitting] = useState(false);
-  
-  const form = useForm<FormData>({
-    resolver: zodResolver(formSchema),
-    defaultValues: {
-      name: '',
-      phoneNumber: '',
-      email: '',
-      gender: undefined,
-      currentlyEmployed: undefined,
-      contractType: '',
-      expertiseAreas: [],
-      experience: undefined,
-      certifications: undefined,
-      passportPhoto: undefined,
-    },
-  });
 
   const totalSteps = 4;
   const progress = (currentStep / totalSteps) * 100;
 
-  const onSubmit = async (data: FormData) => {
-    if (submitting) return; // Prevent duplicate submissions
-    setSubmitting(true);
-    console.log('Form submission triggered at step:', currentStep);
-    console.log('Form data:', data);
-    console.log('Form errors:', form.formState.errors);
-    
-    // Check if form is valid
-    if (!form.formState.isValid) {
-      console.log('Form is not valid:', form.formState.errors);
-      toast({
-        title: "Form Validation Error",
-        description: "Please fill in all required fields correctly.",
-        variant: "destructive",
-      });
-      setSubmitting(false);
-      return;
+  // Validation functions for each step
+  const validateStep1 = () => {
+    if (!step1Data.name) return 'Name is required';
+    if (!step1Data.phoneNumber) return 'Phone number is required';
+    if (!step1Data.email) return 'Email is required';
+    if (!step1Data.gender) return 'Gender is required';
+    return null;
+  };
+
+  const validateStep2 = () => {
+    if (!step2Data.currentlyEmployed) return 'Employment status is required';
+    if (step2Data.currentlyEmployed === 'yes' && !step2Data.contractType) {
+      return 'Contract type is required';
     }
-    
-    try {
-      // Upload passport photo to Supabase if present
-      let passportPhotoUrl = '';
-      if (passportPhoto) {
-        try {
-          passportPhotoUrl = await uploadExpertPhotoToSupabase(passportPhoto);
-        } catch (uploadErr: any) {
-          toast({ title: 'Photo upload failed', description: uploadErr.message || 'Could not upload photo. Please try again.', variant: 'destructive' });
-          setSubmitting(false);
-          return;
-        }
-      }
-      // Upload certifications to Supabase if present
-      let certificationUrls: string[] = [];
-      if (certificationFiles.length > 0) {
-        try {
-          certificationUrls = await uploadExpertCertificationsToSupabase(certificationFiles);
-        } catch (uploadErr: any) {
-          toast({ title: 'Certification upload failed', description: uploadErr.message || 'Could not upload certifications. Please try again.', variant: 'destructive' });
-          setSubmitting(false);
-          return;
-        }
-      }
-      // Prepare payload
-      const payload: any = {
-        name: data.name,
-        phoneNumber: data.phoneNumber,
-        email: data.email,
-        gender: data.gender,
-        currentlyEmployed: data.currentlyEmployed,
-        contractType: data.contractType || '',
-        expertiseAreas: JSON.stringify(data.expertiseAreas),
-        experience: data.experience,
-        certifications: JSON.stringify(certificationUrls),
-        passportPhoto: passportPhotoUrl,
-      };
-      // Send to backend
-      const response = await fetch('https://premium-promospace-production.up.railway.app/experts', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
-      if (!response.ok) {
-        let errorMsg = 'Registration failed. Please try again.';
-        try {
-          const errorData = await response.json();
-          errorMsg = errorData.message || errorMsg;
-        } catch (e) {
-          // fallback to text
-          const errorText = await response.text();
-          if (errorText) errorMsg = errorText;
-        }
-        toast({ title: 'Registration Failed', description: errorMsg, variant: 'destructive' });
-        setSubmitting(false);
-        return;
-      }
-      const result = await response.json();
-      console.log('Form submitted:', result);
-      toast({
-        title: "Registration Successful!",
-        description: "Thank you for joining our expert network. We'll review your application and get back to you soon.",
-      });
-      // Reset form
-      form.reset();
-      setCertificationFiles([]);
-      setPassportPhoto(null);
-      setSelectedExpertise([]);
-      setCurrentStep(1);
-      setSubmitting(false);
-    } catch (error: any) {
-      toast({
-        title: "Registration Failed",
-        description: error?.message || "There was an error submitting your application. Please try again.",
-        variant: "destructive",
-      });
-      setSubmitting(false);
-    }
+    return null;
+  };
+
+  const validateStep3 = () => {
+    if (step3Data.expertiseAreas.length === 0) return 'At least one expertise area is required';
+    if (!step3Data.experience) return 'Experience level is required';
+    return null;
   };
 
   const nextStep = () => {
-    console.log('Next step clicked, current step:', currentStep);
+    let error = null;
+    
+    switch (currentStep) {
+      case 1:
+        error = validateStep1();
+        break;
+      case 2:
+        error = validateStep2();
+        break;
+      case 3:
+        error = validateStep3();
+        break;
+    }
+    
+    if (error) {
+      toast({
+        title: "Incomplete Information",
+        description: error,
+        variant: "destructive",
+      });
+      return;
+    }
+    
     if (currentStep < totalSteps) {
       setCurrentStep(currentStep + 1);
     }
@@ -206,37 +140,36 @@ export const ExpertRegistryForm = () => {
     }
   };
 
-
-
-  const handleFormKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter' && currentStep < totalSteps) {
-      e.preventDefault();
-      nextStep();
-    }
-  };
-
   const handleExpertiseChange = (area: string, checked: boolean) => {
-    const current = form.getValues('expertiseAreas');
-    if (checked) {
-      form.setValue('expertiseAreas', [...current, area]);
-      setSelectedExpertise([...selectedExpertise, area]);
-    } else {
-      form.setValue('expertiseAreas', current.filter(item => item !== area));
-      setSelectedExpertise(selectedExpertise.filter(item => item !== area));
-    }
+    setStep3Data(prev => ({
+      ...prev,
+      expertiseAreas: checked 
+        ? [...prev.expertiseAreas, area]
+        : prev.expertiseAreas.filter(a => a !== area)
+    }));
   };
 
-  // File handling functions
   const handleCertificationFiles = (files: FileList | null) => {
-    if (files) {
-      const newFiles = Array.from(files);
-      setCertificationFiles(prev => [...prev, ...newFiles]);
-    }
+    if (!files) return;
+    
+    const newFiles = Array.from(files).filter(file => {
+      const validTypes = ['.pdf', '.doc', '.docx', '.jpg', '.jpeg', '.png'];
+      const fileExtension = '.' + file.name.split('.').pop()?.toLowerCase();
+      return validTypes.includes(fileExtension);
+    });
+    
+    setCertificationFiles(prev => [...prev, ...newFiles]);
   };
 
   const handlePassportPhoto = (files: FileList | null) => {
-    if (files && files.length > 0) {
-      setPassportPhoto(files[0]);
+    if (!files || files.length === 0) return;
+    
+    const file = files[0];
+    const validTypes = ['.jpg', '.jpeg', '.png'];
+    const fileExtension = '.' + file.name.split('.').pop()?.toLowerCase();
+    
+    if (validTypes.includes(fileExtension)) {
+      setPassportPhoto(file);
     }
   };
 
@@ -246,9 +179,6 @@ export const ExpertRegistryForm = () => {
 
   const removePassportPhoto = () => {
     setPassportPhoto(null);
-    if (photoInputRef.current) {
-      photoInputRef.current.value = '';
-    }
   };
 
   const handleDragOver = (e: React.DragEvent, isPhoto: boolean = false) => {
@@ -282,6 +212,94 @@ export const ExpertRegistryForm = () => {
     }
   };
 
+  const onSubmit = async () => {
+    if (submitting) return;
+    setSubmitting(true);
+    
+    try {
+      // Upload passport photo to Supabase if present
+      let passportPhotoUrl = '';
+      if (passportPhoto) {
+        try {
+          passportPhotoUrl = await uploadExpertPhotoToSupabase(passportPhoto);
+        } catch (uploadErr: any) {
+          toast({ title: 'Photo upload failed', description: uploadErr.message || 'Could not upload photo. Please try again.', variant: 'destructive' });
+          setSubmitting(false);
+          return;
+        }
+      }
+      
+      // Upload certifications to Supabase if present
+      let certificationUrls: string[] = [];
+      if (certificationFiles.length > 0) {
+        try {
+          certificationUrls = await uploadExpertCertificationsToSupabase(certificationFiles);
+        } catch (uploadErr: any) {
+          toast({ title: 'Certification upload failed', description: uploadErr.message || 'Could not upload certifications. Please try again.', variant: 'destructive' });
+          setSubmitting(false);
+          return;
+        }
+      }
+      
+      // Prepare payload
+      const payload = {
+        name: step1Data.name,
+        phoneNumber: step1Data.phoneNumber,
+        email: step1Data.email,
+        gender: step1Data.gender,
+        currentlyEmployed: step2Data.currentlyEmployed,
+        contractType: step2Data.contractType || '',
+        expertiseAreas: JSON.stringify(step3Data.expertiseAreas),
+        experience: step3Data.experience,
+        certifications: JSON.stringify(certificationUrls),
+        passportPhoto: passportPhotoUrl,
+      };
+      
+      // Send to backend
+      const response = await fetch('https://premium-promospace-production.up.railway.app/experts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      
+      if (!response.ok) {
+        let errorMsg = 'Registration failed. Please try again.';
+        try {
+          const errorData = await response.json();
+          errorMsg = errorData.message || errorMsg;
+        } catch (e) {
+          const errorText = await response.text();
+          if (errorText) errorMsg = errorText;
+        }
+        toast({ title: 'Registration Failed', description: errorMsg, variant: 'destructive' });
+        setSubmitting(false);
+        return;
+      }
+      
+      const result = await response.json();
+      toast({
+        title: "Registration Successful!",
+        description: "Thank you for joining our expert network. We'll review your application and get back to you soon.",
+      });
+      
+      // Reset form
+      setStep1Data({ name: '', phoneNumber: '', email: '', gender: '' });
+      setStep2Data({ currentlyEmployed: '', contractType: '' });
+      setStep3Data({ expertiseAreas: [], experience: '' });
+      setCertificationFiles([]);
+      setPassportPhoto(null);
+      setCurrentStep(1);
+      setSubmitting(false);
+    } catch (error: any) {
+      toast({
+        title: "Registration Failed",
+        description: error?.message || "There was an error submitting your application. Please try again.",
+        variant: "destructive",
+      });
+      setSubmitting(false);
+    }
+  };
+
   const renderStep = () => {
     switch (currentStep) {
       case 1:
@@ -294,87 +312,66 @@ export const ExpertRegistryForm = () => {
             </div>
             
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <FormField
-                control={form.control}
-                name="name"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className="flex items-center gap-2">
-                      <User className="w-4 h-4" />
-                      Full Name *
-                    </FormLabel>
-                    <FormControl>
-                      <Input placeholder="Enter your full name" {...field} className="h-12" />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+              <div>
+                <Label className="flex items-center gap-2">
+                  <User className="w-4 h-4" />
+                  Full Name *
+                </Label>
+                <Input 
+                  placeholder="Enter your full name" 
+                  value={step1Data.name}
+                  onChange={(e) => setStep1Data(prev => ({ ...prev, name: e.target.value }))}
+                  className="h-12 mt-2"
+                />
+              </div>
 
-              <FormField
-                control={form.control}
-                name="phoneNumber"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className="flex items-center gap-2">
-                      <Phone className="w-4 h-4" />
-                      Phone Number *
-                    </FormLabel>
-                    <FormControl>
-                      <Input placeholder="Enter your phone number" {...field} className="h-12" />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
+              <div>
+                <Label className="flex items-center gap-2">
+                  <Phone className="w-4 h-4" />
+                  Phone Number *
+                </Label>
+                <Input 
+                  placeholder="Enter your phone number" 
+                  value={step1Data.phoneNumber}
+                  onChange={(e) => setStep1Data(prev => ({ ...prev, phoneNumber: e.target.value }))}
+                  className="h-12 mt-2"
+                />
+              </div>
+            </div>
+
+            <div>
+              <Label className="flex items-center gap-2">
+                <Mail className="w-4 h-4" />
+                Email Address *
+              </Label>
+              <Input 
+                placeholder="Enter your email address" 
+                value={step1Data.email}
+                onChange={(e) => setStep1Data(prev => ({ ...prev, email: e.target.value }))}
+                className="h-12 mt-2"
               />
             </div>
 
-            <FormField
-              control={form.control}
-              name="email"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel className="flex items-center gap-2">
-                    <Mail className="w-4 h-4" />
-                    Email Address *
-                  </FormLabel>
-                  <FormControl>
-                    <Input placeholder="Enter your email address" {...field} className="h-12" />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <FormField
-              control={form.control}
-              name="gender"
-              render={({ field }) => (
-                <FormItem className="space-y-3">
-                  <FormLabel className="flex items-center gap-2">
-                    <Users className="w-4 h-4" />
-                    Gender *
-                  </FormLabel>
-                  <FormControl>
-                    <RadioGroup
-                      onValueChange={field.onChange}
-                      defaultValue={field.value}
-                      className="flex gap-6"
-                    >
-                      <div className="flex items-center space-x-2">
-                        <RadioGroupItem value="male" id="male" />
-                        <Label htmlFor="male">Male</Label>
-                      </div>
-                      <div className="flex items-center space-x-2">
-                        <RadioGroupItem value="female" id="female" />
-                        <Label htmlFor="female">Female</Label>
-                      </div>
-                    </RadioGroup>
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+            <div className="space-y-3">
+              <Label className="flex items-center gap-2">
+                <Users className="w-4 h-4" />
+                Gender *
+              </Label>
+              <RadioGroup
+                value={step1Data.gender}
+                onValueChange={(value: 'male' | 'female') => setStep1Data(prev => ({ ...prev, gender: value }))}
+                className="flex gap-6"
+              >
+                <div className="flex items-center space-x-2">
+                  <RadioGroupItem value="male" id="gender-male" />
+                  <Label htmlFor="gender-male">Male</Label>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <RadioGroupItem value="female" id="gender-female" />
+                  <Label htmlFor="gender-female">Female</Label>
+                </div>
+              </RadioGroup>
+            </div>
           </div>
         );
 
@@ -387,58 +384,50 @@ export const ExpertRegistryForm = () => {
               <p className="text-muted-foreground">Tell us about your current work situation</p>
             </div>
 
-            <FormField
-              control={form.control}
-              name="currentlyEmployed"
-              render={({ field }) => (
-                <FormItem className="space-y-3">
-                  <FormLabel className="text-lg">Are you currently employed? *</FormLabel>
-                  <FormControl>
-                    <RadioGroup
-                      onValueChange={field.onChange}
-                      defaultValue={field.value}
-                      className="flex gap-6"
-                    >
-                      <div className="flex items-center space-x-2">
-                        <RadioGroupItem value="yes" id="employed-yes" />
-                        <Label htmlFor="employed-yes">Yes</Label>
-                      </div>
-                      <div className="flex items-center space-x-2">
-                        <RadioGroupItem value="no" id="employed-no" />
-                        <Label htmlFor="employed-no">No</Label>
-                      </div>
-                    </RadioGroup>
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+            <div className="space-y-3">
+              <Label className="text-lg">Are you currently employed? *</Label>
+              <RadioGroup
+                value={step2Data.currentlyEmployed}
+                onValueChange={(value: 'yes' | 'no') => setStep2Data(prev => ({ ...prev, currentlyEmployed: value }))}
+                className="flex gap-6"
+              >
+                <div className="flex items-center space-x-2">
+                  <RadioGroupItem value="yes" id="employed-yes" />
+                  <Label htmlFor="employed-yes">Yes</Label>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <RadioGroupItem value="no" id="employed-no" />
+                  <Label htmlFor="employed-no">No</Label>
+                </div>
+              </RadioGroup>
+            </div>
 
-            {form.watch('currentlyEmployed') === 'yes' && (
-              <FormField
-                control={form.control}
-                name="contractType"
-                render={({ field }) => (
-                  <FormItem className="space-y-3">
-                    <FormLabel className="text-lg">What is your contract type? *</FormLabel>
-                    <FormControl>
-                      <RadioGroup
-                        onValueChange={field.onChange}
-                        defaultValue={field.value}
-                        className="grid grid-cols-2 gap-4"
-                      >
-                        {['Freelance/Contract', 'Part-time', 'Full-time', 'None of the Above'].map((type) => (
-                          <div key={type} className="flex items-center space-x-2">
-                            <RadioGroupItem value={type.toLowerCase().replace(/\s+/g, '-')} id={type} />
-                            <Label htmlFor={type}>{type}</Label>
-                          </div>
-                        ))}
-                      </RadioGroup>
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+            {step2Data.currentlyEmployed === 'yes' && (
+              <div className="space-y-3">
+                <Label className="text-lg">What is your contract type? *</Label>
+                <RadioGroup
+                  value={step2Data.contractType}
+                  onValueChange={(value) => setStep2Data(prev => ({ ...prev, contractType: value }))}
+                  className="grid grid-cols-2 gap-4"
+                >
+                  <div className="flex items-center space-x-2">
+                    <RadioGroupItem value="freelance" id="contract-freelance" />
+                    <Label htmlFor="contract-freelance">Freelance/Contract</Label>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <RadioGroupItem value="part-time" id="contract-part-time" />
+                    <Label htmlFor="contract-part-time">Part-time</Label>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <RadioGroupItem value="full-time" id="contract-full-time" />
+                    <Label htmlFor="contract-full-time">Full-time</Label>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <RadioGroupItem value="none" id="contract-none" />
+                    <Label htmlFor="contract-none">None of the Above</Label>
+                  </div>
+                </RadioGroup>
+              </div>
             )}
           </div>
         );
@@ -452,66 +441,55 @@ export const ExpertRegistryForm = () => {
               <p className="text-muted-foreground">Showcase your digital skills</p>
             </div>
 
-            <FormField
-              control={form.control}
-              name="expertiseAreas"
-              render={() => (
-                <FormItem>
-                  <FormLabel className="text-lg">Primary areas of digital expertise *</FormLabel>
-                  <div className="grid grid-cols-2 md:grid-cols-3 gap-3 mt-4">
-                    {expertiseAreas.map((area) => (
-                      <div key={area} className="flex items-center space-x-2">
-                        <Checkbox
-                          id={area}
-                          checked={selectedExpertise.includes(area)}
-                          onCheckedChange={(checked) => handleExpertiseChange(area, checked as boolean)}
-                        />
-                        <Label 
-                          htmlFor={area} 
-                          className="text-sm cursor-pointer hover:text-primary transition-colors"
-                        >
-                          {area}
-                        </Label>
-                      </div>
-                    ))}
-                  </div>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <FormField
-              control={form.control}
-              name="experience"
-              render={({ field }) => (
-                <FormItem className="space-y-3">
-                  <FormLabel className="flex items-center gap-2 text-lg">
-                    <Calendar className="w-4 h-4" />
-                    Years of experience in your field *
-                  </FormLabel>
-                  <FormControl>
-                    <RadioGroup
-                      onValueChange={field.onChange}
-                      defaultValue={field.value}
-                      className="grid grid-cols-2 gap-4"
+            <div>
+              <Label className="text-lg">Primary areas of digital expertise *</Label>
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-3 mt-4">
+                {expertiseAreas.map((area) => (
+                  <div key={area} className="flex items-center space-x-2">
+                    <Checkbox
+                      id={area}
+                      checked={step3Data.expertiseAreas.includes(area)}
+                      onCheckedChange={(checked) => handleExpertiseChange(area, checked as boolean)}
+                    />
+                    <Label 
+                      htmlFor={area} 
+                      className="text-sm cursor-pointer hover:text-primary transition-colors"
                     >
-                      {[
-                        { value: 'less-than-1', label: 'Less than 1 year' },
-                        { value: '1-3', label: '1-3 years' },
-                        { value: '4-5', label: '4-5 years' },
-                        { value: '6-plus', label: '6+ years' }
-                      ].map((option) => (
-                        <div key={option.value} className="flex items-center space-x-2">
-                          <RadioGroupItem value={option.value} id={option.value} />
-                          <Label htmlFor={option.value}>{option.label}</Label>
-                        </div>
-                      ))}
-                    </RadioGroup>
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+                      {area}
+                    </Label>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="space-y-3">
+              <Label className="flex items-center gap-2 text-lg">
+                <Code className="w-4 h-4" />
+                Years of experience in your field *
+              </Label>
+              <RadioGroup
+                value={step3Data.experience}
+                onValueChange={(value: 'less-than-1' | '1-3' | '4-5' | '6-plus') => setStep3Data(prev => ({ ...prev, experience: value }))}
+                className="grid grid-cols-2 gap-4"
+              >
+                <div className="flex items-center space-x-2">
+                  <RadioGroupItem value="less-than-1" id="exp-less-than-1" />
+                  <Label htmlFor="exp-less-than-1">Less than 1 year</Label>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <RadioGroupItem value="1-3" id="exp-1-3" />
+                  <Label htmlFor="exp-1-3">1-3 years</Label>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <RadioGroupItem value="4-5" id="exp-4-5" />
+                  <Label htmlFor="exp-4-5">4-5 years</Label>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <RadioGroupItem value="6-plus" id="exp-6-plus" />
+                  <Label htmlFor="exp-6-plus">6+ years</Label>
+                </div>
+              </RadioGroup>
+            </div>
           </div>
         );
 
@@ -661,9 +639,8 @@ export const ExpertRegistryForm = () => {
       </CardHeader>
 
       <CardContent className="px-8 pb-8">
-        <Form {...form}>
-          {currentStep < totalSteps ? (
-            <div className="space-y-8">
+        {currentStep < totalSteps ? (
+          <div className="space-y-8">
             {renderStep()}
             <div className="flex justify-between pt-6 border-t border-border">
               <Button
@@ -676,46 +653,41 @@ export const ExpertRegistryForm = () => {
                 <ArrowLeft className="w-4 h-4" />
                 Previous
               </Button>
-                <Button
-                  type="button"
-                  onClick={nextStep}
-                  className="flex items-center gap-2"
-                >
-                  Next
-                  <ArrowRight className="w-4 h-4" />
-                </Button>
-              </div>
+              <Button
+                type="button"
+                onClick={nextStep}
+                className="flex items-center gap-2"
+              >
+                Next
+                <ArrowRight className="w-4 h-4" />
+              </Button>
             </div>
-          ) : (
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-              {renderStep()}
-              <div className="flex justify-between pt-6 border-t border-border">
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={prevStep}
-                  className="flex items-center gap-2"
-                >
-                  <ArrowLeft className="w-4 h-4" />
-                  Previous
-                </Button>
-                <Button
-                  type="submit"
-                  className="flex items-center gap-2 bg-primary hover:bg-primary/90"
-                  onClick={() => {
-                    console.log('Submit button clicked at step:', currentStep);
-                    console.log('Form is valid:', form.formState.isValid);
-                    console.log('Form errors:', form.formState.errors);
-                  }}
-                  disabled={submitting}
-                >
-                  <CheckCircle2 className="w-4 h-4" />
-                  Submit Application
-                </Button>
+          </div>
+        ) : (
+          <div className="space-y-8">
+            {renderStep()}
+            <div className="flex justify-between pt-6 border-t border-border">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={prevStep}
+                className="flex items-center gap-2"
+              >
+                <ArrowLeft className="w-4 h-4" />
+                Previous
+              </Button>
+              <Button
+                type="button"
+                onClick={onSubmit}
+                className="flex items-center gap-2 bg-primary hover:bg-primary/90"
+                disabled={submitting}
+              >
+                <CheckCircle2 className="w-4 h-4" />
+                Submit Application
+              </Button>
             </div>
-          </form>
-          )}
-        </Form>
+          </div>
+        )}
       </CardContent>
     </Card>
   );
