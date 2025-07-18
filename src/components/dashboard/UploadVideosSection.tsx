@@ -14,9 +14,28 @@ const UploadVideosSection = () => {
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
-        <div>
-          <h1 className="text-2xl font-bold gradient-text">Upload Videos</h1>
-          <p className="text-muted-foreground">Upload and manage your video content</p>
+        <div className="flex items-center gap-3">
+          <div className="w-8 h-8 bg-[#f59e3e] rounded-lg flex items-center justify-center">
+            <Upload className="w-5 h-5 text-white" />
+          </div>
+          <div>
+            <h1 className="text-2xl font-bold text-gray-900">Upload Videos</h1>
+          </div>
+        </div>
+        <div className="flex gap-3">
+          <Button variant="outline" className="text-gray-700">Cancel</Button>
+          <Button variant="outline" className="text-gray-700">
+            <Save className="w-4 h-4 mr-2" />
+            Save
+          </Button>
+          <Button className="bg-blue-600 hover:bg-blue-700 text-white">
+            <Share2 className="w-4 h-4 mr-2" />
+            Publish
+          </Button>
+          <Button className="bg-[#f59e3e] hover:bg-[#e8913a] text-white">
+            <Clock className="w-4 h-4 mr-2" />
+            Schedule
+          </Button>
         </div>
       </div>
 

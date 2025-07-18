@@ -8,7 +8,7 @@ import DashboardContent from '@/components/dashboard/DashboardContent';
 import AIAssistant from '@/components/AIAssistant/AIAssistant';
 import { dashboardServices } from '@/components/dashboard/DashboardServices';
 import { useDashboardState } from '@/hooks/useDashboardState';
-// import { supabase } from '@/integrations/supabase/client';
+import { supabase } from '@/integrations/supabase/client';
 
 const Dashboard = () => {
   const { user, userType } = useAuth();

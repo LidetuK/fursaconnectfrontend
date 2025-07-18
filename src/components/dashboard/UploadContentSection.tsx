@@ -1,9 +1,12 @@
 import { useState } from 'react';
-import { Upload, FileText, Image, File, Trash2, Eye, Download } from 'lucide-react';
+import { Upload, FileText, Image, File, Trash2, Eye, Download, Hash, Wand2 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
 
 const UploadContentSection = () => {
   const [uploadedContent, setUploadedContent] = useState([
@@ -30,32 +33,172 @@ const UploadContentSection = () => {
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
-        <div>
-          <h1 className="text-2xl font-bold gradient-text">Upload Content</h1>
-          <p className="text-muted-foreground">Upload and manage your content files</p>
+        <div className="flex items-center gap-3">
+          <div className="w-8 h-8 bg-[#f59e3e] rounded-lg flex items-center justify-center">
+            <FileText className="w-5 h-5 text-white" />
+          </div>
+          <div>
+            <h1 className="text-2xl font-bold text-gray-900">Upload Content</h1>
+          </div>
+        </div>
+        <div className="flex gap-3">
+          <Button variant="outline" className="text-gray-700">Cancel</Button>
+          <Button variant="outline" className="text-gray-700">
+            <Eye className="w-4 h-4 mr-2" />
+            Save
+          </Button>
+          <Button className="bg-blue-600 hover:bg-blue-700 text-white">
+            <Upload className="w-4 h-4 mr-2" />
+            Publish
+          </Button>
+          <Button className="bg-[#f59e3e] hover:bg-[#e8913a] text-white">
+            <Upload className="w-4 h-4 mr-2" />
+            Schedule
+          </Button>
         </div>
       </div>
 
-      {/* Upload Area */}
-      <Card className="futuristic-card">
-        <CardContent className="p-8">
-          <div className="border-2 border-dashed border-primary/30 rounded-2xl p-8 text-center hover:border-primary/50 transition-colors">
-            <div className="flex flex-col items-center space-y-4">
-              <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center">
-                <Upload className="w-8 h-8 text-primary" />
-              </div>
-              <div>
-                <h3 className="text-lg font-semibold mb-2">Drop your content here</h3>
-                <p className="text-muted-foreground mb-4">
-                  Supports images, documents, PDFs up to 50MB
-                </p>
-                <Button className="btn-primary">
-                  <File className="w-4 h-4 mr-2" />
-                  Choose Files
-                </Button>
+      {/* Content Type and Style Selection */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Content Type */}
+        <Card className="bg-white border border-gray-200">
+          <CardHeader>
+            <div className="flex items-center gap-2">
+              <span className="text-[#f59e3e] text-xl">📝</span>
+              <CardTitle className="text-lg font-semibold text-gray-900">Content Type</CardTitle>
+            </div>
+          </CardHeader>
+          <CardContent className="grid grid-cols-3 gap-4">
+            <div className="p-3 text-center border border-gray-200 rounded-lg hover:border-blue-300 cursor-pointer">
+              <p className="font-medium text-gray-900">Text Post</p>
+            </div>
+            <div className="p-3 text-center border border-gray-200 rounded-lg hover:border-blue-300 cursor-pointer">
+              <p className="font-medium text-gray-900">Image Post</p>
+            </div>
+            <div className="p-3 text-center border border-gray-200 rounded-lg hover:border-blue-300 cursor-pointer">
+              <p className="font-medium text-gray-900">Carousel</p>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Select Platforms */}
+        <Card className="bg-white border border-gray-200">
+          <CardHeader>
+            <CardTitle className="text-lg font-semibold text-gray-900">Select Platforms</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-3">
+              <div className="flex items-center justify-between p-3 border border-gray-200 rounded-lg">
+                <div className="flex items-center gap-3">
+                  <div className="w-6 h-6 bg-black rounded flex items-center justify-center">
+                    <span className="text-white text-xs font-bold">X</span>
+                  </div>
+                  <div>
+                    <p className="font-medium text-gray-900">Ketema Lidetu</p>
+                    <p className="text-sm text-gray-600">X Platform • Connected</p>
+                    <p className="text-xs text-[#f59e3e]">@KetemaNBRIU</p>
+                  </div>
+                </div>
+                <Button variant="ghost" size="sm" className="text-red-600">×</Button>
               </div>
             </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Content Style */}
+      <Card className="bg-white border border-gray-200">
+        <CardHeader>
+          <div className="flex items-center gap-2">
+            <span className="text-[#f59e3e] text-xl">🎨</span>
+            <CardTitle className="text-lg font-semibold text-gray-900">Content Style</CardTitle>
           </div>
+        </CardHeader>
+        <CardContent className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="p-4 border-2 border-[#f59e3e] bg-orange-50 rounded-lg">
+            <div className="flex items-center gap-2 mb-2">
+              <span className="text-gray-700">💼</span>
+              <span className="font-medium text-gray-900">Professional</span>
+            </div>
+            <p className="text-sm text-gray-600">Business & Career</p>
+          </div>
+          <div className="p-4 border border-gray-200 rounded-lg hover:border-blue-300 cursor-pointer">
+            <div className="flex items-center gap-2 mb-2">
+              <span className="text-yellow-500">🌟</span>
+              <span className="font-medium text-gray-900">Social</span>
+            </div>
+            <p className="text-sm text-gray-600">Personal & Lifestyle</p>
+          </div>
+          <div className="p-4 border border-gray-200 rounded-lg hover:border-blue-300 cursor-pointer">
+            <div className="flex items-center gap-2 mb-2">
+              <span className="text-pink-500">💎</span>
+              <span className="font-medium text-gray-900">Promotional</span>
+            </div>
+            <p className="text-sm text-gray-600">Marketing & Sales</p>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Write Content */}
+      <Card className="bg-white border border-gray-200">
+        <CardHeader>
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <span className="text-[#f59e3e] text-xl">✍️</span>
+              <CardTitle className="text-lg font-semibold text-gray-900">Write Your Content</CardTitle>
+            </div>
+            <Button className="bg-blue-600 hover:bg-blue-700 text-white text-sm">
+              AI Assist
+            </Button>
+          </div>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div>
+            <Label htmlFor="title" className="text-sm font-medium text-gray-700">
+              Title/Headline (Optional)
+            </Label>
+            <Input
+              id="title"
+              placeholder="Enter a compelling title..."
+              className="mt-1"
+            />
+            <Button variant="ghost" size="sm" className="text-gray-500 mt-1">
+              <Wand2 className="w-3 h-3 mr-1" />
+            </Button>
+          </div>
+          <div>
+            <Label htmlFor="content" className="text-sm font-medium text-gray-700">
+              Main Content
+            </Label>
+            <Textarea
+              id="content"
+              placeholder="Share your thoughts, insights, or story..."
+              className="mt-1 min-h-[120px]"
+            />
+            <div className="flex gap-2 mt-2">
+              <Button variant="outline" size="sm" className="text-gray-600">
+                <Wand2 className="w-3 h-3 mr-1" />
+                Generate Content
+              </Button>
+              <Button variant="outline" size="sm" className="text-gray-600">
+                <Hash className="w-3 h-3 mr-1" />
+                Add Hashtags
+              </Button>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Preview Section */}
+      <Card className="bg-white border border-gray-200">
+        <CardHeader>
+          <CardTitle className="text-lg font-semibold text-gray-900">Preview</CardTitle>
+        </CardHeader>
+        <CardContent className="text-center py-8">
+          <div className="w-16 h-16 bg-gray-100 rounded-lg flex items-center justify-center mx-auto mb-4">
+            <FileText className="w-8 h-8 text-gray-400" />
+          </div>
+          <p className="text-gray-600">Select platforms to see how your content will look</p>
         </CardContent>
       </Card>
 

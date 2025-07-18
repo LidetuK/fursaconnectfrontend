@@ -21,6 +21,7 @@ import SocialMediaPostSection from './social-media/SocialMediaPostSection';
 import UploadVideosSection from './UploadVideosSection';
 import UploadContentSection from './UploadContentSection';
 import ConnectSocialMediaSection from './ConnectSocialMediaSection';
+import MetaAdsSection from './MetaAdsSection';
 
 interface DashboardContentProps {
   activeSection: string;
@@ -96,12 +97,7 @@ const DashboardContent = ({ activeSection, packageType }: DashboardContentProps)
           </div>
         );
       case 'meta-ads':
-        return (
-          <div className="futuristic-card p-8 text-center">
-            <h2 className="text-2xl font-bold gradient-text mb-4">Meta Ads Management</h2>
-            <p className="text-muted-foreground">Coming soon - Advanced Meta Ads integration</p>
-          </div>
-        );
+        return <MetaAdsSection />;
       case 'dashboard':
         return (
           <>

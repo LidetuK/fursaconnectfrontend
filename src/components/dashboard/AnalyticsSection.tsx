@@ -17,8 +17,9 @@ import {
 } from 'recharts';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { MessageCircle } from 'lucide-react';
+import { MessageCircle, RefreshCw, Plus, Eye, MessageSquare, ThumbsUp, Share2 } from 'lucide-react';
 import SectionChatbot from './SectionChatbot';
+import { Button } from "@/components/ui/button";
 
 interface AnalyticsSectionProps {
   packageType: string;
@@ -58,16 +59,23 @@ const AnalyticsSection = ({ packageType }: AnalyticsSectionProps) => {
     <div className="space-y-6">
       <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-2xl font-bold">Analytics Dashboard</h1>
-          <p className="text-gray-500">Monitor your business performance and growth</p>
+          <h1 className="text-3xl font-bold text-[#f59e3e]">Analytics Dashboard</h1>
+          <p className="text-gray-600 mt-2">Real-time insights from your social media presence</p>
+          <div className="flex items-center gap-2 mt-2">
+            <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+            <span className="text-sm text-gray-500">Last updated: Jul 19, 12:00 AM</span>
+          </div>
         </div>
-        <button 
-          onClick={() => setChatbotOpen(true)}
-          className="flex items-center space-x-2 bg-skilllink-green text-white px-4 py-2 rounded-md hover:bg-skilllink-dark-green transition-colors"
-        >
-          <MessageCircle size={18} />
-          <span>Analytics Assistant</span>
-        </button>
+        <div className="flex gap-3">
+          <Button className="bg-gray-100 hover:bg-gray-200 text-gray-700 border border-gray-300">
+            <RefreshCw className="w-4 h-4 mr-2" />
+            Refresh
+          </Button>
+          <Button className="bg-[#f59e3e] hover:bg-[#e8913a] text-white">
+            <Plus className="w-4 h-4 mr-2" />
+            Create Post
+          </Button>
+        </div>
       </div>
       
       {/* KPI Cards */}
