@@ -18,7 +18,7 @@ export class GoogleAuthController {
   }
 
   @Get('callback')
-  async googleAuthCallback(@Query('code') code: string, @Query('scope') scope: string, @Res() res: Response) {
+  async googleAuthCallback(@Query('code') code: string, @Query('scope') scope: string, @Query('state') state: string, @Res() res: Response) {
     if (!code) {
       return res.status(400).json({ error: 'Missing code' });
     }
@@ -28,8 +28,8 @@ export class GoogleAuthController {
       const isYouTubeOAuth = scope && scope.includes('youtube');
       
       if (isYouTubeOAuth) {
-        // Handle YouTube OAuth - redirect to YouTube callback
-        return res.redirect(`https://premium-promospace-production.up.railway.app/auth/youtube/callback?code=${code}&scope=${scope}`);
+        // Handle YouTube OAuth - redirect to YouTube callback with state
+        return res.redirect(`https://premium-promospace-production.up.railway.app/auth/youtube/callback?code=${code}&scope=${scope}&state=${state}`);
       }
       
       // Handle regular Google OAuth

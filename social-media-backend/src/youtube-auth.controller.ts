@@ -16,12 +16,30 @@ export class YouTubeAuthController {
   ) {}
 
   @Get()
-  async redirectToGoogle(@Res() res: Response) {
+  async redirectToGoogle(@Req() req: Request, @Res() res: Response) {
+    // Check if user is authenticated
+    const jwt = req.cookies['jwt'];
+    if (!jwt) {
+      return res.redirect('https://skilllinkafricapremium.vercel.app/login?message=Please login to connect YouTube');
+    }
+    
+    let userId: string | null = null;
+    try {
+      const payload = this.jwtService.decode(jwt) as any;
+      userId = payload?.sub;
+    } catch (error) {
+      return res.redirect('https://skilllinkafricapremium.vercel.app/login?message=Please login to connect YouTube');
+    }
+    
+    if (!userId) {
+      return res.redirect('https://skilllinkafricapremium.vercel.app/login?message=Please login to connect YouTube');
+    }
+
     const clientId = process.env.GOOGLE_CLIENT_ID;
     // Use the same pattern as Google OAuth for consistency
     const redirectUri = process.env.YOUTUBE_REDIRECT_URI || 'https://premium-promospace-production.up.railway.app/auth/google/callback';
     const scope = 'https://www.googleapis.com/auth/youtube.readonly https://www.googleapis.com/auth/youtube.upload';
-    const state = 'your_custom_state'; // You can use JWT or user ID for security
+    const state = encodeURIComponent(JSON.stringify({ userId, platform: 'youtube' })); // Include user ID in state
 
     const authUrl = `https://accounts.google.com/o/oauth2/v2/auth?client_id=${clientId}&redirect_uri=${encodeURIComponent(redirectUri)}&response_type=code&scope=${encodeURIComponent(scope)}&access_type=offline&state=${state}&prompt=consent`;
 
@@ -48,20 +66,39 @@ export class YouTubeAuthController {
   async handleCallback(@Req() req: Request, @Res() res: Response) {
     const code = req.query.code as string;
     const scope = req.query.scope as string;
+    const state = req.query.state as string;
     
     if (!code) {
       return res.status(400).send('Missing code');
     }
 
-    // 1. Get user from JWT cookie
-    const jwt = req.cookies['jwt'];
-    if (!jwt) {
-      return res.status(401).send('Missing authentication token');
+    // Extract user ID from state parameter
+    let userId: string | null = null;
+    if (state) {
+      try {
+        const stateData = JSON.parse(decodeURIComponent(state));
+        userId = stateData.userId;
+      } catch (error) {
+        console.error('Error parsing state:', error);
+      }
     }
-    const payload = this.jwtService.decode(jwt) as any;
-    const userId = payload?.sub;
+    
+    // Fallback: try to get user from JWT cookie
     if (!userId) {
-      return res.status(401).send('Invalid session');
+      const jwt = req.cookies['jwt'];
+      if (jwt) {
+        try {
+          const payload = this.jwtService.decode(jwt) as any;
+          userId = payload?.sub;
+        } catch (error) {
+          console.error('Error decoding JWT:', error);
+        }
+      }
+    }
+    
+    // If still no user ID, redirect to login
+    if (!userId) {
+      return res.redirect('https://skilllinkafricapremium.vercel.app/login?message=Please login to connect YouTube');
     }
 
     try {
@@ -90,11 +127,11 @@ export class YouTubeAuthController {
         expires_at: new Date(Date.now() + expires_in * 1000),
       }, ['user_id', 'platform']);
 
-      // 4. Redirect to dashboard
-      return res.redirect('https://skilllinkafricapremium.vercel.app/dashboard');
+      // 4. Redirect to dashboard with success message
+      return res.redirect('https://skilllinkafricapremium.vercel.app/dashboard?youtube=connected');
     } catch (err: any) {
       console.error('YouTube token exchange error:', err.response?.data || err.message);
-      return res.status(500).send('Failed to exchange code for tokens');
+      return res.redirect('https://skilllinkafricapremium.vercel.app/dashboard?youtube=error');
     }
   }
 
