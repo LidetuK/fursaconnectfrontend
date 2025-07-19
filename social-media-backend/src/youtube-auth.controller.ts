@@ -21,6 +21,12 @@ export class YouTubeAuthController {
     console.log('Headers:', req.headers);
     console.log('Query params:', req.query);
     
+    // Detect the current domain from request headers
+    const host = req.headers.host;
+    const protocol = req.headers['x-forwarded-proto'] || 'http';
+    const currentDomain = `${protocol}://${host}`;
+    console.log('Current domain detected:', currentDomain);
+    
     // Check if user is authenticated via Authorization header
     const authHeader = req.headers.authorization;
     let userId: string | null = null;
@@ -71,7 +77,7 @@ export class YouTubeAuthController {
     
     if (!userId) {
       console.log('No user ID found, redirecting to login');
-      return res.redirect('https://skilllinkafricapremium.vercel.app/signin?message=Please login to connect YouTube');
+      return res.redirect(`${currentDomain}/signin?message=Please login to connect YouTube`);
     }
 
     const clientId = process.env.GOOGLE_CLIENT_ID;
@@ -113,6 +119,17 @@ export class YouTubeAuthController {
     const scope = req.query.scope as string;
     const state = req.query.state as string;
     
+    // Detect the current domain from request headers
+    const host = req.headers.host;
+    const protocol = req.headers['x-forwarded-proto'] || 'http';
+    const currentDomain = `${protocol}://${host}`;
+    console.log('Current domain detected in callback:', currentDomain);
+    
+    console.log('YouTube callback received');
+    console.log('Code:', code ? 'Present' : 'Missing');
+    console.log('Scope:', scope);
+    console.log('State:', state);
+    
     if (!code) {
       return res.status(400).send('Missing code');
     }
@@ -122,7 +139,9 @@ export class YouTubeAuthController {
     if (state) {
       try {
         const stateData = JSON.parse(decodeURIComponent(state));
+        console.log('Parsed state data:', stateData);
         userId = stateData.userId;
+        console.log('User ID from state:', userId);
       } catch (error) {
         console.error('Error parsing state:', error);
       }
@@ -131,10 +150,12 @@ export class YouTubeAuthController {
     // Fallback: try to get user from JWT cookie
     if (!userId) {
       const jwt = req.cookies['jwt'];
+      console.log('JWT cookie in callback:', jwt ? 'Present' : 'Missing');
       if (jwt) {
         try {
           const payload = this.jwtService.decode(jwt) as any;
           userId = payload?.sub;
+          console.log('User ID from JWT cookie:', userId);
         } catch (error) {
           console.error('Error decoding JWT:', error);
         }
@@ -143,10 +164,12 @@ export class YouTubeAuthController {
     
     // If still no user ID, redirect to login
     if (!userId) {
-      return res.redirect('https://skilllinkafricapremium.vercel.app/signin?message=Please login to connect YouTube');
+      console.log('No user ID found in callback, redirecting to signin');
+      return res.redirect(`${currentDomain}/signin?message=Please login to connect YouTube`);
     }
 
     try {
+      console.log('Exchanging code for tokens...');
       // 2. Exchange code for tokens
       const tokenRes = await axios.post('https://oauth2.googleapis.com/token', null, {
         params: {
@@ -162,6 +185,7 @@ export class YouTubeAuthController {
       });
 
       const { access_token, refresh_token, expires_in } = tokenRes.data;
+      console.log('Tokens received successfully');
 
       // 3. Store tokens in social_accounts table
       await this.socialAccountRepo.upsert({
@@ -171,12 +195,14 @@ export class YouTubeAuthController {
         refresh_token,
         expires_at: new Date(Date.now() + expires_in * 1000),
       }, ['user_id', 'platform']);
+      console.log('Tokens stored in database');
 
       // 4. Redirect to dashboard with success message
-      return res.redirect('https://skilllinkafricapremium.vercel.app/dashboard?youtube=connected');
+      console.log('Redirecting to dashboard with success');
+      return res.redirect(`${currentDomain}/dashboard?youtube=connected`);
     } catch (err: any) {
       console.error('YouTube token exchange error:', err.response?.data || err.message);
-      return res.redirect('https://skilllinkafricapremium.vercel.app/dashboard?youtube=error');
+      return res.redirect(`${currentDomain}/dashboard?youtube=error`);
     }
   }
 

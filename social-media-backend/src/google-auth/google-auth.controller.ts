@@ -18,7 +18,18 @@ export class GoogleAuthController {
   }
 
   @Get('callback')
-  async googleAuthCallback(@Query('code') code: string, @Query('scope') scope: string, @Query('state') state: string, @Res() res: Response) {
+  async googleAuthCallback(@Query('code') code: string, @Query('scope') scope: string, @Query('state') state: string, @Res() res: Response, @Req() req: Request) {
+    console.log('Google callback received');
+    console.log('Code:', code ? 'Present' : 'Missing');
+    console.log('Scope:', scope);
+    console.log('State:', state);
+    
+    // Detect the current domain from request headers
+    const host = req.headers.host;
+    const protocol = req.headers['x-forwarded-proto'] || 'http';
+    const currentDomain = `${protocol}://${host}`;
+    console.log('Current domain detected in Google callback:', currentDomain);
+    
     if (!code) {
       return res.status(400).json({ error: 'Missing code' });
     }
@@ -26,10 +37,13 @@ export class GoogleAuthController {
     try {
       // Check if this is a YouTube OAuth request
       const isYouTubeOAuth = scope && scope.includes('youtube');
+      console.log('Is YouTube OAuth:', isYouTubeOAuth);
       
       if (isYouTubeOAuth) {
         // Handle YouTube OAuth - redirect to YouTube callback with state
-        return res.redirect(`https://premium-promospace-production.up.railway.app/auth/youtube/callback?code=${code}&scope=${scope}&state=${state}`);
+        const youtubeCallbackUrl = `https://premium-promospace-production.up.railway.app/auth/youtube/callback?code=${code}&scope=${scope}&state=${state}`;
+        console.log('Redirecting to YouTube callback:', youtubeCallbackUrl);
+        return res.redirect(youtubeCallbackUrl);
       }
       
       // Handle regular Google OAuth
@@ -48,7 +62,7 @@ export class GoogleAuthController {
       // Set JWT as httpOnly cookie
       res.cookie('jwt', jwt, { httpOnly: true });
       // Redirect to dashboard
-      const redirectUrl = `https://skilllinkafricapremium.vercel.app/dashboard#social-media-marketing`;
+      const redirectUrl = `${currentDomain}/dashboard#social-media-marketing`;
       return res.redirect(redirectUrl);
     } catch (err) {
       console.error('OAuth error:', err);
