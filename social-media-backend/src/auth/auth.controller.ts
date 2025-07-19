@@ -1,17 +1,18 @@
-import { Controller, Post, Get, Body, UnauthorizedException, Req, UseInterceptors, UploadedFile, BadRequestException, Param, Delete } from '@nestjs/common';
+import { Controller, Post, Get, Body, UnauthorizedException, Req, UseInterceptors, UploadedFile, BadRequestException, Param, Delete, Res } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { DataSource } from 'typeorm';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { diskStorage } from 'multer';
 import * as path from 'path';
+import { Response } from 'express';
 
 @Controller('auth')
 export class AuthController {
   constructor(private jwtService: JwtService, private dataSource: DataSource) {}
 
   @Post('login')
-  async login(@Body() body: { email: string; password: string }) {
+  async login(@Body() body: { email: string; password: string }, @Res() res: Response) {
     console.log('Login attempt:', { email: body.email, password: body.password });
     
     // First try to find user in admin_users table (by username)
@@ -34,14 +35,24 @@ export class AuthController {
         is_admin: user[0].is_admin 
       };
       
-    return {
-      access_token: this.jwtService.sign(payload),
+      const token = this.jwtService.sign(payload);
+      
+      // Set JWT cookie
+      res.cookie('jwt', token, { 
+        httpOnly: true, 
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'lax',
+        maxAge: 7 * 24 * 60 * 60 * 1000 // 7 days
+      });
+      
+    return res.json({
+      access_token: token,
         user: { 
           id: user[0].id, 
           username: user[0].username, 
           is_admin: user[0].is_admin 
         }
-      };
+      });
     }
 
     // If not found in admin_users, try regular users table (by email)
@@ -65,8 +76,18 @@ export class AuthController {
         is_admin: false 
       };
       
+      const token = this.jwtService.sign(payload);
+      
+      // Set JWT cookie
+      res.cookie('jwt', token, { 
+        httpOnly: true, 
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'lax',
+        maxAge: 7 * 24 * 60 * 60 * 1000 // 7 days
+      });
+      
       const response = {
-        access_token: this.jwtService.sign(payload),
+        access_token: token,
         user: { 
           id: user[0].id, 
           email: user[0].email,
@@ -75,7 +96,7 @@ export class AuthController {
         }
       };
       console.log('Sending response:', response);
-      return response;
+      return res.json(response);
     }
 
     // If not found in users, try smes table (by email)
@@ -99,8 +120,18 @@ export class AuthController {
         is_sme: true 
       };
       
+      const token = this.jwtService.sign(payload);
+      
+      // Set JWT cookie
+      res.cookie('jwt', token, { 
+        httpOnly: true, 
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'lax',
+        maxAge: 7 * 24 * 60 * 60 * 1000 // 7 days
+      });
+      
       const response = {
-        access_token: this.jwtService.sign(payload),
+        access_token: token,
         user: { 
           id: user[0].id, 
           email: user[0].email,
@@ -109,7 +140,7 @@ export class AuthController {
         }
       };
       console.log('Sending SME response:', response);
-      return response;
+      return res.json(response);
     }
 
     throw new UnauthorizedException('Invalid credentials');
@@ -151,7 +182,13 @@ export class AuthController {
   @Get('me')
   async getCurrentUser(@Req() req: any) {
     try {
-      const token = req.headers.authorization?.replace('Bearer ', '');
+      let token = req.headers.authorization?.replace('Bearer ', '');
+      
+      // If no Bearer token, try JWT cookie
+      if (!token) {
+        token = req.cookies?.jwt;
+      }
+      
       if (!token) {
         throw new UnauthorizedException('No token provided');
       }
@@ -177,6 +214,15 @@ export class AuthController {
       );
       if (user[0]) {
         return { user: { ...user[0], is_admin: false } };
+      }
+
+      // Check if it's an SME user
+      const sme = await this.dataSource.query(
+        'SELECT id, email, company_name FROM smes WHERE id = $1',
+        [payload.sub]
+      );
+      if (sme[0]) {
+        return { user: { ...sme[0], is_sme: true } };
       }
 
       throw new UnauthorizedException('User not found');

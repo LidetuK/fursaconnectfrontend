@@ -15,6 +15,20 @@ const Dashboard = () => {
   const { packageType, activeSection, setActiveSection } = useDashboardState();
   const navigate = useNavigate();
 
+  // Check for OAuth success parameters and refresh the page
+  useEffect(() => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const youtubeStatus = urlParams.get('youtube');
+    
+    if (youtubeStatus === 'connected' || youtubeStatus === 'error') {
+      console.log(`YouTube OAuth ${youtubeStatus}, refreshing page to update status`);
+      // Clean up the URL first
+      window.history.replaceState({}, document.title, window.location.pathname);
+      // Force a page refresh to update all components
+      window.location.reload();
+    }
+  }, []);
+
   // Quick fix: Sync Google access token from backend to Supabase
   useEffect(() => {
     if (user) {

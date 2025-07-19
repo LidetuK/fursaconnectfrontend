@@ -21,15 +21,10 @@ export async function loginUser({ email, password }: { email: string; password: 
 }
 
 export async function getCurrentUser() {
-  const token = localStorage.getItem('token');
-  if (!token) return null;
-
+  // Use cookies instead of localStorage tokens to match backend authentication
   const res = await fetch('https://premium-promospace-production.up.railway.app/auth/me', {
     method: 'GET',
-    headers: {
-      'Authorization': `Bearer ${token}`,
-      'Content-Type': 'application/json',
-    },
+    credentials: 'include', // This sends cookies
   });
   if (res.status === 401) return null;
   if (!res.ok) throw new Error((await res.json()).message || 'Failed to fetch user');
