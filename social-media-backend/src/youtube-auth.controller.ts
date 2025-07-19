@@ -77,7 +77,9 @@ export class YouTubeAuthController {
     
     if (!userId) {
       console.log('No user ID found, redirecting to login');
-      return res.redirect(`${currentDomain}/signin?message=Please login to connect YouTube`);
+      // Redirect to frontend domain since /signin is a frontend route
+      const frontendDomain = process.env.FRONTEND_URL || 'http://localhost:8080';
+      return res.redirect(`${frontendDomain}/signin?message=Please login to connect YouTube`);
     }
 
     const clientId = process.env.GOOGLE_CLIENT_ID;
@@ -165,7 +167,9 @@ export class YouTubeAuthController {
     // If still no user ID, redirect to login
     if (!userId) {
       console.log('No user ID found in callback, redirecting to signin');
-      return res.redirect(`${currentDomain}/signin?message=Please login to connect YouTube`);
+      // Redirect to frontend domain since /signin is a frontend route
+      const frontendDomain = process.env.FRONTEND_URL || 'http://localhost:8080';
+      return res.redirect(`${frontendDomain}/signin?message=Please login to connect YouTube`);
     }
 
     try {
@@ -199,10 +203,14 @@ export class YouTubeAuthController {
 
       // 4. Redirect to dashboard with success message
       console.log('Redirecting to dashboard with success');
-      return res.redirect(`${currentDomain}/dashboard?youtube=connected`);
+      // Redirect to frontend domain since /dashboard is a frontend route
+      const frontendDomain = process.env.FRONTEND_URL || 'http://localhost:8080';
+      return res.redirect(`${frontendDomain}/dashboard?youtube=connected`);
     } catch (err: any) {
       console.error('YouTube token exchange error:', err.response?.data || err.message);
-      return res.redirect(`${currentDomain}/dashboard?youtube=error`);
+      // Redirect to frontend domain since /dashboard is a frontend route
+      const frontendDomain = process.env.FRONTEND_URL || 'http://localhost:8080';
+      return res.redirect(`${frontendDomain}/dashboard?youtube=error`);
     }
   }
 
