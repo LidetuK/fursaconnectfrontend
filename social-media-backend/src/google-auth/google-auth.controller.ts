@@ -18,11 +18,21 @@ export class GoogleAuthController {
   }
 
   @Get('callback')
-  async googleAuthCallback(@Query('code') code: string, @Res() res: Response) {
+  async googleAuthCallback(@Query('code') code: string, @Query('scope') scope: string, @Res() res: Response) {
     if (!code) {
       return res.status(400).json({ error: 'Missing code' });
     }
+    
     try {
+      // Check if this is a YouTube OAuth request
+      const isYouTubeOAuth = scope && scope.includes('youtube');
+      
+      if (isYouTubeOAuth) {
+        // Handle YouTube OAuth - redirect to YouTube callback
+        return res.redirect(`https://premium-promospace-production.up.railway.app/auth/youtube/callback?code=${code}&scope=${scope}`);
+      }
+      
+      // Handle regular Google OAuth
       const tokens = await this.googleAuthService.getTokens(code);
       console.log('Tokens:', tokens);
       const userInfo = await this.googleAuthService.getUserInfo(tokens.access_token);
@@ -38,7 +48,7 @@ export class GoogleAuthController {
       // Set JWT as httpOnly cookie
       res.cookie('jwt', jwt, { httpOnly: true });
       // Redirect to dashboard
-      const redirectUrl = `http://localhost:8080/dashboard#social-media-marketing`;
+      const redirectUrl = `https://skilllinkafricapremium.vercel.app/dashboard#social-media-marketing`;
       return res.redirect(redirectUrl);
     } catch (err) {
       console.error('OAuth error:', err);

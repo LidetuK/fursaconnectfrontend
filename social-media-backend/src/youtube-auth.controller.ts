@@ -47,6 +47,8 @@ export class YouTubeAuthController {
   @Get('callback')
   async handleCallback(@Req() req: Request, @Res() res: Response) {
     const code = req.query.code as string;
+    const scope = req.query.scope as string;
+    
     if (!code) {
       return res.status(400).send('Missing code');
     }
