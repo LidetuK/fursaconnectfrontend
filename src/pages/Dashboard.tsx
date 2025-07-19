@@ -30,6 +30,7 @@ const Dashboard = () => {
   useEffect(() => {
     const urlParams = new URLSearchParams(window.location.search);
     const youtubeStatus = urlParams.get('youtube');
+    const twitterStatus = urlParams.get('twitter');
     const token = urlParams.get('token');
     
     // Handle token from OAuth callback
@@ -45,6 +46,14 @@ const Dashboard = () => {
     
     if (youtubeStatus === 'connected' || youtubeStatus === 'error') {
       console.log(`YouTube OAuth ${youtubeStatus}, refreshing page to update status`);
+      // Clean up the URL first
+      window.history.replaceState({}, document.title, window.location.pathname);
+      // Force a page refresh to update all components
+      window.location.reload();
+    }
+    
+    if (twitterStatus === 'connected' || twitterStatus === 'error') {
+      console.log(`Twitter OAuth ${twitterStatus}, refreshing page to update status`);
       // Clean up the URL first
       window.history.replaceState({}, document.title, window.location.pathname);
       // Force a page refresh to update all components

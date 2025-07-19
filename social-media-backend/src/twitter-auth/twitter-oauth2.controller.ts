@@ -31,51 +31,117 @@ export class TwitterOAuth2Controller {
   // Step 1: Start OAuth 2.0 flow
   @Get()
   async startAuth(@Req() req: Request, @Res() res: Response) {
-    const { codeVerifier, codeChallenge } = this.generatePKCE();
-    // Store codeVerifier in session/cookie (for demo, use cookie)
-    res.cookie('twitter_code_verifier', codeVerifier, { httpOnly: true, sameSite: 'lax', path: '/' });
-    const clientId = this.configService.get<string>('TWITTER_CLIENT_ID');
-    const callbackUrl = this.configService.get<string>('TWITTER_CALLBACK_URL');
-    if (!clientId || !callbackUrl) {
-      throw new Error('Missing Twitter OAuth environment variables');
+    try {
+      console.log('Twitter OAuth request received');
+      console.log('Headers:', req.headers);
+      
+      // Detect the current domain from request headers
+      const host = req.headers.host;
+      const protocol = req.headers['x-forwarded-proto'] || 'http';
+      const currentDomain = `${protocol}://${host}`;
+      console.log('Current domain detected:', currentDomain);
+      
+      const { codeVerifier, codeChallenge } = this.generatePKCE();
+      
+      // Store codeVerifier in session/cookie (for demo, use cookie)
+      const frontendDomain = process.env.FRONTEND_URL || 'http://localhost:8080';
+      const isLocalhost = frontendDomain.includes('localhost');
+      
+      res.cookie('twitter_code_verifier', codeVerifier, { 
+        httpOnly: true, 
+        sameSite: 'lax', 
+        path: '/',
+        secure: !isLocalhost,
+        domain: isLocalhost ? undefined : '.skilllinkpremium.com'
+      });
+      
+      const clientId = this.configService.get<string>('TWITTER_CLIENT_ID');
+      const callbackUrl = this.configService.get<string>('TWITTER_CALLBACK_URL');
+      
+      console.log('Twitter OAuth config:', {
+        clientId: clientId ? 'SET' : 'MISSING',
+        callbackUrl: callbackUrl || 'MISSING',
+        frontendDomain
+      });
+      
+      if (!clientId || !callbackUrl) {
+        console.error('Missing Twitter OAuth environment variables');
+        console.error('TWITTER_CLIENT_ID:', clientId ? 'SET' : 'MISSING');
+        console.error('TWITTER_CALLBACK_URL:', callbackUrl || 'MISSING');
+        return res.status(500).json({ 
+          error: 'Twitter OAuth not configured',
+          details: 'Missing environment variables'
+        });
+      }
+      
+      const state = crypto.randomBytes(16).toString('hex');
+      const scope = [
+        'tweet.read',
+        'tweet.write',
+        'users.read',
+        'offline.access',
+      ].join(' ');
+      
+      const authUrl =
+        'https://twitter.com/i/oauth2/authorize' +
+        `?response_type=code` +
+        `&client_id=${encodeURIComponent(clientId)}` +
+        `&redirect_uri=${encodeURIComponent(callbackUrl)}` +
+        `&scope=${encodeURIComponent(scope)}` +
+        `&state=${state}` +
+        `&code_challenge=${codeChallenge}` +
+        `&code_challenge_method=S256`;
+      
+      console.log('Twitter OAuth URL:', authUrl);
+      console.log('Redirecting to Twitter OAuth...');
+      
+      return res.redirect(authUrl);
+    } catch (error) {
+      console.error('Twitter OAuth start error:', error);
+      return res.status(500).json({ 
+        error: 'Failed to start Twitter OAuth',
+        details: error.message 
+      });
     }
-    const state = crypto.randomBytes(16).toString('hex');
-    const scope = [
-      'tweet.read',
-      'tweet.write',
-      'users.read',
-      'offline.access',
-    ].join(' ');
-    const authUrl =
-      'https://twitter.com/i/oauth2/authorize' +
-      `?response_type=code` +
-      `&client_id=${encodeURIComponent(clientId)}` +
-      `&redirect_uri=${encodeURIComponent(callbackUrl)}` +
-      `&scope=${encodeURIComponent(scope)}` +
-      `&state=${state}` +
-      `&code_challenge=${codeChallenge}` +
-      `&code_challenge_method=S256`;
-    return res.redirect(authUrl);
   }
 
   // Step 2: Handle callback
   @Get('callback')
   async handleCallback(@Req() req: Request, @Res() res: Response, @Query() query: any) {
-    const { code, state, error } = query;
-    if (error) {
-      return res.status(400).json({ error });
-    }
-    const codeVerifier = req.cookies['twitter_code_verifier'];
-    if (!codeVerifier) {
-      return res.status(400).json({ error: 'Missing PKCE code verifier' });
-    }
-    const clientId = this.configService.get<string>('TWITTER_CLIENT_ID');
-    const clientSecret = this.configService.get<string>('TWITTER_CLIENT_SECRET');
-    const callbackUrl = this.configService.get<string>('TWITTER_CALLBACK_URL');
-    if (!clientId || !clientSecret || !callbackUrl) {
-      throw new Error('Missing Twitter OAuth environment variables');
-    }
     try {
+      console.log('Twitter callback received');
+      console.log('Query params:', query);
+      
+      const { code, state, error } = query;
+      if (error) {
+        console.error('Twitter OAuth error:', error);
+        return res.status(400).json({ error });
+      }
+      
+      const codeVerifier = req.cookies['twitter_code_verifier'];
+      if (!codeVerifier) {
+        console.error('Missing PKCE code verifier');
+        return res.status(400).json({ error: 'Missing PKCE code verifier' });
+      }
+      
+      const clientId = this.configService.get<string>('TWITTER_CLIENT_ID');
+      const clientSecret = this.configService.get<string>('TWITTER_CLIENT_SECRET');
+      const callbackUrl = this.configService.get<string>('TWITTER_CALLBACK_URL');
+      
+      console.log('Twitter callback config:', {
+        clientId: clientId ? 'SET' : 'MISSING',
+        clientSecret: clientSecret ? 'SET' : 'MISSING',
+        callbackUrl: callbackUrl || 'MISSING'
+      });
+      
+      if (!clientId || !clientSecret || !callbackUrl) {
+        console.error('Missing Twitter OAuth environment variables');
+        return res.status(500).json({ 
+          error: 'Twitter OAuth not configured',
+          details: 'Missing environment variables'
+        });
+      }
+      
       // Exchange code for access token
       const basicAuth = Buffer.from(`${clientId}:${clientSecret}`).toString('base64');
       const tokenRes = await axios.post('https://api.twitter.com/2/oauth2/token',
@@ -92,16 +158,25 @@ export class TwitterOAuth2Controller {
           }
         }
       );
+      
+      console.log('Twitter tokens received successfully');
+      
       // Store tokens in social_accounts table
       const jwt = req.cookies['jwt'];
       if (!jwt) {
-        return res.status(401).json({ error: 'Missing authentication token' });
+        console.error('Missing JWT cookie in Twitter callback');
+        const frontendDomain = process.env.FRONTEND_URL || 'http://localhost:8080';
+        return res.redirect(`${frontendDomain}/signin?message=Please login to connect Twitter`);
       }
+      
       const payload = this.jwtService.decode(jwt) as any;
       const userId = payload?.sub;
       if (!userId) {
-        return res.status(401).json({ error: 'Invalid session' });
+        console.error('Invalid JWT payload in Twitter callback');
+        const frontendDomain = process.env.FRONTEND_URL || 'http://localhost:8080';
+        return res.redirect(`${frontendDomain}/signin?message=Please login to connect Twitter`);
       }
+      
       await this.socialAccountRepo.upsert({
         user_id: userId,
         platform: 'twitter',
@@ -110,11 +185,35 @@ export class TwitterOAuth2Controller {
         expires_at: tokenRes.data.expires_in ? new Date(Date.now() + tokenRes.data.expires_in * 1000) : undefined,
         // Optionally add more fields if available (platform_user_id, screen_name, etc.)
       }, ['user_id', 'platform']);
+      
+      console.log('Twitter tokens stored in database');
+      
       res.clearCookie('twitter_code_verifier');
-      // Redirect to dashboard or success page
-      return res.redirect('http://localhost:8080/dashboard#social');
+      
+      // Generate new JWT token to maintain session
+      const newPayload = { sub: userId, email: userId };
+      const newToken = this.jwtService.sign(newPayload);
+      
+      // Set JWT cookie to maintain authentication
+      const frontendDomain = process.env.FRONTEND_URL || 'http://localhost:8080';
+      const isLocalhost = frontendDomain.includes('localhost');
+      
+      res.cookie('jwt', newToken, {
+        httpOnly: true,
+        secure: !isLocalhost,
+        sameSite: 'lax',
+        maxAge: 24 * 60 * 60 * 1000, // 24 hours
+        domain: isLocalhost ? undefined : '.skilllinkpremium.com'
+      });
+      
+      console.log('JWT cookie set, redirecting to dashboard');
+      
+      // Redirect to dashboard with success message and token
+      return res.redirect(`${frontendDomain}/dashboard?twitter=connected&token=${encodeURIComponent(newToken)}`);
     } catch (err: any) {
-      return res.status(500).json({ error: 'Failed to exchange code', details: err.response?.data || err.message });
+      console.error('Twitter callback error:', err.response?.data || err.message);
+      const frontendDomain = process.env.FRONTEND_URL || 'http://localhost:8080';
+      return res.redirect(`${frontendDomain}/dashboard?twitter=error`);
     }
   }
 
