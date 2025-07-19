@@ -18,13 +18,30 @@ export class YouTubeAuthController {
   @Get()
   async redirectToGoogle(@Res() res: Response) {
     const clientId = process.env.GOOGLE_CLIENT_ID;
-    const redirectUri = encodeURIComponent(process.env.YOUTUBE_REDIRECT_URI || 'http://localhost:3000/auth/youtube/callback');
-    const scope = encodeURIComponent('https://www.googleapis.com/auth/youtube.readonly https://www.googleapis.com/auth/youtube.upload');
+    // Use the same pattern as Google OAuth for consistency
+    const redirectUri = process.env.YOUTUBE_REDIRECT_URI || 'https://premium-promospace-production.up.railway.app/auth/google/callback';
+    const scope = 'https://www.googleapis.com/auth/youtube.readonly https://www.googleapis.com/auth/youtube.upload';
     const state = 'your_custom_state'; // You can use JWT or user ID for security
 
-    const authUrl = `https://accounts.google.com/o/oauth2/v2/auth?client_id=${clientId}&redirect_uri=${redirectUri}&response_type=code&scope=${scope}&access_type=offline&state=${state}&prompt=consent`;
+    const authUrl = `https://accounts.google.com/o/oauth2/v2/auth?client_id=${clientId}&redirect_uri=${encodeURIComponent(redirectUri)}&response_type=code&scope=${encodeURIComponent(scope)}&access_type=offline&state=${state}&prompt=consent`;
+
+    console.log('YouTube OAuth URL:', authUrl);
+    console.log('Redirect URI being used:', redirectUri);
 
     return res.redirect(authUrl);
+  }
+
+  @Get('debug')
+  async debugConfig(@Res() res: Response) {
+    const config = {
+      GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID,
+      YOUTUBE_REDIRECT_URI: process.env.YOUTUBE_REDIRECT_URI,
+      GOOGLE_CLIENT_SECRET: process.env.GOOGLE_CLIENT_SECRET ? '***SET***' : '***NOT SET***',
+      defaultRedirectUri: 'https://premium-promospace-production.up.railway.app/auth/google/callback',
+      finalRedirectUri: process.env.YOUTUBE_REDIRECT_URI || 'https://premium-promospace-production.up.railway.app/auth/google/callback'
+    };
+    
+    return res.json(config);
   }
 
   @Get('callback')
@@ -52,7 +69,7 @@ export class YouTubeAuthController {
           code,
           client_id: process.env.GOOGLE_CLIENT_ID,
           client_secret: process.env.GOOGLE_CLIENT_SECRET,
-          redirect_uri: process.env.YOUTUBE_REDIRECT_URI || 'http://localhost:3000/auth/youtube/callback',
+          redirect_uri: process.env.YOUTUBE_REDIRECT_URI || 'https://premium-promospace-production.up.railway.app/auth/google/callback',
           grant_type: 'authorization_code',
         },
         headers: {
@@ -72,7 +89,7 @@ export class YouTubeAuthController {
       }, ['user_id', 'platform']);
 
       // 4. Redirect to dashboard
-      return res.redirect('http://localhost:8080/dashboard');
+      return res.redirect('https://skilllinkafricapremium.vercel.app/dashboard');
     } catch (err: any) {
       console.error('YouTube token exchange error:', err.response?.data || err.message);
       return res.status(500).send('Failed to exchange code for tokens');
