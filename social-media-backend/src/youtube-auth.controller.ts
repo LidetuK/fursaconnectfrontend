@@ -17,38 +17,69 @@ export class YouTubeAuthController {
 
   @Get()
   async redirectToGoogle(@Req() req: Request, @Res() res: Response) {
+    console.log('YouTube OAuth request received');
+    console.log('Headers:', req.headers);
+    console.log('Query params:', req.query);
+    
     // Check if user is authenticated via Authorization header
     const authHeader = req.headers.authorization;
     let userId: string | null = null;
     
+    console.log('Auth header:', authHeader ? 'Present' : 'Missing');
+    
     if (authHeader && authHeader.startsWith('Bearer ')) {
       const token = authHeader.substring(7);
+      console.log('Bearer token found, length:', token.length);
       try {
         const payload = this.jwtService.verify(token);
         userId = payload.sub;
+        console.log('User ID from Bearer token:', userId);
       } catch (error) {
-        console.error('Error verifying token:', error);
+        console.error('Error verifying Bearer token:', error);
+      }
+    }
+    
+    // Check for token in query parameter
+    if (!userId) {
+      const queryToken = req.query.token as string;
+      console.log('Query token:', queryToken ? 'Present' : 'Missing');
+      if (queryToken) {
+        try {
+          const payload = this.jwtService.verify(queryToken);
+          userId = payload.sub;
+          console.log('User ID from query token:', userId);
+        } catch (error) {
+          console.error('Error verifying query token:', error);
+        }
       }
     }
     
     // Fallback: try JWT cookie
     if (!userId) {
       const jwt = req.cookies['jwt'];
+      console.log('JWT cookie:', jwt ? 'Present' : 'Missing');
       if (jwt) {
         try {
           const payload = this.jwtService.decode(jwt) as any;
           userId = payload?.sub;
+          console.log('User ID from JWT cookie:', userId);
         } catch (error) {
-          console.error('Error decoding JWT:', error);
+          console.error('Error decoding JWT cookie:', error);
         }
       }
     }
     
     if (!userId) {
-      return res.redirect('https://skilllinkafricapremium.vercel.app/login?message=Please login to connect YouTube');
+      console.log('No user ID found, redirecting to login');
+      return res.redirect('https://skilllinkafricapremium.vercel.app/signin?message=Please login to connect YouTube');
     }
 
     const clientId = process.env.GOOGLE_CLIENT_ID;
+    if (!clientId) {
+      console.error('GOOGLE_CLIENT_ID not found in environment variables');
+      return res.status(500).json({ error: 'Server configuration error' });
+    }
+    
     // Use the same pattern as Google OAuth for consistency
     const redirectUri = process.env.YOUTUBE_REDIRECT_URI || 'https://premium-promospace-production.up.railway.app/auth/google/callback';
     const scope = 'https://www.googleapis.com/auth/youtube.readonly https://www.googleapis.com/auth/youtube.upload';
@@ -58,6 +89,7 @@ export class YouTubeAuthController {
 
     console.log('YouTube OAuth URL:', authUrl);
     console.log('Redirect URI being used:', redirectUri);
+    console.log('Redirecting to Google OAuth...');
 
     return res.redirect(authUrl);
   }
@@ -111,7 +143,7 @@ export class YouTubeAuthController {
     
     // If still no user ID, redirect to login
     if (!userId) {
-      return res.redirect('https://skilllinkafricapremium.vercel.app/login?message=Please login to connect YouTube');
+      return res.redirect('https://skilllinkafricapremium.vercel.app/signin?message=Please login to connect YouTube');
     }
 
     try {

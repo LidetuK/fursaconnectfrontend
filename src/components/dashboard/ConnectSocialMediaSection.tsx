@@ -190,30 +190,12 @@ const ConnectSocialMediaSection = () => {
         return;
       }
       
-      // Make authenticated request to YouTube OAuth
-      fetch('https://premium-promospace-production.up.railway.app/auth/youtube', {
-        method: 'GET',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json',
-        },
-      })
-      .then(response => {
-        if (response.redirected) {
-          window.location.href = response.url;
-        } else {
-          return response.json();
-        }
-      })
-      .then(data => {
-        if (data && data.error) {
-          alert(data.error);
-        }
-      })
-      .catch(error => {
-        console.error('Error connecting YouTube:', error);
-        alert('Failed to connect YouTube. Please try again.');
-      });
+      console.log('Starting YouTube OAuth with token:', token.substring(0, 20) + '...');
+      
+      // Use window.location.href directly to avoid CORS issues
+      const url = `https://premium-promospace-production.up.railway.app/auth/youtube?token=${encodeURIComponent(token)}`;
+      console.log('Redirecting to:', url);
+      window.location.href = url;
       return;
     }
     if (platformId === 'linkedin') {
