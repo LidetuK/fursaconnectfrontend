@@ -17,18 +17,31 @@ export class YouTubeAuthController {
 
   @Get()
   async redirectToGoogle(@Req() req: Request, @Res() res: Response) {
-    // Check if user is authenticated
-    const jwt = req.cookies['jwt'];
-    if (!jwt) {
-      return res.redirect('https://skilllinkafricapremium.vercel.app/login?message=Please login to connect YouTube');
+    // Check if user is authenticated via Authorization header
+    const authHeader = req.headers.authorization;
+    let userId: string | null = null;
+    
+    if (authHeader && authHeader.startsWith('Bearer ')) {
+      const token = authHeader.substring(7);
+      try {
+        const payload = this.jwtService.verify(token);
+        userId = payload.sub;
+      } catch (error) {
+        console.error('Error verifying token:', error);
+      }
     }
     
-    let userId: string | null = null;
-    try {
-      const payload = this.jwtService.decode(jwt) as any;
-      userId = payload?.sub;
-    } catch (error) {
-      return res.redirect('https://skilllinkafricapremium.vercel.app/login?message=Please login to connect YouTube');
+    // Fallback: try JWT cookie
+    if (!userId) {
+      const jwt = req.cookies['jwt'];
+      if (jwt) {
+        try {
+          const payload = this.jwtService.decode(jwt) as any;
+          userId = payload?.sub;
+        } catch (error) {
+          console.error('Error decoding JWT:', error);
+        }
+      }
     }
     
     if (!userId) {

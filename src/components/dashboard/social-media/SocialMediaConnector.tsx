@@ -172,7 +172,35 @@ const SocialMediaConnector = () => {
               <p className="text-sm text-gray-500 mb-2">Connect your YouTube account</p>
               <button
                 className="bg-red-600 hover:bg-red-700 text-white font-semibold py-2 px-4 rounded"
-                onClick={() => window.location.href = 'https://premium-promospace-production.up.railway.app/auth/youtube'}
+                onClick={async () => {
+                  const token = localStorage.getItem('token');
+                  if (!token) {
+                    window.location.href = '/signin?message=Please login to connect YouTube';
+                    return;
+                  }
+                  
+                  try {
+                    const response = await fetch('https://premium-promospace-production.up.railway.app/auth/youtube', {
+                      method: 'GET',
+                      headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json',
+                      },
+                    });
+                    
+                    if (response.redirected) {
+                      window.location.href = response.url;
+                    } else {
+                      const data = await response.json();
+                      if (data.error) {
+                        alert(data.error);
+                      }
+                    }
+                  } catch (error) {
+                    console.error('Error connecting YouTube:', error);
+                    alert('Failed to connect YouTube. Please try again.');
+                  }
+                }}
               >
                 Connect YouTube
               </button>

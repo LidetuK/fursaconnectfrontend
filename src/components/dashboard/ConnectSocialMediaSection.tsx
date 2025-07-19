@@ -184,7 +184,36 @@ const ConnectSocialMediaSection = () => {
       return;
     }
     if (platformId === 'youtube') {
-      window.location.href = 'https://premium-promospace-production.up.railway.app/auth/youtube';
+      const token = localStorage.getItem('token');
+      if (!token) {
+        window.location.href = '/signin?message=Please login to connect YouTube';
+        return;
+      }
+      
+      // Make authenticated request to YouTube OAuth
+      fetch('https://premium-promospace-production.up.railway.app/auth/youtube', {
+        method: 'GET',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+      })
+      .then(response => {
+        if (response.redirected) {
+          window.location.href = response.url;
+        } else {
+          return response.json();
+        }
+      })
+      .then(data => {
+        if (data && data.error) {
+          alert(data.error);
+        }
+      })
+      .catch(error => {
+        console.error('Error connecting YouTube:', error);
+        alert('Failed to connect YouTube. Please try again.');
+      });
       return;
     }
     if (platformId === 'linkedin') {
