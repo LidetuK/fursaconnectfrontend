@@ -15,10 +15,33 @@ const Dashboard = () => {
   const { packageType, activeSection, setActiveSection } = useDashboardState();
   const navigate = useNavigate();
 
+  // Debug authentication status
+  console.log('Dashboard rendered - Auth status:', {
+    user: user ? 'Logged in' : 'Not logged in',
+    userType,
+    localStorage: {
+      token: localStorage.getItem('token') ? 'Present' : 'Missing',
+      user: localStorage.getItem('user') ? 'Present' : 'Missing'
+    },
+    cookies: document.cookie
+  });
+
   // Check for OAuth success parameters and refresh the page
   useEffect(() => {
     const urlParams = new URLSearchParams(window.location.search);
     const youtubeStatus = urlParams.get('youtube');
+    const token = urlParams.get('token');
+    
+    // Handle token from OAuth callback
+    if (token) {
+      console.log('Token received from OAuth callback, storing in localStorage');
+      localStorage.setItem('token', token);
+      // Clean up the URL
+      window.history.replaceState({}, document.title, window.location.pathname);
+      // Force a page refresh to update authentication state
+      window.location.reload();
+      return;
+    }
     
     if (youtubeStatus === 'connected' || youtubeStatus === 'error') {
       console.log(`YouTube OAuth ${youtubeStatus}, refreshing page to update status`);

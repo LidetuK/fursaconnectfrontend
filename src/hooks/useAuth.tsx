@@ -21,9 +21,16 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [userType, setUserType] = useState<string | null>(null);
 
   const fetchUser = useCallback(async () => {
+    console.log('=== FETCH USER CALLED ===');
     try {
       // First check localStorage for immediate user data
       const storedUser = localStorage.getItem('user');
+      const storedToken = localStorage.getItem('token');
+      console.log('LocalStorage check:', {
+        user: storedUser ? 'Present' : 'Missing',
+        token: storedToken ? 'Present' : 'Missing'
+      });
+      
       if (storedUser) {
         const userData = JSON.parse(storedUser);
         setUser(userData);
@@ -38,9 +45,12 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       }
       
       // Then try to get fresh data from backend
-    const u = await getCurrentUser();
+      console.log('Calling getCurrentUser from backend...');
+      const u = await getCurrentUser();
+      console.log('Backend getCurrentUser result:', u);
+      
       if (u) {
-    setUser(u);
+        setUser(u);
         // Set userType based on is_admin flag
         if (u.is_admin) {
           setUserType('admin');
@@ -49,11 +59,15 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
           setUserType('sme');
         }
         console.log('User loaded from backend:', u);
+      } else {
+        console.log('No user returned from backend');
       }
     } catch (error) {
+      console.error('=== FETCH USER ERROR ===');
       console.error('Error fetching user:', error);
       // If backend fails, keep localStorage user
     }
+    console.log('=== FETCH USER COMPLETE ===');
   }, []);
 
   useEffect(() => {

@@ -201,11 +201,26 @@ export class YouTubeAuthController {
       }, ['user_id', 'platform']);
       console.log('Tokens stored in database');
 
-      // 4. Redirect to dashboard with success message
-      console.log('Redirecting to dashboard with success');
-      // Redirect to frontend domain since /dashboard is a frontend route
+      // 4. Generate new JWT token to maintain session
+      const payload = { sub: userId, email: userId }; // You might want to get actual email from user table
+      const newToken = this.jwtService.sign(payload);
+      
+      // 5. Set JWT cookie to maintain authentication
       const frontendDomain = process.env.FRONTEND_URL || 'http://localhost:8080';
-      return res.redirect(`${frontendDomain}/dashboard?youtube=connected`);
+      const isLocalhost = frontendDomain.includes('localhost');
+      
+      res.cookie('jwt', newToken, {
+        httpOnly: true,
+        secure: !isLocalhost, // true in production, false in localhost
+        sameSite: 'lax',
+        maxAge: 24 * 60 * 60 * 1000, // 24 hours
+        domain: isLocalhost ? undefined : '.skilllinkpremium.com' // Adjust domain as needed
+      });
+      
+      console.log('JWT cookie set, redirecting to dashboard with success');
+      
+      // 6. Redirect to dashboard with success message and token
+      return res.redirect(`${frontendDomain}/dashboard?youtube=connected&token=${encodeURIComponent(newToken)}`);
     } catch (err: any) {
       console.error('YouTube token exchange error:', err.response?.data || err.message);
       // Redirect to frontend domain since /dashboard is a frontend route

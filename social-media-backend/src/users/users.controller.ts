@@ -36,6 +36,33 @@ export class UsersController {
   }
 
   @UseGuards(JwtAuthGuard)
+  @Get('social-accounts/twitter')
+  async getTwitterAccount(@Req() req: Request) {
+    // req.user is set by JwtStrategy
+    const userJwt: any = (req as any).user;
+    if (!userJwt?.sub) {
+      return { account: null };
+    }
+    // Fetch Twitter account for the user
+    const account = await this.socialAccountRepo.findOne({ 
+      where: { user_id: userJwt.sub, platform: 'twitter' } 
+    });
+    
+    if (!account) {
+      return { account: null };
+    }
+    
+    return { 
+      account: {
+        platform: account.platform,
+        platform_user_id: account.platform_user_id,
+        screen_name: account.screen_name,
+        metadata: account.metadata,
+      }
+    };
+  }
+
+  @UseGuards(JwtAuthGuard)
   @Delete('social-accounts/:platform')
   async disconnectSocialAccount(
     @Req() req: Request,

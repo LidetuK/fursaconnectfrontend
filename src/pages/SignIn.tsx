@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2, LogIn, UserPlus } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
-import { loginUser, registerUser } from '@/lib/api';
+import { loginUser, registerUser, testLoginEndpoint } from '@/lib/api';
 
 const SignIn = () => {
   // Only show sign-in (no sign-up)
@@ -16,6 +16,27 @@ const SignIn = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const { refreshUser, user } = useAuth();
+
+  // Test login endpoint function
+  const handleTestLogin = async () => {
+    console.log('Testing login endpoint...');
+    const result = await testLoginEndpoint();
+    if (result.success) {
+      toast({
+        title: "Login Test Successful",
+        description: `Successfully logged in as ${result.credentials.type}`,
+      });
+      // Auto-fill the form with working credentials
+      setEmail(result.credentials.email);
+      setPassword(result.credentials.password);
+    } else {
+      toast({
+        title: "Login Test Failed",
+        description: "All test credentials failed. Check backend setup.",
+        variant: "destructive"
+      });
+    }
+  };
 
   // If user is already logged in, redirect to appropriate dashboard
   useEffect(() => {
@@ -34,10 +55,12 @@ const SignIn = () => {
     setLoading(true);
     setError('');
     
-    console.log('Frontend login attempt:', { email, password });
+    console.log('=== LOGIN ATTEMPT START ===');
+    console.log('Frontend login attempt:', { email, password: password ? '***provided***' : '***missing***' });
     
     try {
       // Use the loginUser function from api.ts
+      console.log('Calling loginUser function...');
       const data = await loginUser({ email, password });
       console.log('Login successful, received data:', data);
       
@@ -45,10 +68,12 @@ const SignIn = () => {
       localStorage.setItem('token', data.access_token);
       localStorage.setItem('user', JSON.stringify(data.user));
       
+      console.log('User data stored in localStorage');
       console.log('User data:', data.user);
       console.log('Is admin?', data.user.is_admin);
       
       // Refresh the auth context to update user state
+      console.log('Refreshing auth context...');
       await refreshUser();
       
       console.log('About to redirect user:', data.user);
@@ -60,9 +85,13 @@ const SignIn = () => {
         navigate('/dashboard', { replace: true });
       }
     } catch (err: any) {
+      console.error('=== LOGIN ERROR ===');
+      console.error('Login failed with error:', err);
+      console.error('Error message:', err.message);
       setError(err.message || 'Login failed');
     } finally {
       setLoading(false);
+      console.log('=== LOGIN ATTEMPT END ===');
     }
   };
 
@@ -131,6 +160,19 @@ const SignIn = () => {
                 Sign In
               </Button>
             </div>
+            
+            {/* Test Login Button */}
+            <div>
+              <Button
+                type="button"
+                variant="outline"
+                className="w-full border-gray-300 text-gray-700 hover:bg-gray-50"
+                onClick={handleTestLogin}
+              >
+                Test Login Endpoint
+              </Button>
+            </div>
+            
             {error && <div className="text-center text-red-600 font-medium mt-2">{error}</div>}
           </form>
 

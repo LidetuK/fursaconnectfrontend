@@ -63,18 +63,8 @@ const ModernAuthModal: React.FC<ModernAuthModalProps> = ({
       }
       
       // Use the same login logic as SignIn.tsx
-      const res = await fetch('https://premium-promospace-production.up.railway.app/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: email.trim(), password: password.trim() }),
-      });
-
-      if (!res.ok) {
-        const errorData = await res.json();
-        throw new Error(errorData.message || 'Login failed');
-      }
-
-      const data = await res.json();
+      console.log('Calling loginUser function from ModernAuthModal...');
+      const data = await loginUser({ email: email.trim(), password: password.trim() });
       console.log('Login successful, received data:', data);
       
       localStorage.setItem('token', data.access_token);
