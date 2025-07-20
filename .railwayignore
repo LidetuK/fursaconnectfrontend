@@ -1,0 +1,34 @@
+# Backend files to ignore for frontend deployment
+social-media-backend/
+supabase/
+
+# Database and setup files
+*.sql
+fix_*.js
+generate_*.js
+update_*.js
+create_*.sql
+setup_*.sql
+
+# Backend-specific files
+railway.toml
+.eslintrc.js
+nest-cli.json
+tsconfig.build.json
+
+# Backend uploads and assets
+social-media-backend/uploads/
+social-media-backend/dist/
+
+# Backend dependencies
+social-media-backend/node_modules/
+social-media-backend/package-lock.json
+
+# Backend environment files
+social-media-backend/.env*
+social-media-backend/.prettierrc
+
+# Backend test files
+social-media-backend/test/
+social-media-backend/src/**/*.spec.ts
+social-media-backend/src/**/*.e2e-spec.ts 
