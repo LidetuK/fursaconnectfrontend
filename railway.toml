@@ -1,0 +1,16 @@
+[build]
+builder = "nixpacks"
+
+[deploy]
+startCommand = "npm run preview"
+healthcheckPath = "/"
+healthcheckTimeout = 600
+
+[deploy.envs]
+NIXPACKS_NODE_VERSION = "18"
+NIXPACKS_NODE_PACKAGE_MANAGER = "npm"
+
+# Explicitly set build and start commands
+[build.steps]
+build = "npm run build"
+start = "npm run preview" 

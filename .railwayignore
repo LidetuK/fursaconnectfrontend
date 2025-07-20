@@ -11,7 +11,7 @@ create_*.sql
 setup_*.sql
 
 # Backend-specific files
-railway.toml
+social-media-backend/railway.toml
 .eslintrc.js
 nest-cli.json
 tsconfig.build.json
@@ -31,4 +31,9 @@ social-media-backend/.prettierrc
 # Backend test files
 social-media-backend/test/
 social-media-backend/src/**/*.spec.ts
-social-media-backend/src/**/*.e2e-spec.ts 
+social-media-backend/src/**/*.e2e-spec.ts
+
+# Backend source files
+social-media-backend/src/
+social-media-backend/tsconfig.json
+social-media-backend/package.json 
