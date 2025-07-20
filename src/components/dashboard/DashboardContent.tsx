@@ -10,7 +10,7 @@ import SEOSection from './SEOSection';
 import SocialMediaSection from './SocialMediaSection';
 import EmailMarketingSection from './EmailMarketingSection';
 import ContentCreationSection from './ContentCreationSection';
-import PhotoVideoSection from './PhotoVideoSection';
+// PhotoVideoSection removed due to secrets - will be recreated later
 import ExpertConsultationSection from './ExpertConsultationSection';
 import UserProfile from './UserProfile';
 import { GoogleBusinessPerformance } from './GoogleBusinessPerformance';
@@ -48,7 +48,12 @@ const DashboardContent = ({ activeSection, packageType }: DashboardContentProps)
       case 'content':
         return <ContentCreationSection packageType={packageType} />;
       case 'photo-video':
-        return <PhotoVideoSection packageType={packageType} />;
+        return (
+          <div className="futuristic-card p-8 text-center">
+            <h2 className="text-2xl font-bold gradient-text mb-4">Photo & Video Services</h2>
+            <p className="text-muted-foreground">Coming soon - Photo and video generation services</p>
+          </div>
+        );
       case 'consultation':
         return <ExpertConsultationSection packageType={packageType} />;
       case 'google-business':
