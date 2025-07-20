@@ -18,7 +18,10 @@ export class AuthController {
 
   @Post('login')
   async login(@Body() body: { email: string; password: string }, @Res() res: Response) {
-    console.log('Login attempt:', { email: body.email, password: body.password });
+    console.log('=== LOGIN ATTEMPT START ===');
+    console.log('Login attempt:', { email: body.email, password: body.password ? '***provided***' : '***missing***' });
+    console.log('Request headers:', res.req.headers);
+    console.log('Request cookies:', res.req.cookies);
     
     // First try to find user in admin_users table (by username)
     let user = await this.dataSource.query(
@@ -30,17 +33,19 @@ export class AuthController {
     if (user[0]) {
       // Admin user found
       console.log('Admin user found, checking password...');
-    const valid = await bcrypt.compare(body.password, user[0].password_hash);
+      const valid = await bcrypt.compare(body.password, user[0].password_hash);
       console.log('Password valid:', valid);
-    if (!valid) throw new UnauthorizedException('Invalid credentials');
+      if (!valid) throw new UnauthorizedException('Invalid credentials');
       
       const payload = { 
         sub: user[0].id, 
         username: user[0].username, 
         is_admin: user[0].is_admin 
       };
+      console.log('Admin user JWT payload:', payload);
       
       const token = this.jwtService.sign(payload);
+      console.log('Admin user JWT token generated:', token ? 'Yes' : 'No');
       
       // Set JWT cookie
       const cookieOptions = {
@@ -53,15 +58,19 @@ export class AuthController {
       
       console.log('Setting JWT cookie with options:', cookieOptions);
       res.cookie('jwt', token, cookieOptions);
+      console.log('JWT cookie set successfully');
       
-    return res.json({
-      access_token: token,
+      const response = {
+        access_token: token,
         user: { 
           id: user[0].id, 
           username: user[0].username, 
           is_admin: user[0].is_admin 
         }
-      });
+      };
+      console.log('Sending admin user response:', response);
+      console.log('=== LOGIN ATTEMPT END (ADMIN) ===');
+      return res.json(response);
     }
 
     // If not found in admin_users, try regular users table (by email)
@@ -84,8 +93,10 @@ export class AuthController {
         name: user[0].name,
         is_admin: false 
       };
+      console.log('Regular user JWT payload:', payload);
       
       const token = this.jwtService.sign(payload);
+      console.log('Regular user JWT token generated:', token ? 'Yes' : 'No');
       
       // Set JWT cookie
       const cookieOptions = {
@@ -98,6 +109,7 @@ export class AuthController {
       
       console.log('Setting JWT cookie with options:', cookieOptions);
       res.cookie('jwt', token, cookieOptions);
+      console.log('JWT cookie set successfully');
       
       const response = {
         access_token: token,
@@ -108,7 +120,8 @@ export class AuthController {
           is_admin: false 
         }
       };
-      console.log('Sending response:', response);
+      console.log('Sending regular user response:', response);
+      console.log('=== LOGIN ATTEMPT END (REGULAR) ===');
       return res.json(response);
     }
 
@@ -132,8 +145,10 @@ export class AuthController {
         company_name: user[0].company_name,
         is_sme: true 
       };
+      console.log('SME user JWT payload:', payload);
       
       const token = this.jwtService.sign(payload);
+      console.log('SME user JWT token generated:', token ? 'Yes' : 'No');
       
       // Set JWT cookie
       const cookieOptions = {
@@ -146,6 +161,7 @@ export class AuthController {
       
       console.log('Setting JWT cookie with options:', cookieOptions);
       res.cookie('jwt', token, cookieOptions);
+      console.log('JWT cookie set successfully');
       
       const response = {
         access_token: token,
@@ -157,9 +173,11 @@ export class AuthController {
         }
       };
       console.log('Sending SME response:', response);
+      console.log('=== LOGIN ATTEMPT END (SME) ===');
       return res.json(response);
     }
 
+    console.log('=== LOGIN ATTEMPT END (FAILED - NO USER FOUND) ===');
     throw new UnauthorizedException('Invalid credentials');
   }
 
@@ -388,5 +406,21 @@ export class AuthController {
       }
       throw new UnauthorizedException('Server error while fetching user data');
     }
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Get('test-protected')
+  async testProtected(@Req() req: any) {
+    console.log('=== PROTECTED ENDPOINT TEST ===');
+    console.log('Request headers:', req.headers);
+    console.log('Request cookies:', req.cookies);
+    console.log('User from JWT guard:', req.user);
+    
+    return {
+      message: 'Protected endpoint working',
+      user: req.user,
+      hasUser: !!req.user,
+      userId: req.user?.userId
+    };
   }
 } 

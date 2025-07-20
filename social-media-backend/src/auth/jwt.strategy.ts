@@ -10,9 +10,21 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       jwtFromRequest: ExtractJwt.fromExtractors([
         ExtractJwt.fromAuthHeaderAsBearerToken(),
         (request: Request) => {
-          console.log('JWT Strategy - Checking cookies:', request?.cookies);
+          console.log('=== JWT STRATEGY - TOKEN EXTRACTION ===');
+          console.log('Request URL:', request?.url);
+          console.log('Request method:', request?.method);
+          console.log('Request headers:', request?.headers);
+          console.log('Request cookies:', request?.cookies);
+          console.log('Authorization header:', request?.headers?.authorization);
+          
           const jwtCookie = request?.cookies?.jwt;
-          console.log('JWT Strategy - JWT cookie found:', jwtCookie ? 'Yes' : 'No');
+          console.log('JWT cookie found:', jwtCookie ? 'Yes' : 'No');
+          if (jwtCookie) {
+            console.log('JWT cookie length:', jwtCookie.length);
+            console.log('JWT cookie preview:', jwtCookie.substring(0, 20) + '...');
+          }
+          
+          console.log('=== JWT STRATEGY - TOKEN EXTRACTION END ===');
           return jwtCookie;
         },
       ]),
@@ -22,7 +34,9 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
   }
 
   async validate(payload: any) {
-    console.log('JWT Strategy - Validating payload:', payload);
+    console.log('=== JWT STRATEGY - VALIDATION START ===');
+    console.log('Raw JWT payload:', payload);
+    console.log('JWT_SECRET set:', !!process.env.JWT_SECRET);
     
     // Handle different user types with different payload structures
     const result = {
@@ -35,7 +49,8 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       company_name: payload.company_name
     };
     
-    console.log('JWT Strategy - Returning user:', result);
+    console.log('Processed JWT result:', result);
+    console.log('=== JWT STRATEGY - VALIDATION END ===');
     return result;
   }
 } 

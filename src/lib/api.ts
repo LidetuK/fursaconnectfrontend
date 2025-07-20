@@ -51,7 +51,9 @@ export async function registerUser({ email, password, name }: { email: string; p
 }
 
 export async function loginUser({ email, password }: { email: string; password: string }) {
+  console.log('=== FRONTEND LOGIN START ===');
   console.log('loginUser called with email:', email);
+  console.log('Cookies before login:', document.cookie);
   
   const res = await fetch('https://premium-promospace-production.up.railway.app/auth/login', {
     method: 'POST',
@@ -74,8 +76,32 @@ export async function loginUser({ email, password }: { email: string; password: 
   
   // Check if cookies were set
   console.log('Cookies after login:', document.cookie);
+  console.log('=== FRONTEND LOGIN END ===');
   
   return data;
+}
+
+export async function testProtected() {
+  console.log('Testing protected endpoint...');
+  console.log('Current cookies:', document.cookie);
+  
+  const res = await fetch('https://premium-promospace-production.up.railway.app/auth/test-protected', {
+    method: 'GET',
+    credentials: 'include',
+  });
+  
+  console.log('Protected endpoint response status:', res.status);
+  
+  if (res.status === 401) {
+    console.log('401 Unauthorized from protected endpoint');
+    const responseText = await res.text();
+    console.log('Response text:', responseText);
+    return { success: false, status: 401, message: 'Unauthorized' };
+  }
+  
+  const data = await res.json();
+  console.log('Protected endpoint success:', data);
+  return { success: true, data };
 }
 
 export async function healthCheck() {
@@ -129,6 +155,7 @@ export async function testAuth() {
 }
 
 export async function getCurrentUser() {
+  console.log('=== FRONTEND GET CURRENT USER START ===');
   console.log('getCurrentUser called - checking authentication...');
   console.log('Current cookies:', document.cookie);
   
@@ -143,17 +170,21 @@ export async function getCurrentUser() {
   
   if (res.status === 401) {
     console.log('401 Unauthorized - no valid authentication found');
-    console.log('Response text:', await res.text());
+    const responseText = await res.text();
+    console.log('Response text:', responseText);
+    console.log('=== FRONTEND GET CURRENT USER END (401) ===');
     return null;
   }
   if (!res.ok) {
     const errorText = await res.text();
     console.log('Auth/me error response:', errorText);
+    console.log('=== FRONTEND GET CURRENT USER END (ERROR) ===');
     throw new Error((await res.json()).message || 'Failed to fetch user');
   }
   
   const data = await res.json();
   console.log('Auth/me success - user data:', data);
+  console.log('=== FRONTEND GET CURRENT USER END (SUCCESS) ===');
   return data.user;
 }
 

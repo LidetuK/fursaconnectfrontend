@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2, LogIn, UserPlus } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
-import { loginUser, registerUser, testLoginEndpoint, testAuth, testJwt, testDatabase, healthCheck } from '@/lib/api';
+import { loginUser, registerUser, testLoginEndpoint, testAuth, testJwt, testDatabase, healthCheck, testProtected } from '@/lib/api';
 
 const SignIn = () => {
   // Only show sign-in (no sign-up)
@@ -75,6 +75,16 @@ const SignIn = () => {
     toast({
       title: "Health Check Result",
       description: `Status: ${result.status}, JWT Secret: ${result.jwtSecretSet ? 'Set' : 'Not Set'}`,
+    });
+  };
+
+  // Test protected endpoint function
+  const handleTestProtected = async () => {
+    console.log('Testing protected endpoint...');
+    const result = await testProtected();
+    toast({
+      title: "Protected Endpoint Test",
+      description: result.success ? `Success: ${result.data.message}` : `Failed: ${result.message}`,
     });
   };
 
@@ -258,6 +268,18 @@ const SignIn = () => {
                 onClick={handleHealthCheck}
               >
                 Health Check
+              </Button>
+            </div>
+            
+            {/* Test Protected Endpoint Button */}
+            <div>
+              <Button
+                type="button"
+                variant="outline"
+                className="w-full border-gray-300 text-gray-700 hover:bg-gray-50"
+                onClick={handleTestProtected}
+              >
+                Test Protected Endpoint
               </Button>
             </div>
             
