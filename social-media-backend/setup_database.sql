@@ -13,7 +13,7 @@ CREATE TABLE IF NOT EXISTS "user" (
 -- Create social_accounts table
 CREATE TABLE IF NOT EXISTS "social_accounts" (
     "id" SERIAL PRIMARY KEY,
-    "user_id" UUID NOT NULL,
+    "user_id" INTEGER NOT NULL,
     "platform" VARCHAR(32) NOT NULL,
     "access_token" TEXT,
     "token_secret" TEXT,

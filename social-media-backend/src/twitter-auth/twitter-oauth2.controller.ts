@@ -177,12 +177,12 @@ export class TwitterOAuth2Controller {
         return res.redirect(`${frontendDomain}/signin?message=Please login to connect Twitter`);
       }
       
-      // Convert userId to string format for database
-      const userIdString = userId.toString();
-      console.log('Saving Twitter tokens for user ID:', userIdString);
+      // Convert userId to number format for database
+      const userIdNumber = parseInt(userId.toString(), 10);
+      console.log('Saving Twitter tokens for user ID:', userIdNumber);
       
       await this.socialAccountRepo.upsert({
-        user_id: userIdString,
+        user_id: userIdNumber,
         platform: 'twitter',
         access_token: tokenRes.data.access_token,
         refresh_token: tokenRes.data.refresh_token,
@@ -226,7 +226,7 @@ export class TwitterOAuth2Controller {
   async testConnection(@Req() req: Request, @Res() res: Response) {
     // Assume req.user.sub contains the user ID (from JWT)
     const user: any = (req as any).user || {};
-    const userId = user.sub;
+    const userId = parseInt(user.sub.toString(), 10);
     if (!userId) {
       return res.status(401).json({ success: false, error: 'Not authenticated' });
     }
@@ -244,7 +244,7 @@ export class TwitterOAuth2Controller {
   @Post('post')
   async postTweet(@Req() req: Request, @Body() body: { text: string }, @Res() res: Response) {
     const user: any = (req as any).user || {};
-    const userId = user.sub;
+    const userId = parseInt(user.sub.toString(), 10);
     if (!userId) {
       return res.status(401).json({ error: 'Not authenticated' });
     }
@@ -279,7 +279,7 @@ export class TwitterOAuth2Controller {
     const userId = payload?.sub;
     if (!userId) return res.status(401).json({ error: 'Invalid session' });
 
-    const account = await this.socialAccountRepo.findOne({ where: { user_id: userId, platform: 'twitter' } });
+    const account = await this.socialAccountRepo.findOne({ where: { user_id: parseInt(userId.toString(), 10), platform: 'twitter' } });
     if (!account || !account.access_token) {
       return res.status(400).json({ error: 'Twitter account not connected' });
     }

@@ -193,7 +193,7 @@ export class YouTubeAuthController {
 
       // 3. Store tokens in social_accounts table
       await this.socialAccountRepo.upsert({
-        user_id: userId.toString(), // Convert to string format
+        user_id: parseInt(userId.toString(), 10), // Convert to number format
         platform: 'youtube',
         access_token,
         refresh_token,

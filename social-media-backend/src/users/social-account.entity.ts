@@ -7,8 +7,8 @@ export class SocialAccount {
   @PrimaryGeneratedColumn()
   id: number;
 
-  @Column('uuid')
-  user_id: string;
+  @Column('int')
+  user_id: number;
 
   @ManyToOne(() => User, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'user_id' })

@@ -65,8 +65,8 @@ export class UsersController {
     }
     
     try {
-      // Convert userId to string format for database query
-      const userId = userJwt.userId.toString();
+      // Convert userId to number format for database query
+      const userId = parseInt(userJwt.userId.toString(), 10);
       console.log('Querying Twitter account for user ID:', userId);
       
       // Fetch Twitter account for the user

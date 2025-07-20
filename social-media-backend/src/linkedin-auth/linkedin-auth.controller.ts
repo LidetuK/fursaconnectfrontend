@@ -58,7 +58,7 @@ export class LinkedInAuthController {
       });
       // Upsert into social_accounts for LinkedIn
       await this.socialAccountRepo.upsert({
-        user_id: userId,
+        user_id: parseInt(userId.toString(), 10),
         platform: 'linkedin',
         platform_user_id: userInfo.sub,
         access_token: accessToken,
