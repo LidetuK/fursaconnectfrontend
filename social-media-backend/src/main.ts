@@ -20,13 +20,25 @@ async function bootstrap() {
     console.log('Setting up middleware...');
     app.use(cookieParser());
 
+    // Add request logging middleware
+    app.use((req, res, next) => {
+      console.log('=== INCOMING REQUEST ===');
+      console.log('Method:', req.method);
+      console.log('URL:', req.url);
+      console.log('Headers:', req.headers);
+      console.log('Cookies:', req.cookies);
+      console.log('Origin:', req.headers.origin);
+      console.log('=== REQUEST END ===');
+      next();
+    });
+
     // Serve static files from uploads directory
     app.useStaticAssets(join(__dirname, '..', 'uploads'), {
       prefix: '/uploads/',
     });
 
     app.enableCors({
-      origin: process.env.NODE_ENV === 'production' ? true : 'http://localhost:8080',
+      origin: process.env.NODE_ENV === 'production' ? true : ['http://localhost:8080', 'http://localhost:8081'],
       credentials: true,
     });
 

@@ -214,6 +214,29 @@ export class AuthController {
     return { message: 'SME deleted successfully' };
   }
 
+  @Get('ping')
+  async ping(@Req() req: any) {
+    console.log('=== PING ENDPOINT ===');
+    console.log('Request URL:', req.url);
+    console.log('Request method:', req.method);
+    console.log('Request headers:', req.headers);
+    console.log('Request cookies:', req.cookies);
+    console.log('Authorization header:', req.headers?.authorization);
+    console.log('JWT cookie:', req.cookies?.jwt);
+    
+    return {
+      message: 'pong',
+      timestamp: new Date().toISOString(),
+      hasAuthHeader: !!req.headers?.authorization,
+      hasJwtCookie: !!req.cookies?.jwt,
+      cookies: req.cookies,
+      headers: {
+        authorization: req.headers?.authorization,
+        cookie: req.headers?.cookie
+      }
+    };
+  }
+
   @Get('health')
   async healthCheck() {
     return { 

@@ -81,6 +81,22 @@ export async function loginUser({ email, password }: { email: string; password: 
   return data;
 }
 
+export async function ping() {
+  console.log('Pinging backend...');
+  console.log('Current cookies:', document.cookie);
+  
+  const res = await fetch('https://premium-promospace-production.up.railway.app/auth/ping', {
+    method: 'GET',
+    credentials: 'include',
+  });
+  
+  console.log('Ping response status:', res.status);
+  
+  const data = await res.json();
+  console.log('Ping response:', data);
+  return data;
+}
+
 export async function testProtected() {
   console.log('Testing protected endpoint...');
   console.log('Current cookies:', document.cookie);

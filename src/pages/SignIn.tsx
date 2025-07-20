@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2, LogIn, UserPlus } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
-import { loginUser, registerUser, testLoginEndpoint, testAuth, testJwt, testDatabase, healthCheck, testProtected } from '@/lib/api';
+import { loginUser, registerUser, testLoginEndpoint, testAuth, testJwt, testDatabase, healthCheck, testProtected, ping } from '@/lib/api';
 
 const SignIn = () => {
   // Only show sign-in (no sign-up)
@@ -88,6 +88,16 @@ const SignIn = () => {
     });
   };
 
+  // Ping function
+  const handlePing = async () => {
+    console.log('Pinging backend...');
+    const result = await ping();
+    toast({
+      title: "Ping Test",
+      description: `Has JWT Cookie: ${result.hasJwtCookie}, Has Auth Header: ${result.hasAuthHeader}`,
+    });
+  };
+
   // If user is already logged in, redirect to appropriate dashboard
   useEffect(() => {
     if (user) {
@@ -105,14 +115,16 @@ const SignIn = () => {
     setLoading(true);
     setError('');
     
-    console.log('=== LOGIN ATTEMPT START ===');
+    console.log('=== FRONTEND LOGIN ATTEMPT START ===');
     console.log('Frontend login attempt:', { email, password: password ? '***provided***' : '***missing***' });
+    console.log('Cookies before login:', document.cookie);
     
     try {
       // Use the loginUser function from api.ts
       console.log('Calling loginUser function...');
       const data = await loginUser({ email, password });
       console.log('Login successful, received data:', data);
+      console.log('Cookies after login:', document.cookie);
       
       // Store token and user data
       localStorage.setItem('token', data.access_token);
@@ -121,6 +133,15 @@ const SignIn = () => {
       console.log('User data stored in localStorage');
       console.log('User data:', data.user);
       console.log('Is admin?', data.user.is_admin);
+      
+      // Test ping endpoint after login
+      console.log('Testing ping endpoint after login...');
+      try {
+        const pingResult = await ping();
+        console.log('Ping result after login:', pingResult);
+      } catch (pingError) {
+        console.error('Ping failed after login:', pingError);
+      }
       
       // Refresh the auth context to update user state
       console.log('Refreshing auth context...');
@@ -135,13 +156,13 @@ const SignIn = () => {
         navigate('/dashboard', { replace: true });
       }
     } catch (err: any) {
-      console.error('=== LOGIN ERROR ===');
+      console.error('=== FRONTEND LOGIN ERROR ===');
       console.error('Login failed with error:', err);
       console.error('Error message:', err.message);
       setError(err.message || 'Login failed');
     } finally {
       setLoading(false);
-      console.log('=== LOGIN ATTEMPT END ===');
+      console.log('=== FRONTEND LOGIN ATTEMPT END ===');
     }
   };
 
@@ -280,6 +301,18 @@ const SignIn = () => {
                 onClick={handleTestProtected}
               >
                 Test Protected Endpoint
+              </Button>
+            </div>
+            
+            {/* Ping Button */}
+            <div>
+              <Button
+                type="button"
+                variant="outline"
+                className="w-full border-gray-300 text-gray-700 hover:bg-gray-50"
+                onClick={handlePing}
+              >
+                Ping Backend
               </Button>
             </div>
             
