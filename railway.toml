@@ -3,8 +3,6 @@ builder = "dockerfile"
 
 [deploy]
 startCommand = "nginx -g 'daemon off;'"
-healthcheckPath = "/health"
-healthcheckTimeout = 600
 
 [env]
 NODE_ENV = "production"
