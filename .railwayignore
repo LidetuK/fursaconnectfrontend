@@ -36,4 +36,21 @@ social-media-backend/src/**/*.e2e-spec.ts
 # Backend source files
 social-media-backend/src/
 social-media-backend/tsconfig.json
-social-media-backend/package.json 
+social-media-backend/package.json
+
+# Backend configuration files
+social-media-backend/.nvmrc
+social-media-backend/eslint.config.mjs
+social-media-backend/nest-cli.json
+
+# Backend build artifacts
+social-media-backend/dist/
+social-media-backend/build/
+
+# Backend logs
+social-media-backend/logs/
+social-media-backend/*.log
+
+# Backend temporary files
+social-media-backend/tmp/
+social-media-backend/temp/ 

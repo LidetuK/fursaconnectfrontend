@@ -10,7 +10,12 @@ healthcheckTimeout = 600
 NIXPACKS_NODE_VERSION = "18"
 NIXPACKS_NODE_PACKAGE_MANAGER = "npm"
 
-# Explicitly set build and start commands
+# Explicitly set build and start commands for Vite frontend
 [build.steps]
 build = "npm run build"
-start = "npm run preview" 
+start = "npm run preview"
+
+# Force Nixpacks to recognize this as a Node.js project
+[build.envs]
+NIXPACKS_NODE_VERSION = "18"
+NIXPACKS_NODE_PACKAGE_MANAGER = "npm" 
