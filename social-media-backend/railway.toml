@@ -8,4 +8,8 @@ healthcheckTimeout = 600
 
 [deploy.envs]
 NIXPACKS_NODE_VERSION = "20"
-NIXPACKS_NODE_PACKAGE_MANAGER = "npm" 
+NIXPACKS_NODE_PACKAGE_MANAGER = "npm"
+
+# Add build step
+[build.steps]
+build = "npm run build" 

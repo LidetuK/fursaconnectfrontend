@@ -1,56 +1,40 @@
-# Backend files to ignore for frontend deployment
+# Completely ignore backend and supabase directories
 social-media-backend/
 supabase/
 
-# Database and setup files
+# Ignore all SQL files
 *.sql
+
+# Ignore all backend-related JavaScript files
 fix_*.js
 generate_*.js
 update_*.js
-create_*.sql
-setup_*.sql
 
-# Backend-specific files
+# Ignore backend configuration files
 social-media-backend/railway.toml
-.eslintrc.js
-nest-cli.json
-tsconfig.build.json
+social-media-backend/package.json
+social-media-backend/package-lock.json
+social-media-backend/tsconfig.json
+social-media-backend/tsconfig.build.json
+social-media-backend/nest-cli.json
+social-media-backend/.nvmrc
+social-media-backend/.prettierrc
+social-media-backend/eslint.config.mjs
 
-# Backend uploads and assets
+# Ignore backend source files
+social-media-backend/src/
+social-media-backend/test/
 social-media-backend/uploads/
 social-media-backend/dist/
-
-# Backend dependencies
 social-media-backend/node_modules/
-social-media-backend/package-lock.json
 
-# Backend environment files
+# Ignore backend environment files
 social-media-backend/.env*
-social-media-backend/.prettierrc
 
-# Backend test files
-social-media-backend/test/
-social-media-backend/src/**/*.spec.ts
-social-media-backend/src/**/*.e2e-spec.ts
+# Ignore supabase functions (Deno files)
+supabase/functions/
+supabase/migrations/
+supabase/config.toml
 
-# Backend source files
-social-media-backend/src/
-social-media-backend/tsconfig.json
-social-media-backend/package.json
-
-# Backend configuration files
-social-media-backend/.nvmrc
-social-media-backend/eslint.config.mjs
-social-media-backend/nest-cli.json
-
-# Backend build artifacts
-social-media-backend/dist/
-social-media-backend/build/
-
-# Backend logs
-social-media-backend/logs/
-social-media-backend/*.log
-
-# Backend temporary files
-social-media-backend/tmp/
-social-media-backend/temp/ 
+# Ignore any other backend-related files
+social-media-backend/**/* 
