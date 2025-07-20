@@ -1,23 +1,11 @@
-# Railway configuration for frontend deployment only
 [build]
 builder = "nixpacks"
 
-# Explicitly set the build command for Vite frontend
-[build.steps]
-build = "npm run build"
-
-# Deploy configuration
 [deploy]
 startCommand = "npm run preview"
 healthcheckPath = "/"
-healthcheckTimeout = 600
+healthcheckTimeout = 300
 
-# Force Node.js environment
-[build.envs]
-NIXPACKS_NODE_VERSION = "18"
-NIXPACKS_NODE_PACKAGE_MANAGER = "npm"
-
-# Explicitly tell Nixpacks this is a Node.js project
-[build.envs.NIXPACKS]
-NODE_VERSION = "18"
-PACKAGE_MANAGER = "npm" 
+[env]
+NODE_ENV = "production"
+PORT = "4173" 
