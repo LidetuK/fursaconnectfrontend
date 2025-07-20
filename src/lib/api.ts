@@ -21,6 +21,7 @@ export async function testLoginEndpoint() {
       });
       
       console.log(`${cred.type} login response status:`, res.status);
+      console.log(`${cred.type} login response headers:`, res.headers);
       
       if (res.ok) {
         const data = await res.json();
@@ -29,9 +30,16 @@ export async function testLoginEndpoint() {
       } else {
         const errorText = await res.text();
         console.log(`${cred.type} login FAILED:`, errorText);
+        console.log(`${cred.type} login response status:`, res.status);
+        console.log(`${cred.type} login response headers:`, res.headers);
       }
     } catch (error) {
       console.error(`${cred.type} login ERROR:`, error);
+      console.error(`${cred.type} login ERROR details:`, {
+        message: error.message,
+        stack: error.stack,
+        name: error.name
+      });
     }
   }
   
@@ -78,6 +86,18 @@ export async function loginUser({ email, password }: { email: string; password: 
   console.log('Cookies after login:', document.cookie);
   console.log('=== FRONTEND LOGIN END ===');
   
+  return data;
+}
+
+export async function listUsers() {
+  console.log('Listing all users...');
+  
+  const res = await fetch('https://premium-promospace-production.up.railway.app/auth/list-users', {
+    method: 'GET',
+  });
+  
+  const data = await res.json();
+  console.log('List users result:', data);
   return data;
 }
 

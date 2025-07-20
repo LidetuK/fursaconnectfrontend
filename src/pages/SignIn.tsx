@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2, LogIn, UserPlus } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
-import { loginUser, registerUser, testLoginEndpoint, testAuth, testJwt, testDatabase, healthCheck, testProtected, ping } from '@/lib/api';
+import { loginUser, registerUser, testLoginEndpoint, testAuth, testJwt, testDatabase, healthCheck, testProtected, ping, listUsers } from '@/lib/api';
 
 const SignIn = () => {
   // Only show sign-in (no sign-up)
@@ -95,6 +95,16 @@ const SignIn = () => {
     toast({
       title: "Ping Test",
       description: `Has JWT Cookie: ${result.hasJwtCookie}, Has Auth Header: ${result.hasAuthHeader}`,
+    });
+  };
+
+  // List users function
+  const handleListUsers = async () => {
+    console.log('Listing users...');
+    const result = await listUsers();
+    toast({
+      title: "List Users",
+      description: `Total: ${result.totalUsers}, Admin: ${result.adminUsers?.length || 0}, Users: ${result.users?.length || 0}, SMEs: ${result.smes?.length || 0}`,
     });
   };
 
@@ -313,6 +323,18 @@ const SignIn = () => {
                 onClick={handlePing}
               >
                 Ping Backend
+              </Button>
+            </div>
+            
+            {/* List Users Button */}
+            <div>
+              <Button
+                type="button"
+                variant="outline"
+                className="w-full border-gray-300 text-gray-700 hover:bg-gray-50"
+                onClick={handleListUsers}
+              >
+                List Users
               </Button>
             </div>
             

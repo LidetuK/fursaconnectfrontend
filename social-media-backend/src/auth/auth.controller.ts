@@ -214,6 +214,34 @@ export class AuthController {
     return { message: 'SME deleted successfully' };
   }
 
+  @Get('list-users')
+  async listUsers() {
+    console.log('=== LISTING ALL USERS ===');
+    try {
+      // List admin users
+      const adminUsers = await this.dataSource.query('SELECT id, username, is_admin FROM admin_users');
+      console.log('Admin users:', adminUsers);
+      
+      // List regular users
+      const users = await this.dataSource.query('SELECT id, email, name FROM users');
+      console.log('Regular users:', users);
+      
+      // List SME users
+      const smes = await this.dataSource.query('SELECT id, email, company_name FROM smes');
+      console.log('SME users:', smes);
+      
+      return {
+        adminUsers,
+        users,
+        smes,
+        totalUsers: adminUsers.length + users.length + smes.length
+      };
+    } catch (error) {
+      console.error('Error listing users:', error);
+      return { error: error.message };
+    }
+  }
+
   @Get('ping')
   async ping(@Req() req: any) {
     console.log('=== PING ENDPOINT ===');
