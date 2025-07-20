@@ -61,7 +61,7 @@ const ConnectSocialMediaSection = () => {
       icon: <Twitter className="w-6 h-6" />,
       color: 'bg-black',
       description: 'Schedule tweets and manage your Twitter presence',
-      connected: true,
+      connected: false,
       username: '@skilllink_africa',
       popular: true
     },
@@ -95,9 +95,12 @@ const ConnectSocialMediaSection = () => {
 
   // Sync platforms state with backend socialAccounts
   useEffect(() => {
+    console.log('Syncing platforms with socialAccounts:', socialAccounts);
     setPlatforms(prev =>
       prev.map(p => {
         const found = socialAccounts.find(acc => acc.platform === p.id);
+        const connected = !!found;
+        console.log(`Platform ${p.id}: connected=${connected}, found=`, found);
         return found
           ? { ...p, connected: true, username: found.platform_user_id || p.username }
           : { ...p, connected: false };
