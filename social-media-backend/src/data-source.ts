@@ -1,5 +1,5 @@
 import { DataSource } from 'typeorm';
-import { User } from './users/user.entity';
+import { SMES } from './users/smes.entity';
 
 export const AppDataSource = new DataSource({
   type: 'postgres',
@@ -8,7 +8,7 @@ export const AppDataSource = new DataSource({
   username: process.env.DB_USERNAME,
   password: process.env.DB_PASSWORD,
   database: process.env.DB_DATABASE,
-  entities: [User],
+  entities: [SMES],
   migrations: ['dist/migration/*.js'],
 });
 

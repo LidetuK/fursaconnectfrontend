@@ -6,7 +6,7 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { GoogleAuthController } from './google-auth/google-auth.controller';
 import { GoogleAuthService } from './google-auth/google-auth.service';
-import { User } from './users/user.entity';
+import { SMES } from './users/smes.entity';
 import { AuthModule } from './auth/auth.module';
 import { AuthController } from './auth/auth.controller';
 import { LinkedInAuthController } from './linkedin-auth/linkedin-auth.controller';
@@ -40,12 +40,12 @@ import { ExpertsModule } from './experts/experts.module';
         username: configService.get<string>('DB_USERNAME'),
         password: configService.get<string>('DB_PASSWORD'),
         database: configService.get<string>('DB_DATABASE'),
-        entities: [User, SocialAccount],
+        entities: [SMES, SocialAccount],
         synchronize: false, // set to false in production!
       }),
       inject: [ConfigService],
     }),
-    TypeOrmModule.forFeature([User, SocialAccount]),
+    TypeOrmModule.forFeature([SMES, SocialAccount]),
     AuthModule,
     ExpertsModule,
   ],
