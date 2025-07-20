@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2, LogIn, UserPlus } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
-import { loginUser, registerUser, testLoginEndpoint } from '@/lib/api';
+import { loginUser, registerUser, testLoginEndpoint, testAuth, testJwt } from '@/lib/api';
 
 const SignIn = () => {
   // Only show sign-in (no sign-up)
@@ -36,6 +36,26 @@ const SignIn = () => {
         variant: "destructive"
       });
     }
+  };
+
+  // Test authentication function
+  const handleTestAuth = async () => {
+    console.log('Testing authentication...');
+    const result = await testAuth();
+    toast({
+      title: "Auth Test Result",
+      description: `Has JWT Cookie: ${result.hasJwtCookie}, Has Auth Header: ${result.hasAuthHeader}`,
+    });
+  };
+
+  // Test JWT function
+  const handleTestJwt = async () => {
+    console.log('Testing JWT...');
+    const result = await testJwt();
+    toast({
+      title: "JWT Test Result",
+      description: `Success: ${result.success}, JWT Secret Set: ${result.jwtSecretSet}`,
+    });
   };
 
   // If user is already logged in, redirect to appropriate dashboard
@@ -170,6 +190,30 @@ const SignIn = () => {
                 onClick={handleTestLogin}
               >
                 Test Login Endpoint
+              </Button>
+            </div>
+            
+            {/* Test Auth Button */}
+            <div>
+              <Button
+                type="button"
+                variant="outline"
+                className="w-full border-gray-300 text-gray-700 hover:bg-gray-50"
+                onClick={handleTestAuth}
+              >
+                Test Authentication
+              </Button>
+            </div>
+            
+            {/* Test JWT Button */}
+            <div>
+              <Button
+                type="button"
+                variant="outline"
+                className="w-full border-gray-300 text-gray-700 hover:bg-gray-50"
+                onClick={handleTestJwt}
+              >
+                Test JWT
               </Button>
             </div>
             

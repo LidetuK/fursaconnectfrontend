@@ -78,8 +78,35 @@ export async function loginUser({ email, password }: { email: string; password: 
   return data;
 }
 
+export async function testJwt() {
+  console.log('Testing JWT functionality...');
+  
+  const res = await fetch('https://premium-promospace-production.up.railway.app/auth/test-jwt', {
+    method: 'GET',
+  });
+  
+  const data = await res.json();
+  console.log('JWT test result:', data);
+  return data;
+}
+
+export async function testAuth() {
+  console.log('Testing authentication...');
+  console.log('Current cookies:', document.cookie);
+  
+  const res = await fetch('https://premium-promospace-production.up.railway.app/auth/test', {
+    method: 'GET',
+    credentials: 'include',
+  });
+  
+  const data = await res.json();
+  console.log('Auth test result:', data);
+  return data;
+}
+
 export async function getCurrentUser() {
   console.log('getCurrentUser called - checking authentication...');
+  console.log('Current cookies:', document.cookie);
   
   // Use cookies instead of localStorage tokens to match backend authentication
   const res = await fetch('https://premium-promospace-production.up.railway.app/auth/me', {
@@ -92,6 +119,7 @@ export async function getCurrentUser() {
   
   if (res.status === 401) {
     console.log('401 Unauthorized - no valid authentication found');
+    console.log('Response text:', await res.text());
     return null;
   }
   if (!res.ok) {

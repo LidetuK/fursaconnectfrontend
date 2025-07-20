@@ -1,4 +1,4 @@
-import { Controller, Post, Get, Body, UnauthorizedException, Req, UseInterceptors, UploadedFile, BadRequestException, Param, Delete, Res } from '@nestjs/common';
+import { Controller, Post, Get, Body, UnauthorizedException, Req, UseInterceptors, UploadedFile, BadRequestException, Param, Delete, Res, UseGuards } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { DataSource } from 'typeorm';
@@ -6,6 +6,7 @@ import { FileInterceptor } from '@nestjs/platform-express';
 import { diskStorage } from 'multer';
 import * as path from 'path';
 import { Response } from 'express';
+import { JwtAuthGuard } from './jwt-auth.guard';
 
 @Controller('auth')
 export class AuthController {
@@ -38,12 +39,16 @@ export class AuthController {
       const token = this.jwtService.sign(payload);
       
       // Set JWT cookie
-      res.cookie('jwt', token, { 
-        httpOnly: true, 
+      const cookieOptions = {
+        httpOnly: true,
         secure: process.env.NODE_ENV === 'production',
-        sameSite: 'lax',
-        maxAge: 7 * 24 * 60 * 60 * 1000 // 7 days
-      });
+        sameSite: 'lax' as const,
+        maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+        domain: process.env.NODE_ENV === 'production' ? undefined : undefined // Let the browser set the domain automatically
+      };
+      
+      console.log('Setting JWT cookie with options:', cookieOptions);
+      res.cookie('jwt', token, cookieOptions);
       
     return res.json({
       access_token: token,
@@ -79,12 +84,16 @@ export class AuthController {
       const token = this.jwtService.sign(payload);
       
       // Set JWT cookie
-      res.cookie('jwt', token, { 
-        httpOnly: true, 
+      const cookieOptions = {
+        httpOnly: true,
         secure: process.env.NODE_ENV === 'production',
-        sameSite: 'lax',
-        maxAge: 7 * 24 * 60 * 60 * 1000 // 7 days
-      });
+        sameSite: 'lax' as const,
+        maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+        domain: process.env.NODE_ENV === 'production' ? undefined : undefined // Let the browser set the domain automatically
+      };
+      
+      console.log('Setting JWT cookie with options:', cookieOptions);
+      res.cookie('jwt', token, cookieOptions);
       
       const response = {
         access_token: token,
@@ -123,12 +132,16 @@ export class AuthController {
       const token = this.jwtService.sign(payload);
       
       // Set JWT cookie
-      res.cookie('jwt', token, { 
-        httpOnly: true, 
+      const cookieOptions = {
+        httpOnly: true,
         secure: process.env.NODE_ENV === 'production',
-        sameSite: 'lax',
-        maxAge: 7 * 24 * 60 * 60 * 1000 // 7 days
-      });
+        sameSite: 'lax' as const,
+        maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+        domain: process.env.NODE_ENV === 'production' ? undefined : undefined // Let the browser set the domain automatically
+      };
+      
+      console.log('Setting JWT cookie with options:', cookieOptions);
+      res.cookie('jwt', token, cookieOptions);
       
       const response = {
         access_token: token,
@@ -179,54 +192,127 @@ export class AuthController {
     return { message: 'SME deleted successfully' };
   }
 
+  @Get('test-jwt')
+  async testJwt(@Req() req: any) {
+    console.log('Testing JWT functionality...');
+    console.log('JWT_SECRET:', process.env.JWT_SECRET ? 'Set' : 'Not set');
+    
+    // Test token generation
+    const testPayload = { sub: 123, username: 'test', is_admin: false };
+    const token = this.jwtService.sign(testPayload);
+    console.log('Generated test token:', token);
+    
+    // Test token verification
+    try {
+      const decoded = this.jwtService.verify(token);
+      console.log('Token verification successful:', decoded);
+      return {
+        success: true,
+        tokenGenerated: !!token,
+        tokenVerified: true,
+        decoded,
+        jwtSecretSet: !!process.env.JWT_SECRET
+      };
+    } catch (error) {
+      console.error('Token verification failed:', error);
+      return {
+        success: false,
+        tokenGenerated: !!token,
+        tokenVerified: false,
+        error: error.message,
+        jwtSecretSet: !!process.env.JWT_SECRET
+      };
+    }
+  }
+
+  @Get('test')
+  async testAuth(@Req() req: any) {
+    console.log('Test endpoint called');
+    console.log('Headers:', req.headers);
+    console.log('Cookies:', req.cookies);
+    console.log('Authorization header:', req.headers.authorization);
+    
+    return {
+      message: 'Test endpoint working',
+      hasAuthHeader: !!req.headers.authorization,
+      hasJwtCookie: !!req.cookies?.jwt,
+      cookies: req.cookies,
+    };
+  }
+
+  @Post('logout')
+  async logout(@Res() res: Response) {
+    // Clear the JWT cookie
+    res.clearCookie('jwt', {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+    });
+    
+    return res.json({ message: 'Logged out successfully' });
+  }
+
+  @UseGuards(JwtAuthGuard)
   @Get('me')
   async getCurrentUser(@Req() req: any) {
     try {
-      let token = req.headers.authorization?.replace('Bearer ', '');
+      console.log('=== /auth/me endpoint called ===');
+      console.log('Request headers:', req.headers);
+      console.log('Request cookies:', req.cookies);
       
-      // If no Bearer token, try JWT cookie
-      if (!token) {
-        token = req.cookies?.jwt;
-      }
+      // req.user is set by JwtStrategy
+      const userJwt: any = req.user;
+      console.log('JWT payload in /auth/me:', userJwt);
       
-      if (!token) {
-        throw new UnauthorizedException('No token provided');
+      if (!userJwt?.userId) {
+        console.log('No userId found in JWT payload');
+        throw new UnauthorizedException('Invalid token payload');
       }
 
-      const payload = this.jwtService.verify(token);
-      console.log('Token payload:', payload);
+      console.log('Looking up user with ID:', userJwt.userId);
 
       // Check if it's an admin user
-      if (payload.is_admin !== undefined) {
+      if (userJwt.is_admin !== undefined) {
+        console.log('Checking admin_users table...');
         const adminUser = await this.dataSource.query(
           'SELECT id, username, is_admin FROM admin_users WHERE id = $1',
-          [payload.sub]
+          [userJwt.userId]
         );
+        console.log('Admin user query result:', adminUser);
         if (adminUser[0]) {
+          console.log('Admin user found:', adminUser[0]);
           return { user: adminUser[0] };
         }
       }
 
       // Check if it's a regular user
+      console.log('Checking users table...');
       const user = await this.dataSource.query(
         'SELECT id, email, name FROM users WHERE id = $1',
-        [payload.sub]
+        [userJwt.userId]
       );
+      console.log('Regular user query result:', user);
       if (user[0]) {
+        console.log('Regular user found:', user[0]);
         return { user: { ...user[0], is_admin: false } };
       }
 
       // Check if it's an SME user
+      console.log('Checking smes table...');
       const sme = await this.dataSource.query(
         'SELECT id, email, company_name FROM smes WHERE id = $1',
-        [payload.sub]
+        [userJwt.userId]
       );
+      console.log('SME user query result:', sme);
       if (sme[0]) {
+        console.log('SME user found:', sme[0]);
         return { user: { ...sme[0], is_sme: true } };
       }
 
+      console.log('No user found in any table');
       throw new UnauthorizedException('User not found');
     } catch (error) {
+      console.error('Error in /auth/me:', error);
       throw new UnauthorizedException('Invalid token');
     }
   }

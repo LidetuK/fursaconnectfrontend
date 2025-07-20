@@ -75,6 +75,16 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   }, [fetchUser]);
 
   const signOut = async () => {
+    try {
+      // Call backend logout endpoint to clear cookie
+      await fetch('https://premium-promospace-production.up.railway.app/auth/logout', {
+        method: 'POST',
+        credentials: 'include',
+      });
+    } catch (error) {
+      console.error('Error calling logout endpoint:', error);
+    }
+    
     // Clear localStorage
     localStorage.removeItem('token');
     localStorage.removeItem('user');
