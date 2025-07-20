@@ -17,22 +17,16 @@ COPY . .
 RUN npm run build
 
 # Production stage
-FROM node:18-alpine AS production
-
-# Set working directory
-WORKDIR /app
-
-# Copy package files
-COPY package*.json ./
-
-# Install only production dependencies
-RUN npm ci --only=production
+FROM nginx:alpine AS production
 
 # Copy built files from builder stage
-COPY --from=builder /app/dist ./dist
+COPY --from=builder /app/dist /usr/share/nginx/html
+
+# Copy nginx configuration
+COPY nginx.conf /etc/nginx/conf.d/default.conf
 
 # Expose port
-EXPOSE 4173
+EXPOSE 80
 
-# Start the application
-CMD ["npm", "run", "preview"] 
+# Start nginx
+CMD ["nginx", "-g", "daemon off;"] 
