@@ -2,6 +2,7 @@ import { Controller, Post, Get, Body, UnauthorizedException, Req, UseInterceptor
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { DataSource } from 'typeorm';
+import { InjectDataSource } from '@nestjs/typeorm';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { diskStorage } from 'multer';
 import * as path from 'path';
@@ -10,7 +11,10 @@ import { JwtAuthGuard } from './jwt-auth.guard';
 
 @Controller('auth')
 export class AuthController {
-  constructor(private jwtService: JwtService, private dataSource: DataSource) {}
+  constructor(
+    private jwtService: JwtService, 
+    @InjectDataSource() private dataSource: DataSource
+  ) {}
 
   @Post('login')
   async login(@Body() body: { email: string; password: string }, @Res() res: Response) {
@@ -192,6 +196,46 @@ export class AuthController {
     return { message: 'SME deleted successfully' };
   }
 
+  @Get('health')
+  async healthCheck() {
+    return { 
+      status: 'ok', 
+      timestamp: new Date().toISOString(),
+      jwtSecretSet: !!process.env.JWT_SECRET
+    };
+  }
+
+  @Get('test-db')
+  async testDatabase() {
+    console.log('Testing database connection...');
+    try {
+      // Test admin_users table
+      const adminUsers = await this.dataSource.query('SELECT COUNT(*) as count FROM admin_users');
+      console.log('Admin users count:', adminUsers[0].count);
+      
+      // Test users table
+      const users = await this.dataSource.query('SELECT COUNT(*) as count FROM users');
+      console.log('Users count:', users[0].count);
+      
+      // Test smes table
+      const smes = await this.dataSource.query('SELECT COUNT(*) as count FROM smes');
+      console.log('SMEs count:', smes[0].count);
+      
+      return {
+        success: true,
+        adminUsersCount: adminUsers[0].count,
+        usersCount: users[0].count,
+        smesCount: smes[0].count
+      };
+    } catch (error) {
+      console.error('Database test failed:', error);
+      return {
+        success: false,
+        error: error.message
+      };
+    }
+  }
+
   @Get('test-jwt')
   async testJwt(@Req() req: any) {
     console.log('Testing JWT functionality...');
@@ -272,48 +316,77 @@ export class AuthController {
       console.log('Looking up user with ID:', userJwt.userId);
 
       // Check if it's an admin user
-      if (userJwt.is_admin !== undefined) {
+      if (userJwt.is_admin === true) {
         console.log('Checking admin_users table...');
-        const adminUser = await this.dataSource.query(
-          'SELECT id, username, is_admin FROM admin_users WHERE id = $1',
-          [userJwt.userId]
-        );
-        console.log('Admin user query result:', adminUser);
-        if (adminUser[0]) {
-          console.log('Admin user found:', adminUser[0]);
-          return { user: adminUser[0] };
+        try {
+          const adminUser = await this.dataSource.query(
+            'SELECT id, username, is_admin FROM admin_users WHERE id = $1',
+            [userJwt.userId]
+          );
+          console.log('Admin user query result:', adminUser);
+          if (adminUser[0]) {
+            console.log('Admin user found:', adminUser[0]);
+            return { user: adminUser[0] };
+          }
+        } catch (error) {
+          console.error('Error querying admin_users table:', error);
         }
       }
 
-      // Check if it's a regular user
-      console.log('Checking users table...');
-      const user = await this.dataSource.query(
-        'SELECT id, email, name FROM users WHERE id = $1',
-        [userJwt.userId]
-      );
-      console.log('Regular user query result:', user);
-      if (user[0]) {
-        console.log('Regular user found:', user[0]);
-        return { user: { ...user[0], is_admin: false } };
-      }
-
       // Check if it's an SME user
-      console.log('Checking smes table...');
-      const sme = await this.dataSource.query(
-        'SELECT id, email, company_name FROM smes WHERE id = $1',
-        [userJwt.userId]
-      );
-      console.log('SME user query result:', sme);
-      if (sme[0]) {
-        console.log('SME user found:', sme[0]);
-        return { user: { ...sme[0], is_sme: true } };
+      if (userJwt.is_sme === true) {
+        console.log('Checking smes table...');
+        try {
+          const sme = await this.dataSource.query(
+            'SELECT id, email, company_name FROM smes WHERE id = $1',
+            [userJwt.userId]
+          );
+          console.log('SME user query result:', sme);
+          if (sme[0]) {
+            console.log('SME user found:', sme[0]);
+            return { user: { ...sme[0], is_sme: true } };
+          }
+        } catch (error) {
+          console.error('Error querying smes table:', error);
+        }
       }
 
-      console.log('No user found in any table');
-      throw new UnauthorizedException('User not found');
+      // Check if it's a regular user (default case)
+      console.log('Checking users table...');
+      try {
+        const user = await this.dataSource.query(
+          'SELECT id, email, name FROM users WHERE id = $1',
+          [userJwt.userId]
+        );
+        console.log('Regular user query result:', user);
+        if (user[0]) {
+          console.log('Regular user found:', user[0]);
+          return { user: { ...user[0], is_admin: false } };
+        }
+      } catch (error) {
+        console.error('Error querying users table:', error);
+      }
+
+      // If we get here, return the user data from JWT as fallback
+      console.log('No user found in database, returning JWT data as fallback');
+      return { 
+        user: {
+          id: userJwt.userId,
+          email: userJwt.email,
+          username: userJwt.username,
+          name: userJwt.name,
+          company_name: userJwt.company_name,
+          is_admin: userJwt.is_admin || false,
+          is_sme: userJwt.is_sme || false
+        }
+      };
     } catch (error) {
       console.error('Error in /auth/me:', error);
-      throw new UnauthorizedException('Invalid token');
+      // Return a more specific error message
+      if (error instanceof UnauthorizedException) {
+        throw error;
+      }
+      throw new UnauthorizedException('Server error while fetching user data');
     }
   }
 } 

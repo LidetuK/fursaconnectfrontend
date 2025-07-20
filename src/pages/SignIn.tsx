@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2, LogIn, UserPlus } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
-import { loginUser, registerUser, testLoginEndpoint, testAuth, testJwt } from '@/lib/api';
+import { loginUser, registerUser, testLoginEndpoint, testAuth, testJwt, testDatabase, healthCheck } from '@/lib/api';
 
 const SignIn = () => {
   // Only show sign-in (no sign-up)
@@ -55,6 +55,26 @@ const SignIn = () => {
     toast({
       title: "JWT Test Result",
       description: `Success: ${result.success}, JWT Secret Set: ${result.jwtSecretSet}`,
+    });
+  };
+
+  // Test database function
+  const handleTestDatabase = async () => {
+    console.log('Testing database...');
+    const result = await testDatabase();
+    toast({
+      title: "Database Test Result",
+      description: `Success: ${result.success}, Admin: ${result.adminUsersCount}, Users: ${result.usersCount}, SMEs: ${result.smesCount}`,
+    });
+  };
+
+  // Health check function
+  const handleHealthCheck = async () => {
+    console.log('Checking health...');
+    const result = await healthCheck();
+    toast({
+      title: "Health Check Result",
+      description: `Status: ${result.status}, JWT Secret: ${result.jwtSecretSet ? 'Set' : 'Not Set'}`,
     });
   };
 
@@ -214,6 +234,30 @@ const SignIn = () => {
                 onClick={handleTestJwt}
               >
                 Test JWT
+              </Button>
+            </div>
+            
+            {/* Test Database Button */}
+            <div>
+              <Button
+                type="button"
+                variant="outline"
+                className="w-full border-gray-300 text-gray-700 hover:bg-gray-50"
+                onClick={handleTestDatabase}
+              >
+                Test Database
+              </Button>
+            </div>
+            
+            {/* Health Check Button */}
+            <div>
+              <Button
+                type="button"
+                variant="outline"
+                className="w-full border-gray-300 text-gray-700 hover:bg-gray-50"
+                onClick={handleHealthCheck}
+              >
+                Health Check
               </Button>
             </div>
             

@@ -78,6 +78,30 @@ export async function loginUser({ email, password }: { email: string; password: 
   return data;
 }
 
+export async function healthCheck() {
+  console.log('Checking backend health...');
+  
+  const res = await fetch('https://premium-promospace-production.up.railway.app/auth/health', {
+    method: 'GET',
+  });
+  
+  const data = await res.json();
+  console.log('Health check result:', data);
+  return data;
+}
+
+export async function testDatabase() {
+  console.log('Testing database connection...');
+  
+  const res = await fetch('https://premium-promospace-production.up.railway.app/auth/test-db', {
+    method: 'GET',
+  });
+  
+  const data = await res.json();
+  console.log('Database test result:', data);
+  return data;
+}
+
 export async function testJwt() {
   console.log('Testing JWT functionality...');
   
