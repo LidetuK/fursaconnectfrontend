@@ -214,6 +214,26 @@ export class AuthController {
     return { message: 'SME deleted successfully' };
   }
 
+  @Get('sme-users')
+  async getSmeUsers() {
+    console.log('=== GETTING SME USERS ===');
+    try {
+      const smes = await this.dataSource.query('SELECT id, email, company_name FROM smes');
+      console.log('SME users found:', smes);
+      
+      return {
+        smes: smes.map(sme => ({
+          id: sme.id,
+          email: sme.email,
+          company_name: sme.company_name
+        }))
+      };
+    } catch (error) {
+      console.error('Error getting SME users:', error);
+      return { error: error.message };
+    }
+  }
+
   @Get('list-users')
   async listUsers() {
     console.log('=== LISTING ALL USERS ===');

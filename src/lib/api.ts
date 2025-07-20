@@ -89,6 +89,18 @@ export async function loginUser({ email, password }: { email: string; password: 
   return data;
 }
 
+export async function getSmeUsers() {
+  console.log('Getting SME users...');
+  
+  const res = await fetch('https://premium-promospace-production.up.railway.app/auth/sme-users', {
+    method: 'GET',
+  });
+  
+  const data = await res.json();
+  console.log('SME users result:', data);
+  return data;
+}
+
 export async function listUsers() {
   console.log('Listing all users...');
   

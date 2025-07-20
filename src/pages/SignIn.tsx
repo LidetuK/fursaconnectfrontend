@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2, LogIn, UserPlus } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
-import { loginUser, registerUser, testLoginEndpoint, testAuth, testJwt, testDatabase, healthCheck, testProtected, ping, listUsers } from '@/lib/api';
+import { loginUser, registerUser, testLoginEndpoint, testAuth, testJwt, testDatabase, healthCheck, testProtected, ping, listUsers, getSmeUsers } from '@/lib/api';
 
 const SignIn = () => {
   // Only show sign-in (no sign-up)
@@ -106,6 +106,26 @@ const SignIn = () => {
       title: "List Users",
       description: `Total: ${result.totalUsers}, Admin: ${result.adminUsers?.length || 0}, Users: ${result.users?.length || 0}, SMEs: ${result.smes?.length || 0}`,
     });
+  };
+
+  // Get SME users function
+  const handleGetSmeUsers = async () => {
+    console.log('Getting SME users...');
+    const result = await getSmeUsers();
+    if (result.smes && result.smes.length > 0) {
+      const smeList = result.smes.map(sme => `${sme.email} (${sme.company_name})`).join(', ');
+      toast({
+        title: "SME Users Available",
+        description: smeList,
+      });
+      // Also log to console for easy copying
+      console.log('SME Users for login:', result.smes);
+    } else {
+      toast({
+        title: "No SME Users",
+        description: "No SME users found in database",
+      });
+    }
   };
 
   // If user is already logged in, redirect to appropriate dashboard
@@ -335,6 +355,18 @@ const SignIn = () => {
                 onClick={handleListUsers}
               >
                 List Users
+              </Button>
+            </div>
+
+            {/* Get SME Users Button */}
+            <div>
+              <Button
+                type="button"
+                variant="outline"
+                className="w-full border-gray-300 text-gray-700 hover:bg-gray-50"
+                onClick={handleGetSmeUsers}
+              >
+                Get SME Users
               </Button>
             </div>
             
