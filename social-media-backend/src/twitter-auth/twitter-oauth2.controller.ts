@@ -177,8 +177,12 @@ export class TwitterOAuth2Controller {
         return res.redirect(`${frontendDomain}/signin?message=Please login to connect Twitter`);
       }
       
+      // Convert userId to string format for database
+      const userIdString = userId.toString();
+      console.log('Saving Twitter tokens for user ID:', userIdString);
+      
       await this.socialAccountRepo.upsert({
-        user_id: userId,
+        user_id: userIdString,
         platform: 'twitter',
         access_token: tokenRes.data.access_token,
         refresh_token: tokenRes.data.refresh_token,
