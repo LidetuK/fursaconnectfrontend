@@ -89,6 +89,20 @@ export async function loginUser({ email, password }: { email: string; password: 
   return data;
 }
 
+export async function verifyJwt() {
+  console.log('Verifying JWT manually...');
+  console.log('Current cookies:', document.cookie);
+  
+  const res = await fetch('https://premium-promospace-production.up.railway.app/auth/verify-jwt', {
+    method: 'GET',
+    credentials: 'include',
+  });
+  
+  const data = await res.json();
+  console.log('JWT verification result:', data);
+  return data;
+}
+
 export async function getSmeUsers() {
   console.log('Getting SME users...');
   

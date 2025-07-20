@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2, LogIn, UserPlus } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
-import { loginUser, registerUser, testLoginEndpoint, testAuth, testJwt, testDatabase, healthCheck, testProtected, ping, listUsers, getSmeUsers } from '@/lib/api';
+import { loginUser, registerUser, testLoginEndpoint, testAuth, testJwt, testDatabase, healthCheck, testProtected, ping, listUsers, getSmeUsers, verifyJwt } from '@/lib/api';
 
 const SignIn = () => {
   // Only show sign-in (no sign-up)
@@ -126,6 +126,16 @@ const SignIn = () => {
         description: "No SME users found in database",
       });
     }
+  };
+
+  // Verify JWT function
+  const handleVerifyJwt = async () => {
+    console.log('Verifying JWT...');
+    const result = await verifyJwt();
+    toast({
+      title: "JWT Verification",
+      description: result.success ? `Valid: ${result.payload?.email}` : `Invalid: ${result.error}`,
+    });
   };
 
   // If user is already logged in, redirect to appropriate dashboard
@@ -367,6 +377,18 @@ const SignIn = () => {
                 onClick={handleGetSmeUsers}
               >
                 Get SME Users
+              </Button>
+            </div>
+
+            {/* Verify JWT Button */}
+            <div>
+              <Button
+                type="button"
+                variant="outline"
+                className="w-full border-gray-300 text-gray-700 hover:bg-gray-50"
+                onClick={handleVerifyJwt}
+              >
+                Verify JWT
               </Button>
             </div>
             

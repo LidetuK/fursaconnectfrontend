@@ -214,6 +214,39 @@ export class AuthController {
     return { message: 'SME deleted successfully' };
   }
 
+  @Get('verify-jwt')
+  async verifyJwt(@Req() req: any) {
+    console.log('=== VERIFYING JWT MANUALLY ===');
+    console.log('Request cookies:', req.cookies);
+    console.log('JWT cookie:', req.cookies?.jwt);
+    
+    const jwtToken = req.cookies?.jwt;
+    if (!jwtToken) {
+      return { success: false, error: 'No JWT cookie found' };
+    }
+    
+    try {
+      console.log('JWT token found, attempting to verify...');
+      const payload = this.jwtService.verify(jwtToken);
+      console.log('JWT verification successful:', payload);
+      
+      return {
+        success: true,
+        payload,
+        tokenLength: jwtToken.length,
+        tokenPreview: jwtToken.substring(0, 20) + '...'
+      };
+    } catch (error) {
+      console.error('JWT verification failed:', error);
+      return {
+        success: false,
+        error: error.message,
+        tokenLength: jwtToken.length,
+        tokenPreview: jwtToken.substring(0, 20) + '...'
+      };
+    }
+  }
+
   @Get('sme-users')
   async getSmeUsers() {
     console.log('=== GETTING SME USERS ===');
