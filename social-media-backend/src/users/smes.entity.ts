@@ -17,6 +17,18 @@ export class SMES {
   @Column({ nullable: true })
   company_logo: string;
 
+  @Column({ nullable: true })
+  linkedinAccessToken: string;
+
+  @Column({ nullable: true })
+  linkedinRefreshToken: string;
+
+  @Column({ nullable: true, type: 'bigint' })
+  linkedinTokenExpiresAt: number | null;
+
+  @Column({ nullable: true })
+  linkedinUserId: string;
+
   @Column({ type: 'timestamp', default: () => 'CURRENT_TIMESTAMP' })
   created_at: Date;
 

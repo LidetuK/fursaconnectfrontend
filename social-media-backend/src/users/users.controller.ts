@@ -2,15 +2,15 @@ import { Controller, Get, Req, UseGuards, Delete, Param, Res } from '@nestjs/com
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { Request, Response } from 'express';
 import { InjectRepository } from '@nestjs/typeorm';
-import { User } from './user.entity';
+import { SMES } from './smes.entity';
 import { Repository } from 'typeorm';
 import { SocialAccount } from './social-account.entity';
 
 @Controller('user')
 export class UsersController {
   constructor(
-    @InjectRepository(User)
-    private readonly userRepository: Repository<User>,
+    @InjectRepository(SMES)
+    private readonly smesRepository: Repository<SMES>,
     @InjectRepository(SocialAccount)
     private readonly socialAccountRepo: Repository<SocialAccount>,
   ) {}

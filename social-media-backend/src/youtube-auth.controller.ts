@@ -5,7 +5,6 @@ import { JwtService } from '@nestjs/jwt';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { SocialAccount } from './users/social-account.entity';
-import { User } from './users/user.entity';
 
 @Controller('auth/youtube')
 export class YouTubeAuthController {

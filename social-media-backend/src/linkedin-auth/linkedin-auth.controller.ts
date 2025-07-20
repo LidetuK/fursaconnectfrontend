@@ -4,7 +4,7 @@ import { Response, Request } from 'express';
 import { JwtService } from '@nestjs/jwt';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { User } from '../users/user.entity';
+import { SMES } from '../users/smes.entity';
 import { FilesInterceptor } from '@nestjs/platform-express';
 import { SocialAccount } from '../users/social-account.entity';
 
@@ -13,8 +13,8 @@ export class LinkedInAuthController {
   constructor(
     private readonly linkedinAuthService: LinkedInAuthService,
     private readonly jwtService: JwtService,
-    @InjectRepository(User)
-    private readonly userRepository: Repository<User>,
+    @InjectRepository(SMES)
+    private readonly smesRepository: Repository<SMES>,
     @InjectRepository(SocialAccount)
     private readonly socialAccountRepo: Repository<SocialAccount>,
   ) {}
@@ -50,7 +50,7 @@ export class LinkedInAuthController {
         return res.status(401).json({ error: 'Invalid session' });
       }
       // Update user with LinkedIn tokens and info
-      await this.userRepository.update(userId, {
+      await this.smesRepository.update(userId, {
         linkedinAccessToken: accessToken,
         linkedinRefreshToken: refreshToken,
         linkedinTokenExpiresAt: expiresIn ? Date.now() + expiresIn * 1000 : null,
@@ -87,7 +87,7 @@ export class LinkedInAuthController {
         return res.status(401).json({ error: 'Invalid session' });
       }
       // Get user's LinkedIn access token from user table
-      const user = await this.userRepository.findOne({ where: { id: userId } });
+      const user = await this.smesRepository.findOne({ where: { id: userId } });
       if (!user || !user.linkedinAccessToken) {
         return res.status(400).json({ error: 'LinkedIn not connected' });
       }
@@ -145,7 +145,7 @@ export class LinkedInAuthController {
       if (!userId) {
         return res.status(401).json({ error: 'Invalid session' });
       }
-      const user = await this.userRepository.findOne({ where: { id: userId } });
+      const user = await this.smesRepository.findOne({ where: { id: userId } });
       if (!user || !user.linkedinAccessToken || !user.linkedinUserId) {
         return res.status(400).json({ error: 'LinkedIn not connected' });
       }
@@ -187,7 +187,7 @@ export class LinkedInAuthController {
       if (!userId) {
         return res.status(401).json({ error: 'Invalid session' });
       }
-      const user = await this.userRepository.findOne({ where: { id: userId } });
+      const user = await this.smesRepository.findOne({ where: { id: userId } });
       if (!user || !user.linkedinAccessToken || !user.linkedinUserId) {
         return res.status(400).json({ error: 'LinkedIn not connected' });
       }
