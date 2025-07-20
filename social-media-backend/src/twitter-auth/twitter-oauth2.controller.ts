@@ -52,7 +52,7 @@ export class TwitterOAuth2Controller {
         sameSite: 'lax', 
         path: '/',
         secure: !isLocalhost,
-        domain: isLocalhost ? undefined : '.skilllinkpremium.com'
+        domain: isLocalhost ? undefined : undefined // Remove domain restriction for Railway
       });
       
       const clientId = this.configService.get<string>('TWITTER_CLIENT_ID');
@@ -207,7 +207,7 @@ export class TwitterOAuth2Controller {
         secure: !isLocalhost,
         sameSite: 'lax',
         maxAge: 24 * 60 * 60 * 1000, // 24 hours
-        domain: isLocalhost ? undefined : '.skilllinkpremium.com'
+        domain: isLocalhost ? undefined : undefined // Remove domain restriction for Railway
       });
       
       console.log('JWT cookie set, redirecting to dashboard');

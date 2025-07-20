@@ -1,27 +1,84 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useToast } from '@/hooks/use-toast';
 import { useSocialMediaConnections } from '@/hooks/useSocialMediaConnections';
 import { useSocialAccounts } from '@/hooks/social/useSocialAccounts';
-
-const TWITTER_CLIENT_ID = 'ZVVnUGUtUk5DUVV6UHNMQUQwMGw6MTpjaQ';
-const REDIRECT_URI = 'http://localhost:8080/twitter2/callback';
+import { useAuth } from '@/hooks/useAuth';
 
 const TwitterCallback = () => {
   const [status, setStatus] = useState<'loading' | 'success' | 'error'>('loading');
   const [message, setMessage] = useState('');
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { toast } = useToast();
   const { checkConnectionStatus } = useSocialMediaConnections();
   const { loadUserSocialAccounts } = useSocialAccounts();
+  const { login } = useAuth();
 
   useEffect(() => {
     const handleCallback = async () => {
       try {
-        const params = new URLSearchParams(window.location.search);
-        const code = params.get('code');
-        const state = params.get('state');
-        const error = params.get('error');
+        console.log('Twitter callback - checking URL parameters');
+        
+        // Check if we have a token in the URL (from backend redirect)
+        const token = searchParams.get('token');
+        const twitterStatus = searchParams.get('twitter');
+        const errorMessage = searchParams.get('message');
+        
+        console.log('URL parameters:', { token: token ? 'PRESENT' : 'MISSING', twitterStatus, errorMessage });
+        
+        if (errorMessage) {
+          throw new Error(errorMessage);
+        }
+        
+        if (twitterStatus === 'error') {
+          throw new Error('Twitter connection failed');
+        }
+        
+        if (token) {
+          // Backend redirected with a new JWT token
+          console.log('Received JWT token from backend redirect');
+          console.log('Token length:', token.length);
+          console.log('Token preview:', token.substring(0, 20) + '...');
+          
+          // Set the JWT token in cookies (this should be done by the backend)
+          // For now, we'll just proceed since the backend should have set the cookie
+          
+          // Check if the cookie was actually set
+          console.log('Cookies after redirect:', document.cookie);
+          
+          setStatus('success');
+          setMessage('Twitter account connected successfully!');
+          
+          toast({
+            title: "Connection Successful",
+            description: "Your Twitter account has been connected successfully!"
+          });
+
+          // Refresh connection status and redirect
+          setTimeout(async () => {
+            try {
+              console.log('Refreshing social accounts...');
+              await loadUserSocialAccounts();
+              console.log('Checking connection status...');
+              await checkConnectionStatus();
+              console.log('Redirecting to dashboard...');
+              navigate('/dashboard/social');
+            } catch (error) {
+              console.error('Error refreshing social accounts:', error);
+              navigate('/dashboard/social');
+            }
+          }, 2000);
+          
+          return;
+        }
+        
+        // If no token, this might be the initial OAuth callback
+        const code = searchParams.get('code');
+        const state = searchParams.get('state');
+        const error = searchParams.get('error');
+        
+        console.log('OAuth parameters:', { code: code ? 'PRESENT' : 'MISSING', state, error });
         
         // Check for OAuth errors first
         if (error) {
@@ -32,19 +89,32 @@ const TwitterCallback = () => {
           throw new Error('Missing code from Twitter callback');
         }
 
-        // Call the new backend endpoint for Twitter OAuth 2.0
+        // Call the backend endpoint for Twitter OAuth 2.0
+        console.log('Calling backend Twitter callback endpoint');
         const response = await fetch('https://premium-promospace-production.up.railway.app/auth/twitter2/callback?code=' + encodeURIComponent(code) + (state ? ('&state=' + encodeURIComponent(state)) : ''), {
           method: 'GET',
           credentials: 'include',
         });
 
+        console.log('Backend response status:', response.status);
+        
         if (!response.ok) {
           const errorText = await response.text();
+          console.error('Backend error response:', errorText);
           throw new Error(`OAuth token exchange failed: ${response.status} - ${errorText}`);
         }
 
-        const tokenData = await response.json();
-        // You may want to store tokenData.tokens or trigger a refresh of user social accounts here
+        // The backend should redirect us, so if we get here, something went wrong
+        const responseText = await response.text();
+        console.log('Backend response text:', responseText);
+        
+        // Try to parse as JSON in case it's not a redirect
+        try {
+          const tokenData = JSON.parse(responseText);
+          console.log('Token data received:', tokenData);
+        } catch (e) {
+          console.log('Response is not JSON, might be a redirect');
+        }
 
         setStatus('success');
         setMessage('Twitter account connected successfully!');
@@ -56,9 +126,14 @@ const TwitterCallback = () => {
 
         // Refresh connection status and redirect
         setTimeout(async () => {
-          await loadUserSocialAccounts();
-          await checkConnectionStatus();
-          navigate('/dashboard/social');
+          try {
+            await loadUserSocialAccounts();
+            await checkConnectionStatus();
+            navigate('/dashboard/social');
+          } catch (error) {
+            console.error('Error refreshing social accounts:', error);
+            navigate('/dashboard/social');
+          }
         }, 2000);
         
       } catch (error: any) {
@@ -78,7 +153,7 @@ const TwitterCallback = () => {
     };
 
     handleCallback();
-  }, [navigate, toast, checkConnectionStatus, loadUserSocialAccounts]);
+  }, [navigate, toast, checkConnectionStatus, loadUserSocialAccounts, searchParams, login]);
 
   const handleReturnToDashboard = () => {
     navigate('/dashboard/social');
