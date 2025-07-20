@@ -109,8 +109,11 @@ export class TwitterOAuth2Controller {
   @Get('callback')
   async handleCallback(@Req() req: Request, @Res() res: Response, @Query() query: any) {
     try {
+      console.log('=== TWITTER CALLBACK START ===');
       console.log('Twitter callback received');
       console.log('Query params:', query);
+      console.log('Request cookies:', req.cookies);
+      console.log('JWT cookie present:', req.cookies?.jwt ? 'YES' : 'NO');
       
       const { code, state, error } = query;
       if (error) {
@@ -119,6 +122,7 @@ export class TwitterOAuth2Controller {
       }
       
       const codeVerifier = req.cookies['twitter_code_verifier'];
+      console.log('Code verifier present:', codeVerifier ? 'YES' : 'NO');
       if (!codeVerifier) {
         console.error('Missing PKCE code verifier');
         return res.status(400).json({ error: 'Missing PKCE code verifier' });
@@ -143,6 +147,7 @@ export class TwitterOAuth2Controller {
       }
       
       // Exchange code for access token
+      console.log('Exchanging code for access token...');
       const basicAuth = Buffer.from(`${clientId}:${clientSecret}`).toString('base64');
       const tokenRes = await axios.post('https://api.twitter.com/2/oauth2/token',
         new URLSearchParams({
@@ -160,9 +165,11 @@ export class TwitterOAuth2Controller {
       );
       
       console.log('Twitter tokens received successfully');
+      console.log('Access token present:', tokenRes.data.access_token ? 'YES' : 'NO');
       
       // Store tokens in social_accounts table
       const jwt = req.cookies['jwt'];
+      console.log('JWT cookie in callback:', jwt ? 'PRESENT' : 'MISSING');
       if (!jwt) {
         console.error('Missing JWT cookie in Twitter callback');
         const frontendDomain = process.env.FRONTEND_URL || 'http://localhost:8080';
@@ -170,7 +177,9 @@ export class TwitterOAuth2Controller {
       }
       
       const payload = this.jwtService.decode(jwt) as any;
+      console.log('JWT payload:', payload);
       const userId = payload?.sub;
+      console.log('User ID from JWT:', userId);
       if (!userId) {
         console.error('Invalid JWT payload in Twitter callback');
         const frontendDomain = process.env.FRONTEND_URL || 'http://localhost:8080';
@@ -181,41 +190,54 @@ export class TwitterOAuth2Controller {
       const userIdNumber = parseInt(userId.toString(), 10);
       console.log('Saving Twitter tokens for user ID:', userIdNumber);
       
-      await this.socialAccountRepo.upsert({
-        user_id: userIdNumber,
-        platform: 'twitter',
-        access_token: tokenRes.data.access_token,
-        refresh_token: tokenRes.data.refresh_token,
-        expires_at: tokenRes.data.expires_in ? new Date(Date.now() + tokenRes.data.expires_in * 1000) : undefined,
-        // Optionally add more fields if available (platform_user_id, screen_name, etc.)
-      }, ['user_id', 'platform']);
-      
-      console.log('Twitter tokens stored in database');
+      try {
+        await this.socialAccountRepo.upsert({
+          user_id: userIdNumber,
+          platform: 'twitter',
+          access_token: tokenRes.data.access_token,
+          refresh_token: tokenRes.data.refresh_token,
+          expires_at: tokenRes.data.expires_in ? new Date(Date.now() + tokenRes.data.expires_in * 1000) : undefined,
+          // Optionally add more fields if available (platform_user_id, screen_name, etc.)
+        }, ['user_id', 'platform']);
+        
+        console.log('Twitter tokens stored in database successfully');
+      } catch (dbError) {
+        console.error('Database error saving Twitter tokens:', dbError);
+        throw dbError;
+      }
       
       res.clearCookie('twitter_code_verifier');
       
       // Generate new JWT token to maintain session
       const newPayload = { sub: userId, email: userId };
       const newToken = this.jwtService.sign(newPayload);
+      console.log('New JWT token generated:', newToken ? 'YES' : 'NO');
       
       // Set JWT cookie to maintain authentication
       const frontendDomain = process.env.FRONTEND_URL || 'http://localhost:8080';
       const isLocalhost = frontendDomain.includes('localhost');
       
-      res.cookie('jwt', newToken, {
+      const cookieOptions = {
         httpOnly: true,
         secure: !isLocalhost,
-        sameSite: 'lax',
+        sameSite: 'lax' as const,
         maxAge: 24 * 60 * 60 * 1000, // 24 hours
         domain: isLocalhost ? undefined : undefined // Remove domain restriction for Railway
-      });
+      };
       
-      console.log('JWT cookie set, redirecting to dashboard');
+      console.log('Setting JWT cookie with options:', cookieOptions);
+      res.cookie('jwt', newToken, cookieOptions);
+      console.log('JWT cookie set successfully');
+      
+      console.log('Redirecting to dashboard...');
+      console.log('=== TWITTER CALLBACK END ===');
       
       // Redirect to dashboard with success message and token
       return res.redirect(`${frontendDomain}/dashboard?twitter=connected&token=${encodeURIComponent(newToken)}`);
     } catch (err: any) {
+      console.error('=== TWITTER CALLBACK ERROR ===');
       console.error('Twitter callback error:', err.response?.data || err.message);
+      console.error('Error stack:', err.stack);
       const frontendDomain = process.env.FRONTEND_URL || 'http://localhost:8080';
       return res.redirect(`${frontendDomain}/dashboard?twitter=error`);
     }

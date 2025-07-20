@@ -3,7 +3,6 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useToast } from '@/hooks/use-toast';
 import { useSocialMediaConnections } from '@/hooks/useSocialMediaConnections';
 import { useSocialAccounts } from '@/hooks/social/useSocialAccounts';
-import { useAuth } from '@/hooks/useAuth';
 
 const TwitterCallback = () => {
   const [status, setStatus] = useState<'loading' | 'success' | 'error'>('loading');
@@ -13,7 +12,6 @@ const TwitterCallback = () => {
   const { toast } = useToast();
   const { checkConnectionStatus } = useSocialMediaConnections();
   const { loadUserSocialAccounts } = useSocialAccounts();
-  const { login } = useAuth();
 
   useEffect(() => {
     const handleCallback = async () => {
@@ -153,7 +151,7 @@ const TwitterCallback = () => {
     };
 
     handleCallback();
-  }, [navigate, toast, checkConnectionStatus, loadUserSocialAccounts, searchParams, login]);
+  }, [navigate, toast, checkConnectionStatus, loadUserSocialAccounts, searchParams]);
 
   const handleReturnToDashboard = () => {
     navigate('/dashboard/social');

@@ -34,23 +34,15 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
   }
 
   async validate(payload: any) {
-    console.log('=== JWT STRATEGY - VALIDATION START ===');
-    console.log('Raw JWT payload:', payload);
-    console.log('JWT_SECRET set:', !!process.env.JWT_SECRET);
+    console.log('=== JWT STRATEGY VALIDATE ===');
+    console.log('JWT payload received:', payload);
+    console.log('Payload sub (user ID):', payload.sub);
+    console.log('Payload email:', payload.email);
     
-    // Handle different user types with different payload structures
-    const result = {
-      userId: payload.sub,
-      username: payload.username || payload.email, // Use email as fallback for username
-      is_admin: payload.is_admin !== undefined ? payload.is_admin : false,
-      is_sme: payload.is_sme || false,
-      email: payload.email,
-      name: payload.name,
-      company_name: payload.company_name
-    };
-    
-    console.log('Processed JWT result:', result);
-    console.log('=== JWT STRATEGY - VALIDATION END ===');
-    return result;
+    // For now, just return the payload
+    // You can add additional validation here if needed
+    console.log('JWT validation successful');
+    console.log('=== JWT STRATEGY VALIDATE END ===');
+    return payload;
   }
 } 

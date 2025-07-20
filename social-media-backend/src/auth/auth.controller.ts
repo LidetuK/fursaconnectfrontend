@@ -430,12 +430,16 @@ export class AuthController {
       const userJwt: any = req.user;
       console.log('JWT payload in /auth/me:', userJwt);
       
-      if (!userJwt?.userId) {
+      // Use sub as userId (this is the standard JWT field)
+      const userId = userJwt?.sub || userJwt?.userId;
+      console.log('User ID from JWT:', userId);
+      
+      if (!userId) {
         console.log('No userId found in JWT payload');
         throw new UnauthorizedException('Invalid token payload');
       }
 
-      console.log('Looking up user with ID:', userJwt.userId);
+      console.log('Looking up user with ID:', userId);
 
       // Check if it's an admin user
       if (userJwt.is_admin === true) {
@@ -443,7 +447,7 @@ export class AuthController {
         try {
           const adminUser = await this.dataSource.query(
             'SELECT id, username, is_admin FROM admin_users WHERE id = $1',
-            [userJwt.userId]
+            [userId]
           );
           console.log('Admin user query result:', adminUser);
           if (adminUser[0]) {
@@ -461,7 +465,7 @@ export class AuthController {
         try {
           const sme = await this.dataSource.query(
             'SELECT id, email, company_name FROM smes WHERE id = $1',
-            [userJwt.userId]
+            [userId]
           );
           console.log('SME user query result:', sme);
           if (sme[0]) {
@@ -478,7 +482,7 @@ export class AuthController {
       try {
         const user = await this.dataSource.query(
           'SELECT id, email, name FROM users WHERE id = $1',
-          [userJwt.userId]
+          [userId]
         );
         console.log('Regular user query result:', user);
         if (user[0]) {
@@ -493,7 +497,7 @@ export class AuthController {
       console.log('No user found in database, returning JWT data as fallback');
       return { 
         user: {
-          id: userJwt.userId,
+          id: userId,
           email: userJwt.email,
           username: userJwt.username,
           name: userJwt.name,
@@ -520,11 +524,13 @@ export class AuthController {
     console.log('Request cookies:', req.cookies);
     console.log('User from JWT guard:', req.user);
     
+    const userId = req.user?.sub || req.user?.userId;
+    
     return {
       message: 'Protected endpoint working',
       user: req.user,
       hasUser: !!req.user,
-      userId: req.user?.userId
+      userId: userId
     };
   }
 } 
