@@ -114,6 +114,7 @@ const ConnectSocialMediaSection = () => {
   useEffect(() => {
     const urlParams = new URLSearchParams(window.location.search);
     const youtubeStatus = urlParams.get('youtube');
+    const twitterStatus = urlParams.get('twitter');
     
     if (youtubeStatus === 'connected') {
       console.log('YouTube connected successfully, refreshing social accounts');
@@ -122,6 +123,17 @@ const ConnectSocialMediaSection = () => {
       window.history.replaceState({}, document.title, window.location.pathname);
     } else if (youtubeStatus === 'error') {
       console.log('YouTube connection failed');
+      // Clean up the URL
+      window.history.replaceState({}, document.title, window.location.pathname);
+    }
+    
+    if (twitterStatus === 'connected') {
+      console.log('Twitter connected successfully, refreshing social accounts');
+      loadUserSocialAccounts();
+      // Clean up the URL
+      window.history.replaceState({}, document.title, window.location.pathname);
+    } else if (twitterStatus === 'error') {
+      console.log('Twitter connection failed');
       // Clean up the URL
       window.history.replaceState({}, document.title, window.location.pathname);
     }

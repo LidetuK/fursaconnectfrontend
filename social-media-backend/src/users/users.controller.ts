@@ -63,6 +63,62 @@ export class UsersController {
   }
 
   @UseGuards(JwtAuthGuard)
+  @Get('social-accounts/youtube')
+  async getYouTubeAccount(@Req() req: Request) {
+    // req.user is set by JwtStrategy
+    const userJwt: any = (req as any).user;
+    if (!userJwt?.sub) {
+      return { account: null };
+    }
+    // Fetch YouTube account for the user
+    const account = await this.socialAccountRepo.findOne({ 
+      where: { user_id: userJwt.sub, platform: 'youtube' } 
+    });
+    
+    if (!account) {
+      return { account: null };
+    }
+    
+    return { 
+      account: {
+        platform: account.platform,
+        platform_user_id: account.platform_user_id,
+        screen_name: account.screen_name,
+        metadata: account.metadata,
+        channelName: account.screen_name || 'YouTube Channel'
+      }
+    };
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Get('social-accounts/linkedin')
+  async getLinkedInAccount(@Req() req: Request) {
+    // req.user is set by JwtStrategy
+    const userJwt: any = (req as any).user;
+    if (!userJwt?.sub) {
+      return { account: null };
+    }
+    // Fetch LinkedIn account for the user
+    const account = await this.socialAccountRepo.findOne({ 
+      where: { user_id: userJwt.sub, platform: 'linkedin' } 
+    });
+    
+    if (!account) {
+      return { account: null };
+    }
+    
+    return { 
+      account: {
+        platform: account.platform,
+        platform_user_id: account.platform_user_id,
+        screen_name: account.screen_name,
+        metadata: account.metadata,
+        name: account.screen_name || 'LinkedIn Profile'
+      }
+    };
+  }
+
+  @UseGuards(JwtAuthGuard)
   @Delete('social-accounts/:platform')
   async disconnectSocialAccount(
     @Req() req: Request,
