@@ -71,8 +71,8 @@ const ConnectSocialMediaSection = () => {
       icon: <Facebook className="w-6 h-6" />,
       color: 'bg-blue-500',
       description: 'Manage your Facebook pages and content',
-      connected: true,
-      username: 'SkillLink Africa',
+      connected: false,
+      username: '',
       popular: true
     },
     {
@@ -81,8 +81,8 @@ const ConnectSocialMediaSection = () => {
       icon: <Instagram className="w-6 h-6" />,
       color: 'bg-gradient-to-r from-purple-400 to-pink-400',
       description: 'Share photos and stories, manage your Instagram presence',
-      connected: true,
-      username: '@skilllink_africa',
+      connected: false,
+      username: '',
       popular: true
     }
   ]);
@@ -118,6 +118,8 @@ const ConnectSocialMediaSection = () => {
     const urlParams = new URLSearchParams(window.location.search);
     const youtubeStatus = urlParams.get('youtube');
     const twitterStatus = urlParams.get('twitter');
+    const facebookStatus = urlParams.get('facebook');
+    const instagramStatus = urlParams.get('instagram');
     
     if (youtubeStatus === 'connected') {
       console.log('YouTube connected successfully, refreshing social accounts');
@@ -137,6 +139,28 @@ const ConnectSocialMediaSection = () => {
       window.history.replaceState({}, document.title, window.location.pathname);
     } else if (twitterStatus === 'error') {
       console.log('Twitter connection failed');
+      // Clean up the URL
+      window.history.replaceState({}, document.title, window.location.pathname);
+    }
+
+    if (facebookStatus === 'connected') {
+      console.log('Facebook connected successfully, refreshing social accounts');
+      loadUserSocialAccounts();
+      // Clean up the URL
+      window.history.replaceState({}, document.title, window.location.pathname);
+    } else if (facebookStatus === 'error') {
+      console.log('Facebook connection failed');
+      // Clean up the URL
+      window.history.replaceState({}, document.title, window.location.pathname);
+    }
+
+    if (instagramStatus === 'connected') {
+      console.log('Instagram connected successfully, refreshing social accounts');
+      loadUserSocialAccounts();
+      // Clean up the URL
+      window.history.replaceState({}, document.title, window.location.pathname);
+    } else if (instagramStatus === 'error') {
+      console.log('Instagram connection failed');
       // Clean up the URL
       window.history.replaceState({}, document.title, window.location.pathname);
     }
@@ -234,6 +258,14 @@ const ConnectSocialMediaSection = () => {
       window.location.href = 'https://premium-promospace-production.up.railway.app/auth/linkedin';
       return;
     }
+    if (platformId === 'facebook') {
+      window.location.href = 'https://premium-promospace-production.up.railway.app/auth/facebook';
+      return;
+    }
+    if (platformId === 'instagram') {
+      window.location.href = 'https://premium-promospace-production.up.railway.app/auth/instagram';
+      return;
+    }
     if (platformId === 'telegram') {
       // Handle Telegram connection with prompt
       const channelUsername = prompt('Enter your Telegram channel username (e.g., @yourchannel):');
@@ -268,7 +300,7 @@ const ConnectSocialMediaSection = () => {
   };
 
   const handleDisconnect = async (platformId: string) => {
-    if (platformId === 'twitter' || platformId === 'youtube' || platformId === 'linkedin') {
+    if (platformId === 'twitter' || platformId === 'youtube' || platformId === 'linkedin' || platformId === 'facebook' || platformId === 'instagram') {
       try {
         const response = await fetch(`https://premium-promospace-production.up.railway.app/user/social-accounts/${platformId}`, {
           method: 'DELETE',
