@@ -125,6 +125,8 @@ const UploadContentSection = () => {
   // Post to Twitter
   const postToTwitter = async (text: string): Promise<boolean> => {
     try {
+      console.log('Posting to Twitter:', { text: text.substring(0, 50) + '...' });
+      
       const response = await fetch('https://premium-promospace-production.up.railway.app/auth/twitter2/post', {
         method: 'POST',
         headers: {
@@ -134,11 +136,16 @@ const UploadContentSection = () => {
         body: JSON.stringify({ text }),
       });
       
+      console.log('Twitter response status:', response.status);
+      
       if (!response.ok) {
         const errorData = await response.json();
-        throw new Error(errorData.error || 'Failed to post to Twitter');
+        console.error('Twitter error response:', errorData);
+        throw new Error(errorData.error || `Twitter API error: ${response.status}`);
       }
       
+      const result = await response.json();
+      console.log('Twitter success response:', result);
       return true;
     } catch (error: any) {
       console.error('Twitter posting error:', error);
@@ -149,20 +156,28 @@ const UploadContentSection = () => {
   // Post to LinkedIn
   const postToLinkedIn = async (text: string): Promise<boolean> => {
     try {
-      const formData = new FormData();
-      formData.append('text', text);
+      console.log('Posting to LinkedIn:', { text: text.substring(0, 50) + '...' });
       
+      // LinkedIn expects JSON, not FormData for text-only posts
       const response = await fetch('https://premium-promospace-production.up.railway.app/auth/linkedin/post', {
         method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
         credentials: 'include',
-        body: formData,
+        body: JSON.stringify({ text }),
       });
+      
+      console.log('LinkedIn response status:', response.status);
       
       if (!response.ok) {
         const errorData = await response.json();
-        throw new Error(errorData.error || 'Failed to post to LinkedIn');
+        console.error('LinkedIn error response:', errorData);
+        throw new Error(errorData.error || `LinkedIn API error: ${response.status}`);
       }
       
+      const result = await response.json();
+      console.log('LinkedIn success response:', result);
       return true;
     } catch (error: any) {
       console.error('LinkedIn posting error:', error);
@@ -177,6 +192,11 @@ const UploadContentSection = () => {
         throw new Error('User not authenticated');
       }
 
+      console.log('Posting to Telegram:', { 
+        userId: user.id, 
+        text: text.substring(0, 50) + '...' 
+      });
+
       const response = await fetch('https://premium-promospace-production.up.railway.app/telegram/send', {
         method: 'POST',
         headers: {
@@ -188,9 +208,13 @@ const UploadContentSection = () => {
         }),
       });
       
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.error || 'Failed to post to Telegram');
+      console.log('Telegram response status:', response.status);
+      
+      const data = await response.json();
+      console.log('Telegram response data:', data);
+      
+      if (!response.ok || !data.success) {
+        throw new Error(data.error || `Telegram API error: ${response.status}`);
       }
       
       return true;
