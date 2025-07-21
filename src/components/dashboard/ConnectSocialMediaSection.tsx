@@ -260,6 +260,29 @@ const ConnectSocialMediaSection = () => {
       }
       return;
     }
+    
+    if (platformId === 'telegram') {
+      try {
+        const response = await fetch('https://premium-promospace-production.up.railway.app/telegram/disconnect', {
+          method: 'DELETE',
+          credentials: 'include',
+        });
+        if (response.ok) {
+          // Update local state
+          setPlatforms(platforms.map(platform =>
+            platform.id === platformId
+              ? { ...platform, connected: false, username: '' }
+              : platform
+          ));
+          // Also reload from backend
+          await loadUserSocialAccounts();
+        }
+      } catch (error) {
+        console.error('Error disconnecting Telegram:', error);
+      }
+      return;
+    }
+    
     setPlatforms(platforms.map(platform =>
       platform.id === platformId
         ? { ...platform, connected: false, username: '' }

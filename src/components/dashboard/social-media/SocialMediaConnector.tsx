@@ -53,6 +53,26 @@ const SocialMediaConnector = () => {
     }
   }, [location.hash, loadUserSocialAccounts, checkConnectionStatus]);
 
+  // Check Telegram connection status on component mount
+  useEffect(() => {
+    const checkTelegramConnection = async () => {
+      if (!user) return;
+      
+      try {
+        // Check if Telegram is in social accounts
+        const telegramAccount = socialAccounts.find(acc => acc.platform === 'telegram');
+        if (telegramAccount) {
+          setTelegramConnected(true);
+          setTelegramUsernameDisplay(telegramAccount.screen_name || telegramAccount.platform_user_id || '');
+        }
+      } catch (error) {
+        console.error('Error checking Telegram connection:', error);
+      }
+    };
+    
+    checkTelegramConnection();
+  }, [user, socialAccounts]);
+
   // Map backend socialAccounts to UI state for cards
   const getAccountStatus = (platform: string) => {
     if (platform === 'telegram') {
@@ -75,10 +95,29 @@ const SocialMediaConnector = () => {
   };
 
   // Telegram disconnect handler
-  const handleTelegramDisconnect = () => {
-    setTelegramConnected(false);
-    setTelegramUsernameDisplay('');
-    // Optionally, call backend to remove connection
+  const handleTelegramDisconnect = async () => {
+    if (!user) {
+      alert('Please log in to disconnect Telegram');
+      return;
+    }
+    
+    try {
+      const res = await fetch('https://premium-promospace-production.up.railway.app/telegram/disconnect', {
+        method: 'DELETE',
+        credentials: 'include',
+      });
+      const data = await res.json();
+      if (data.success) {
+        setTelegramConnected(false);
+        setTelegramUsernameDisplay('');
+        // Also reload social accounts to update the UI
+        loadUserSocialAccounts();
+      } else {
+        alert(data.error || 'Failed to disconnect Telegram');
+      }
+    } catch (e) {
+      alert('Failed to disconnect Telegram');
+    }
   };
 
   // Submit Telegram username to backend

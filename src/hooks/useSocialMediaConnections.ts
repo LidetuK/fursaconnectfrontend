@@ -99,11 +99,22 @@ export const useSocialMediaConnections = () => {
     }
     setLoading(true);
     try {
-      // Call backend to disconnect the social account
-      const response = await fetch(`https://premium-promospace-production.up.railway.app/user/social-accounts/${platform}`, {
-        method: 'DELETE',
-        credentials: 'include',
-      });
+      let response;
+      
+      if (platform === 'telegram') {
+        // Use Telegram-specific disconnect endpoint
+        response = await fetch('https://premium-promospace-production.up.railway.app/telegram/disconnect', {
+          method: 'DELETE',
+          credentials: 'include',
+        });
+      } else {
+        // Use general social accounts disconnect endpoint
+        response = await fetch(`https://premium-promospace-production.up.railway.app/user/social-accounts/${platform}`, {
+          method: 'DELETE',
+          credentials: 'include',
+        });
+      }
+      
       if (!response.ok) {
         const errorData = await response.json();
         throw new Error(errorData.error || `Failed to disconnect from ${platform}.`);
