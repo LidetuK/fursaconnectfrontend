@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Upload, FileText, Image, File, Trash2, Eye, Download, Hash, Wand2 } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { Upload, FileText, Image, File, Trash2, Eye, Download, Hash, Wand2, X } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -7,14 +7,114 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
+import { useSocialAccounts } from '@/hooks/social/useSocialAccounts';
+import { 
+  Facebook, 
+  Instagram, 
+  Twitter, 
+  Linkedin, 
+  MessageCircle
+} from 'lucide-react';
+
+interface ConnectedPlatform {
+  id: string;
+  name: string;
+  icon: React.ReactNode;
+  color: string;
+  username: string;
+  platform: string;
+  selected: boolean;
+}
 
 const UploadContentSection = () => {
+  const { socialAccounts, loadUserSocialAccounts } = useSocialAccounts();
+  const [selectedPlatforms, setSelectedPlatforms] = useState<string[]>([]);
+  const [contentTitle, setContentTitle] = useState('');
+  const [contentText, setContentText] = useState('');
+  const [contentType, setContentType] = useState<'text' | 'image' | 'carousel'>('text');
+  const [contentStyle, setContentStyle] = useState<'professional' | 'social' | 'promotional'>('professional');
+
   const [uploadedContent, setUploadedContent] = useState([
     { id: 1, name: "Blog Post Draft.docx", type: "document", size: "2.1 MB", status: "uploaded" },
     { id: 2, name: "Product Image.jpg", type: "image", size: "5.3 MB", status: "uploaded" },
     { id: 3, name: "Marketing Copy.pdf", type: "document", size: "1.8 MB", status: "processing" },
     { id: 4, name: "Banner Design.png", type: "image", size: "3.2 MB", status: "uploaded" }
   ]);
+
+  // Load social accounts on component mount
+  useEffect(() => {
+    loadUserSocialAccounts();
+  }, [loadUserSocialAccounts]);
+
+  // Get platform icon and color
+  const getPlatformConfig = (platform: string) => {
+    switch (platform) {
+      case 'twitter':
+        return {
+          icon: <Twitter className="w-6 h-6 text-white" />,
+          color: 'bg-black',
+          name: 'Twitter/X'
+        };
+      case 'linkedin':
+        return {
+          icon: <Linkedin className="w-6 h-6 text-white" />,
+          color: 'bg-blue-600',
+          name: 'LinkedIn'
+        };
+      case 'telegram':
+        return {
+          icon: <MessageCircle className="w-6 h-6 text-white" />,
+          color: 'bg-blue-500',
+          name: 'Telegram'
+        };
+      case 'facebook':
+        return {
+          icon: <Facebook className="w-6 h-6 text-white" />,
+          color: 'bg-blue-500',
+          name: 'Facebook'
+        };
+      case 'instagram':
+        return {
+          icon: <Instagram className="w-6 h-6 text-white" />,
+          color: 'bg-gradient-to-r from-purple-400 to-pink-400',
+          name: 'Instagram'
+        };
+      default:
+        return {
+          icon: <FileText className="w-6 h-6 text-white" />,
+          color: 'bg-gray-500',
+          name: platform
+        };
+    }
+  };
+
+  // Convert social accounts to connected platforms
+  const connectedPlatforms: ConnectedPlatform[] = socialAccounts
+    .filter(account => account.platform !== 'youtube') // Exclude YouTube as requested
+    .map(account => {
+      const config = getPlatformConfig(account.platform);
+      return {
+        id: account.platform,
+        name: config.name,
+        icon: config.icon,
+        color: config.color,
+        username: account.platform_user_id || account.metadata?.name || `@${account.platform}_user`,
+        platform: account.platform,
+        selected: selectedPlatforms.includes(account.platform)
+      };
+    });
+
+  const handlePlatformToggle = (platformId: string) => {
+    setSelectedPlatforms(prev => 
+      prev.includes(platformId) 
+        ? prev.filter(id => id !== platformId)
+        : [...prev, platformId]
+    );
+  };
+
+  const handlePlatformRemove = (platformId: string) => {
+    setSelectedPlatforms(prev => prev.filter(id => id !== platformId));
+  };
 
   const getFileIcon = (type: string) => {
     switch (type) {
@@ -69,13 +169,34 @@ const UploadContentSection = () => {
             </div>
           </CardHeader>
           <CardContent className="grid grid-cols-3 gap-4">
-            <div className="p-3 text-center border border-gray-200 rounded-lg hover:border-blue-300 cursor-pointer">
+            <div 
+              className={`p-3 text-center border rounded-lg cursor-pointer transition-colors ${
+                contentType === 'text' 
+                  ? 'border-[#f59e3e] bg-orange-50' 
+                  : 'border-gray-200 hover:border-blue-300'
+              }`}
+              onClick={() => setContentType('text')}
+            >
               <p className="font-medium text-gray-900">Text Post</p>
             </div>
-            <div className="p-3 text-center border border-gray-200 rounded-lg hover:border-blue-300 cursor-pointer">
+            <div 
+              className={`p-3 text-center border rounded-lg cursor-pointer transition-colors ${
+                contentType === 'image' 
+                  ? 'border-[#f59e3e] bg-orange-50' 
+                  : 'border-gray-200 hover:border-blue-300'
+              }`}
+              onClick={() => setContentType('image')}
+            >
               <p className="font-medium text-gray-900">Image Post</p>
             </div>
-            <div className="p-3 text-center border border-gray-200 rounded-lg hover:border-blue-300 cursor-pointer">
+            <div 
+              className={`p-3 text-center border rounded-lg cursor-pointer transition-colors ${
+                contentType === 'carousel' 
+                  ? 'border-[#f59e3e] bg-orange-50' 
+                  : 'border-gray-200 hover:border-blue-300'
+              }`}
+              onClick={() => setContentType('carousel')}
+            >
               <p className="font-medium text-gray-900">Carousel</p>
             </div>
           </CardContent>
@@ -85,23 +206,56 @@ const UploadContentSection = () => {
         <Card className="bg-white border border-gray-200">
           <CardHeader>
             <CardTitle className="text-lg font-semibold text-gray-900">Select Platforms</CardTitle>
+            <p className="text-sm text-gray-600">Choose which platforms to publish to</p>
           </CardHeader>
           <CardContent>
-            <div className="space-y-3">
-              <div className="flex items-center justify-between p-3 border border-gray-200 rounded-lg">
-                <div className="flex items-center gap-3">
-                  <div className="w-6 h-6 bg-black rounded flex items-center justify-center">
-                    <span className="text-white text-xs font-bold">X</span>
-                  </div>
-                  <div>
-                    <p className="font-medium text-gray-900">Ketema Lidetu</p>
-                    <p className="text-sm text-gray-600">X Platform • Connected</p>
-                    <p className="text-xs text-[#f59e3e]">@KetemaNBRIU</p>
-                  </div>
+            {connectedPlatforms.length === 0 ? (
+              <div className="text-center py-8">
+                <div className="w-16 h-16 bg-gray-100 rounded-lg flex items-center justify-center mx-auto mb-4">
+                  <MessageCircle className="w-8 h-8 text-gray-400" />
                 </div>
-                <Button variant="ghost" size="sm" className="text-red-600">×</Button>
+                <p className="text-gray-600 mb-2">No platforms connected</p>
+                <p className="text-sm text-gray-500">Connect your social media accounts first</p>
               </div>
-            </div>
+            ) : (
+              <div className="space-y-3">
+                {connectedPlatforms.map((platform) => (
+                  <div 
+                    key={platform.id}
+                    className={`flex items-center justify-between p-3 border rounded-lg cursor-pointer transition-colors ${
+                      platform.selected 
+                        ? 'border-[#f59e3e] bg-orange-50' 
+                        : 'border-gray-200 hover:border-gray-300'
+                    }`}
+                    onClick={() => handlePlatformToggle(platform.id)}
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className={`w-6 h-6 rounded flex items-center justify-center ${platform.color}`}>
+                        {platform.icon}
+                      </div>
+                      <div>
+                        <p className="font-medium text-gray-900">{platform.name}</p>
+                        <p className="text-sm text-gray-600">{platform.platform} • Connected</p>
+                        <p className="text-xs text-[#f59e3e]">{platform.username}</p>
+                      </div>
+                    </div>
+                    {platform.selected && (
+                      <Button 
+                        variant="ghost" 
+                        size="sm" 
+                        className="text-red-600 hover:text-red-700"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handlePlatformRemove(platform.id);
+                        }}
+                      >
+                        <X className="w-4 h-4" />
+                      </Button>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
           </CardContent>
         </Card>
       </div>
@@ -115,21 +269,42 @@ const UploadContentSection = () => {
           </div>
         </CardHeader>
         <CardContent className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="p-4 border-2 border-[#f59e3e] bg-orange-50 rounded-lg">
+          <div 
+            className={`p-4 border rounded-lg cursor-pointer transition-colors ${
+              contentStyle === 'professional' 
+                ? 'border-2 border-[#f59e3e] bg-orange-50' 
+                : 'border-gray-200 hover:border-blue-300'
+            }`}
+            onClick={() => setContentStyle('professional')}
+          >
             <div className="flex items-center gap-2 mb-2">
               <span className="text-gray-700">💼</span>
               <span className="font-medium text-gray-900">Professional</span>
             </div>
             <p className="text-sm text-gray-600">Business & Career</p>
           </div>
-          <div className="p-4 border border-gray-200 rounded-lg hover:border-blue-300 cursor-pointer">
+          <div 
+            className={`p-4 border rounded-lg cursor-pointer transition-colors ${
+              contentStyle === 'social' 
+                ? 'border-2 border-[#f59e3e] bg-orange-50' 
+                : 'border-gray-200 hover:border-blue-300'
+            }`}
+            onClick={() => setContentStyle('social')}
+          >
             <div className="flex items-center gap-2 mb-2">
               <span className="text-yellow-500">🌟</span>
               <span className="font-medium text-gray-900">Social</span>
             </div>
             <p className="text-sm text-gray-600">Personal & Lifestyle</p>
           </div>
-          <div className="p-4 border border-gray-200 rounded-lg hover:border-blue-300 cursor-pointer">
+          <div 
+            className={`p-4 border rounded-lg cursor-pointer transition-colors ${
+              contentStyle === 'promotional' 
+                ? 'border-2 border-[#f59e3e] bg-orange-50' 
+                : 'border-gray-200 hover:border-blue-300'
+            }`}
+            onClick={() => setContentStyle('promotional')}
+          >
             <div className="flex items-center gap-2 mb-2">
               <span className="text-pink-500">💎</span>
               <span className="font-medium text-gray-900">Promotional</span>
@@ -161,6 +336,8 @@ const UploadContentSection = () => {
               id="title"
               placeholder="Enter a compelling title..."
               className="mt-1"
+              value={contentTitle}
+              onChange={(e) => setContentTitle(e.target.value)}
             />
             <Button variant="ghost" size="sm" className="text-gray-500 mt-1">
               <Wand2 className="w-3 h-3 mr-1" />
@@ -174,6 +351,8 @@ const UploadContentSection = () => {
               id="content"
               placeholder="Share your thoughts, insights, or story..."
               className="mt-1 min-h-[120px]"
+              value={contentText}
+              onChange={(e) => setContentText(e.target.value)}
             />
             <div className="flex gap-2 mt-2">
               <Button variant="outline" size="sm" className="text-gray-600">
@@ -195,10 +374,41 @@ const UploadContentSection = () => {
           <CardTitle className="text-lg font-semibold text-gray-900">Preview</CardTitle>
         </CardHeader>
         <CardContent className="text-center py-8">
-          <div className="w-16 h-16 bg-gray-100 rounded-lg flex items-center justify-center mx-auto mb-4">
-            <FileText className="w-8 h-8 text-gray-400" />
-          </div>
-          <p className="text-gray-600">Select platforms to see how your content will look</p>
+          {selectedPlatforms.length === 0 ? (
+            <>
+              <div className="w-16 h-16 bg-gray-100 rounded-lg flex items-center justify-center mx-auto mb-4">
+                <FileText className="w-8 h-8 text-gray-400" />
+              </div>
+              <p className="text-gray-600">Select platforms to see how your content will look</p>
+            </>
+          ) : (
+            <div className="space-y-4">
+              <p className="text-sm text-gray-600 mb-4">Preview for selected platforms:</p>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {selectedPlatforms.map(platformId => {
+                  const platform = connectedPlatforms.find(p => p.id === platformId);
+                  if (!platform) return null;
+                  
+                  return (
+                    <div key={platformId} className="border border-gray-200 rounded-lg p-4">
+                      <div className="flex items-center gap-2 mb-3">
+                        <div className={`w-6 h-6 rounded flex items-center justify-center ${platform.color}`}>
+                          {platform.icon}
+                        </div>
+                        <span className="font-medium text-sm">{platform.name}</span>
+                      </div>
+                      <div className="text-left">
+                        {contentTitle && (
+                          <h3 className="font-semibold text-sm mb-2">{contentTitle}</h3>
+                        )}
+                        <p className="text-sm text-gray-600 line-clamp-3">{contentText || 'Your content will appear here...'}</p>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </CardContent>
       </Card>
 
