@@ -39,6 +39,11 @@ const UploadContentSection = () => {
   const [contentStyle, setContentStyle] = useState<'professional' | 'social' | 'promotional'>('professional');
   const [isPublishing, setIsPublishing] = useState(false);
   const [publishingPlatforms, setPublishingPlatforms] = useState<string[]>([]);
+  
+  // Image upload states
+  const [selectedImages, setSelectedImages] = useState<File[]>([]);
+  const [imagePreviewUrls, setImagePreviewUrls] = useState<string[]>([]);
+  const [isUploading, setIsUploading] = useState(false);
 
   const [uploadedContent, setUploadedContent] = useState([
     { id: 1, name: "Blog Post Draft.docx", type: "document", size: "2.1 MB", status: "uploaded" },
@@ -51,6 +56,64 @@ const UploadContentSection = () => {
   useEffect(() => {
     loadUserSocialAccounts();
   }, [loadUserSocialAccounts]);
+
+  // Image handling functions
+  const handleImageSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(event.target.files || []);
+    
+    // Validate file types
+    const validFiles = files.filter((file: File) => 
+      file.type.startsWith('image/') && 
+      ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp'].includes(file.type)
+    );
+    
+    if (validFiles.length !== files.length) {
+      toast({
+        title: "Invalid file type",
+        description: "Please select only image files (JPEG, PNG, GIF, WebP).",
+        variant: "destructive"
+      });
+    }
+    
+    // Limit number of images based on content type
+    const maxImages = contentType === 'carousel' ? 10 : 1;
+    const filesToAdd = validFiles.slice(0, maxImages - selectedImages.length);
+    
+    if (filesToAdd.length === 0) {
+      toast({
+        title: "Image limit reached",
+        description: contentType === 'carousel' 
+          ? "You can upload up to 10 images for carousel posts." 
+          : "You can upload only 1 image for image posts.",
+        variant: "destructive"
+      });
+      return;
+    }
+    
+    setSelectedImages(prev => [...prev, ...filesToAdd]);
+    
+    // Create preview URLs
+    filesToAdd.forEach((file: File) => {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const result = e.target?.result;
+        if (typeof result === 'string') {
+          setImagePreviewUrls(prev => [...prev, result]);
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+  };
+
+  const removeImage = (index: number) => {
+    setSelectedImages(prev => prev.filter((_, i) => i !== index));
+    setImagePreviewUrls(prev => prev.filter((_, i) => i !== index));
+  };
+
+  const clearImages = () => {
+    setSelectedImages([]);
+    setImagePreviewUrls([]);
+  };
 
   // Get platform icon and color
   const getPlatformConfig = (platform: string) => {
@@ -123,17 +186,27 @@ const UploadContentSection = () => {
   };
 
   // Post to Twitter
-  const postToTwitter = async (text: string): Promise<boolean> => {
+  const postToTwitter = async (text: string, images?: File[]): Promise<boolean> => {
     try {
-      console.log('Posting to Twitter:', { text: text.substring(0, 50) + '...' });
+      console.log('Posting to Twitter:', { 
+        text: text.substring(0, 50) + '...',
+        hasImages: images && images.length > 0,
+        imageCount: images?.length || 0
+      });
+      
+      const formData = new FormData();
+      formData.append('text', text);
+      
+      if (images && images.length > 0) {
+        images.forEach((image, index) => {
+          formData.append('images', image);
+        });
+      }
       
       const response = await fetch('https://premium-promospace-production.up.railway.app/auth/twitter2/post', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
         credentials: 'include',
-        body: JSON.stringify({ text }),
+        body: formData,
       });
       
       console.log('Twitter response status:', response.status);
@@ -154,18 +227,27 @@ const UploadContentSection = () => {
   };
 
   // Post to LinkedIn
-  const postToLinkedIn = async (text: string): Promise<boolean> => {
+  const postToLinkedIn = async (text: string, images?: File[]): Promise<boolean> => {
     try {
-      console.log('Posting to LinkedIn:', { text: text.substring(0, 50) + '...' });
+      console.log('Posting to LinkedIn:', { 
+        text: text.substring(0, 50) + '...',
+        hasImages: images && images.length > 0,
+        imageCount: images?.length || 0
+      });
       
-      // LinkedIn expects JSON, not FormData for text-only posts
+      const formData = new FormData();
+      formData.append('text', text);
+      
+      if (images && images.length > 0) {
+        images.forEach((image, index) => {
+          formData.append('images', image);
+        });
+      }
+      
       const response = await fetch('https://premium-promospace-production.up.railway.app/auth/linkedin/post', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
         credentials: 'include',
-        body: JSON.stringify({ text }),
+        body: formData,
       });
       
       console.log('LinkedIn response status:', response.status);
@@ -186,7 +268,7 @@ const UploadContentSection = () => {
   };
 
   // Post to Telegram
-  const postToTelegram = async (text: string): Promise<boolean> => {
+  const postToTelegram = async (text: string, images?: File[]): Promise<boolean> => {
     try {
       if (!user) {
         throw new Error('User not authenticated');
@@ -194,18 +276,24 @@ const UploadContentSection = () => {
 
       console.log('Posting to Telegram:', { 
         userId: user.id, 
-        text: text.substring(0, 50) + '...' 
+        text: text.substring(0, 50) + '...',
+        hasImages: images && images.length > 0,
+        imageCount: images?.length || 0
       });
+
+      const formData = new FormData();
+      formData.append('userId', user.id.toString());
+      formData.append('text', text);
+      
+      if (images && images.length > 0) {
+        images.forEach((image, index) => {
+          formData.append('images', image);
+        });
+      }
 
       const response = await fetch('https://premium-promospace-production.up.railway.app/telegram/send', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ 
-          userId: user.id.toString(), 
-          text 
-        }),
+        body: formData,
       });
       
       console.log('Telegram response status:', response.status);
@@ -244,6 +332,25 @@ const UploadContentSection = () => {
       return;
     }
 
+    // Validate image requirements
+    if (contentType === 'image' && selectedImages.length === 0) {
+      toast({ 
+        title: "No image selected", 
+        description: "Please select an image for your image post.", 
+        variant: "destructive" 
+      });
+      return;
+    }
+
+    if (contentType === 'carousel' && selectedImages.length === 0) {
+      toast({ 
+        title: "No images selected", 
+        description: "Please select at least one image for your carousel post.", 
+        variant: "destructive" 
+      });
+      return;
+    }
+
     setIsPublishing(true);
     setPublishingPlatforms([...selectedPlatforms]);
 
@@ -258,13 +365,13 @@ const UploadContentSection = () => {
         
         switch (platformId) {
           case 'twitter':
-            success = await postToTwitter(contentText);
+            success = await postToTwitter(contentText, selectedImages);
             break;
           case 'linkedin':
-            success = await postToLinkedIn(contentText);
+            success = await postToLinkedIn(contentText, selectedImages);
             break;
           case 'telegram':
-            success = await postToTelegram(contentText);
+            success = await postToTelegram(contentText, selectedImages);
             break;
           default:
             throw new Error(`Platform ${platformId} is not supported for posting`);
@@ -301,27 +408,28 @@ const UploadContentSection = () => {
     if (successfulPosts.length > 0) {
       if (failedPosts.length === 0) {
         // All successful
-        toast({ 
-          title: "Published successfully!", 
-          description: `Your content was published to ${successfulPosts.length} platform(s).` 
+        toast({
+          title: "Published successfully!",
+          description: `Your content was published to ${successfulPosts.length} platform(s).`
         });
         // Clear form
         setContentText('');
         setContentTitle('');
         setSelectedPlatforms([]);
+        clearImages();
       } else {
         // Mixed results
-        toast({ 
-          title: "Partially published", 
-          description: `Published to ${successfulPosts.length} platform(s), failed on ${failedPosts.length} platform(s).` 
+        toast({
+          title: "Partially published",
+          description: `Published to ${successfulPosts.length} platform(s), failed on ${failedPosts.length} platform(s).`
         });
       }
     } else {
       // All failed
-      toast({ 
-        title: "Publishing failed", 
-        description: "Failed to publish to any selected platforms. Please try again.", 
-        variant: "destructive" 
+      toast({
+        title: "Publishing failed",
+        description: "Failed to publish to any selected platforms. Please try again.",
+        variant: "destructive"
       });
     }
 
@@ -598,6 +706,113 @@ const UploadContentSection = () => {
           </div>
         </CardContent>
       </Card>
+
+      {/* Image Upload Section - Show only for image or carousel content types */}
+      {(contentType === 'image' || contentType === 'carousel') && (
+        <Card className="bg-white border border-gray-200">
+          <CardHeader>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <span className="text-[#f59e3e] text-xl">🖼️</span>
+                <CardTitle className="text-lg font-semibold text-gray-900">
+                  {contentType === 'image' ? 'Upload Image' : 'Upload Images for Carousel'}
+                </CardTitle>
+              </div>
+              {selectedImages.length > 0 && (
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  onClick={clearImages}
+                  className="text-red-600 hover:text-red-700"
+                >
+                  <Trash2 className="w-4 h-4 mr-1" />
+                  Clear All
+                </Button>
+              )}
+            </div>
+            <p className="text-sm text-gray-600">
+              {contentType === 'image' 
+                ? 'Upload a single image to accompany your post' 
+                : 'Upload up to 10 images for your carousel post'
+              }
+            </p>
+            {/* Debug info */}
+            <p className="text-xs text-gray-400 mt-1">
+              Debug: contentType = {contentType}, selectedImages = {selectedImages.length}
+            </p>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {/* Image Upload Area */}
+            <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-blue-400 transition-colors">
+              <input
+                type="file"
+                multiple={contentType === 'carousel'}
+                accept="image/*"
+                onChange={handleImageSelect}
+                className="hidden"
+                id="image-upload"
+              />
+              <label htmlFor="image-upload" className="cursor-pointer">
+                <div className="flex flex-col items-center">
+                  <Upload className="w-8 h-8 text-gray-400 mb-2" />
+                  <p className="text-sm font-medium text-gray-700">
+                    Click to upload {contentType === 'image' ? 'an image' : 'images'}
+                  </p>
+                  <p className="text-xs text-gray-500 mt-1">
+                    {contentType === 'image' 
+                      ? 'JPEG, PNG, GIF, WebP (Max 5MB)' 
+                      : 'JPEG, PNG, GIF, WebP (Max 10 images, 5MB each)'
+                    }
+                  </p>
+                </div>
+              </label>
+            </div>
+
+            {/* Image Previews */}
+            {selectedImages.length > 0 && (
+              <div className="space-y-3">
+                <h4 className="font-medium text-gray-900">
+                  Selected Images ({selectedImages.length}/{contentType === 'carousel' ? '10' : '1'})
+                </h4>
+                <div className={`grid gap-3 ${
+                  contentType === 'carousel' 
+                    ? 'grid-cols-2 md:grid-cols-3 lg:grid-cols-4' 
+                    : 'grid-cols-1'
+                }`}>
+                  {selectedImages.map((image, index) => (
+                    <div key={index} className="relative group">
+                      <div className="aspect-square rounded-lg overflow-hidden border border-gray-200">
+                        <img
+                          src={imagePreviewUrls[index]}
+                          alt={`Preview ${index + 1}`}
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                      <button
+                        onClick={() => removeImage(index)}
+                        className="absolute top-2 right-2 bg-red-500 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"
+                      >
+                        <X className="w-3 h-3" />
+                      </button>
+                      <div className="mt-1 text-xs text-gray-500">
+                        {image.name.length > 20 
+                          ? image.name.substring(0, 20) + '...' 
+                          : image.name
+                        }
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Debug: Show current content type */}
+      <div className="text-xs text-gray-500 p-2 bg-gray-50 rounded">
+        Current content type: {contentType} | Selected images: {selectedImages.length}
+      </div>
 
       {/* Preview Section */}
       <Card className="bg-white border border-gray-200">
