@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react';
-import { Upload, FileText, Image, File, Trash2, Eye, Download, Hash, Wand2, X } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Upload, FileText, Image, File, Trash2, Eye, Download, Hash, Wand2, X, Loader2 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -8,6 +8,8 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { useSocialAccounts } from '@/hooks/social/useSocialAccounts';
+import { useToast } from '@/hooks/use-toast';
+import { useAuth } from '@/hooks/useAuth';
 import { 
   Facebook, 
   Instagram, 
@@ -28,11 +30,15 @@ interface ConnectedPlatform {
 
 const UploadContentSection = () => {
   const { socialAccounts, loadUserSocialAccounts } = useSocialAccounts();
+  const { toast } = useToast();
+  const { user } = useAuth();
   const [selectedPlatforms, setSelectedPlatforms] = useState<string[]>([]);
   const [contentTitle, setContentTitle] = useState('');
   const [contentText, setContentText] = useState('');
   const [contentType, setContentType] = useState<'text' | 'image' | 'carousel'>('text');
   const [contentStyle, setContentStyle] = useState<'professional' | 'social' | 'promotional'>('professional');
+  const [isPublishing, setIsPublishing] = useState(false);
+  const [publishingPlatforms, setPublishingPlatforms] = useState<string[]>([]);
 
   const [uploadedContent, setUploadedContent] = useState([
     { id: 1, name: "Blog Post Draft.docx", type: "document", size: "2.1 MB", status: "uploaded" },
@@ -116,6 +122,189 @@ const UploadContentSection = () => {
     setSelectedPlatforms(prev => prev.filter(id => id !== platformId));
   };
 
+  // Post to Twitter
+  const postToTwitter = async (text: string): Promise<boolean> => {
+    try {
+      const response = await fetch('https://premium-promospace-production.up.railway.app/auth/twitter2/post', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        credentials: 'include',
+        body: JSON.stringify({ text }),
+      });
+      
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Failed to post to Twitter');
+      }
+      
+      return true;
+    } catch (error: any) {
+      console.error('Twitter posting error:', error);
+      throw error;
+    }
+  };
+
+  // Post to LinkedIn
+  const postToLinkedIn = async (text: string): Promise<boolean> => {
+    try {
+      const formData = new FormData();
+      formData.append('text', text);
+      
+      const response = await fetch('https://premium-promospace-production.up.railway.app/auth/linkedin/post', {
+        method: 'POST',
+        credentials: 'include',
+        body: formData,
+      });
+      
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Failed to post to LinkedIn');
+      }
+      
+      return true;
+    } catch (error: any) {
+      console.error('LinkedIn posting error:', error);
+      throw error;
+    }
+  };
+
+  // Post to Telegram
+  const postToTelegram = async (text: string): Promise<boolean> => {
+    try {
+      if (!user) {
+        throw new Error('User not authenticated');
+      }
+
+      const response = await fetch('https://premium-promospace-production.up.railway.app/telegram/send', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ 
+          userId: user.id.toString(), 
+          text 
+        }),
+      });
+      
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Failed to post to Telegram');
+      }
+      
+      return true;
+    } catch (error: any) {
+      console.error('Telegram posting error:', error);
+      throw error;
+    }
+  };
+
+  // Handle publishing to all selected platforms
+  const handlePublish = async () => {
+    if (!contentText.trim()) {
+      toast({ 
+        title: "Empty content", 
+        description: "Please enter some content to publish.", 
+        variant: "destructive" 
+      });
+      return;
+    }
+
+    if (selectedPlatforms.length === 0) {
+      toast({ 
+        title: "No platforms selected", 
+        description: "Please select at least one platform to publish to.", 
+        variant: "destructive" 
+      });
+      return;
+    }
+
+    setIsPublishing(true);
+    setPublishingPlatforms([...selectedPlatforms]);
+
+    const results: { platform: string; success: boolean; error?: string }[] = [];
+
+    // Post to each selected platform
+    for (const platformId of selectedPlatforms) {
+      try {
+        setPublishingPlatforms(prev => prev.filter(p => p !== platformId));
+        
+        let success = false;
+        
+        switch (platformId) {
+          case 'twitter':
+            success = await postToTwitter(contentText);
+            break;
+          case 'linkedin':
+            success = await postToLinkedIn(contentText);
+            break;
+          case 'telegram':
+            success = await postToTelegram(contentText);
+            break;
+          default:
+            throw new Error(`Platform ${platformId} is not supported for posting`);
+        }
+
+        results.push({ platform: platformId, success });
+        
+        if (success) {
+          toast({ 
+            title: "Posted to " + getPlatformConfig(platformId).name, 
+            description: `Your content was successfully published to ${getPlatformConfig(platformId).name}.` 
+          });
+        }
+      } catch (error: any) {
+        console.error(`Error posting to ${platformId}:`, error);
+        results.push({ 
+          platform: platformId, 
+          success: false, 
+          error: error.message 
+        });
+        
+        toast({ 
+          title: `Failed to post to ${getPlatformConfig(platformId).name}`, 
+          description: error.message || `Failed to publish to ${getPlatformConfig(platformId).name}.`, 
+          variant: "destructive" 
+        });
+      }
+    }
+
+    // Check overall results
+    const successfulPosts = results.filter(r => r.success);
+    const failedPosts = results.filter(r => !r.success);
+
+    if (successfulPosts.length > 0) {
+      if (failedPosts.length === 0) {
+        // All successful
+        toast({ 
+          title: "Published successfully!", 
+          description: `Your content was published to ${successfulPosts.length} platform(s).` 
+        });
+        // Clear form
+        setContentText('');
+        setContentTitle('');
+        setSelectedPlatforms([]);
+      } else {
+        // Mixed results
+        toast({ 
+          title: "Partially published", 
+          description: `Published to ${successfulPosts.length} platform(s), failed on ${failedPosts.length} platform(s).` 
+        });
+      }
+    } else {
+      // All failed
+      toast({ 
+        title: "Publishing failed", 
+        description: "Failed to publish to any selected platforms. Please try again.", 
+        variant: "destructive" 
+      });
+    }
+
+    setIsPublishing(false);
+    setPublishingPlatforms([]);
+  };
+
   const getFileIcon = (type: string) => {
     switch (type) {
       case 'image':
@@ -147,9 +336,22 @@ const UploadContentSection = () => {
             <Eye className="w-4 h-4 mr-2" />
             Save
           </Button>
-          <Button className="bg-blue-600 hover:bg-blue-700 text-white">
-            <Upload className="w-4 h-4 mr-2" />
-            Publish
+          <Button 
+            className="bg-blue-600 hover:bg-blue-700 text-white"
+            onClick={handlePublish}
+            disabled={isPublishing || selectedPlatforms.length === 0 || !contentText.trim()}
+          >
+            {isPublishing ? (
+              <>
+                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                Publishing...
+              </>
+            ) : (
+              <>
+                <Upload className="w-4 h-4 mr-2" />
+                Publish
+              </>
+            )}
           </Button>
           <Button className="bg-[#f59e3e] hover:bg-[#e8913a] text-white">
             <Upload className="w-4 h-4 mr-2" />
@@ -239,19 +441,24 @@ const UploadContentSection = () => {
                         <p className="text-xs text-[#f59e3e]">{platform.username}</p>
                       </div>
                     </div>
-                    {platform.selected && (
-                      <Button 
-                        variant="ghost" 
-                        size="sm" 
-                        className="text-red-600 hover:text-red-700"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handlePlatformRemove(platform.id);
-                        }}
-                      >
-                        <X className="w-4 h-4" />
-                      </Button>
-                    )}
+                    <div className="flex items-center gap-2">
+                      {publishingPlatforms.includes(platform.id) && (
+                        <Loader2 className="w-4 h-4 animate-spin text-blue-600" />
+                      )}
+                      {platform.selected && (
+                        <Button 
+                          variant="ghost" 
+                          size="sm" 
+                          className="text-red-600 hover:text-red-700"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handlePlatformRemove(platform.id);
+                          }}
+                        >
+                          <X className="w-4 h-4" />
+                        </Button>
+                      )}
+                    </div>
                   </div>
                 ))}
               </div>
