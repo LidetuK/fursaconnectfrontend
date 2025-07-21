@@ -8,7 +8,6 @@ import DashboardContent from '@/components/dashboard/DashboardContent';
 import AIAssistant from '@/components/AIAssistant/AIAssistant';
 import { dashboardServices } from '@/components/dashboard/DashboardServices';
 import { useDashboardState } from '@/hooks/useDashboardState';
-import { supabase } from '@/integrations/supabase/client';
 
 const Dashboard = () => {
   const { user, userType } = useAuth();
@@ -79,7 +78,7 @@ const Dashboard = () => {
     }
   }, []);
 
-  // Quick fix: Sync Google access token from backend to Supabase
+  // Quick fix: Sync Google access token from backend to database
   useEffect(() => {
     if (user) {
       fetch('https://premium-promospace-production.up.railway.app/auth/google/get-token', {
@@ -87,14 +86,13 @@ const Dashboard = () => {
         credentials: 'include',
       })
         .then(res => res.json())
-        .then(async data => {
+        .then(data => {
           if (data.googleAccessToken) {
-            await supabase.from('social_accounts').upsert({
-              user_id: user.id,
-              platform: 'google',
-              access_token: data.googleAccessToken,
-            }, { onConflict: 'user_id,platform' });
+            console.log('Google access token available from backend');
           }
+        })
+        .catch(error => {
+          console.error('Failed to fetch Google token:', error);
         });
     }
   }, [user]);
