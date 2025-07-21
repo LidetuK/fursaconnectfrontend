@@ -89,9 +89,41 @@ const SocialMediaConnector = () => {
   };
 
   // Telegram connect handler
-  const handleTelegramConnect = () => {
+  const handleTelegramConnect = async () => {
     console.log('Telegram Connect button clicked');
-    setTelegramModalOpen(true);
+    if (!user) {
+      alert('Please log in to connect Telegram');
+      return;
+    }
+    
+    // For now, let's use a simple prompt instead of a modal
+    const channelUsername = prompt('Enter your Telegram channel username (e.g., @yourchannel):');
+    if (!channelUsername || !channelUsername.trim()) {
+      return;
+    }
+    
+    setTelegramConnecting(true);
+    try {
+      const res = await fetch('https://premium-promospace-production.up.railway.app/telegram/connect', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId: user.id, chatId: channelUsername.trim() }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        setTelegramConnected(true);
+        setTelegramUsernameDisplay(channelUsername.trim());
+        // Also reload social accounts to update the UI
+        loadUserSocialAccounts();
+        alert('Telegram connected successfully!');
+      } else {
+        alert(data.error || 'Failed to connect Telegram');
+      }
+    } catch (e) {
+      alert('Failed to connect Telegram');
+    } finally {
+      setTelegramConnecting(false);
+    }
   };
 
   // Telegram disconnect handler
