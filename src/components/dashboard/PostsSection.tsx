@@ -15,9 +15,11 @@ import {
   Linkedin,
   MessageCircle,
   Facebook,
-  Instagram
+  Instagram,
+  Youtube
 } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
+import YouTubeVideosSection from './YouTubeVideosSection';
 
 interface Post {
   id: string;
@@ -189,8 +191,14 @@ const PostsSection = () => {
     { id: 'published', label: 'Published' },
     { id: 'scheduled', label: 'Scheduled' },
     { id: 'draft', label: 'Drafts' },
-    { id: 'failed', label: 'Failed' }
+    { id: 'failed', label: 'Failed' },
+    { id: 'youtube', label: 'YouTube Videos' }
   ];
+
+  // If YouTube videos tab is selected, show YouTube section
+  if (activeFilter === 'youtube') {
+    return <YouTubeVideosSection />;
+  }
 
   return (
     <div className="space-y-6">
@@ -227,7 +235,14 @@ const PostsSection = () => {
                   : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'
               }`}
             >
-              {filter.label} ({getFilterCount(filter.id)})
+              {filter.id === 'youtube' ? (
+                <>
+                  <Youtube className="w-4 h-4 inline mr-1" />
+                  {filter.label}
+                </>
+              ) : (
+                `${filter.label} (${getFilterCount(filter.id)})`
+              )}
             </button>
           ))}
         </div>
