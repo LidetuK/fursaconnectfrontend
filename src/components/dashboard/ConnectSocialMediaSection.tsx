@@ -209,7 +209,7 @@ const ConnectSocialMediaSection = () => {
     }
   }, [platforms]);
 
-  const handleConnect = (platformId: string) => {
+  const handleConnect = async (platformId: string) => {
     if (platformId === 'twitter') {
       // Redirect to backend Twitter OAuth 2.0 endpoint
       window.location.href = 'https://premium-promospace-production.up.railway.app/auth/twitter2';
@@ -232,6 +232,32 @@ const ConnectSocialMediaSection = () => {
     }
     if (platformId === 'linkedin') {
       window.location.href = 'https://premium-promospace-production.up.railway.app/auth/linkedin';
+      return;
+    }
+    if (platformId === 'telegram') {
+      // Handle Telegram connection with prompt
+      const channelUsername = prompt('Enter your Telegram channel username (e.g., @yourchannel):');
+      if (!channelUsername || !channelUsername.trim()) {
+        return;
+      }
+      
+      try {
+        const res = await fetch('https://premium-promospace-production.up.railway.app/telegram/connect', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ userId: 8, chatId: channelUsername.trim() }), // Use actual user ID
+        });
+        const data = await res.json();
+        if (data.success) {
+          // Reload social accounts to update the UI
+          loadUserSocialAccounts();
+          alert('Telegram connected successfully!');
+        } else {
+          alert(data.error || 'Failed to connect Telegram');
+        }
+      } catch (e) {
+        alert('Failed to connect Telegram');
+      }
       return;
     }
     setPlatforms(platforms.map(platform => 
@@ -268,17 +294,14 @@ const ConnectSocialMediaSection = () => {
           credentials: 'include',
         });
         if (response.ok) {
-          // Update local state
-          setPlatforms(platforms.map(platform =>
-            platform.id === platformId
-              ? { ...platform, connected: false, username: '' }
-              : platform
-          ));
-          // Also reload from backend
+          // Reload from backend to update the UI
           await loadUserSocialAccounts();
+        } else {
+          alert('Failed to disconnect Telegram');
         }
       } catch (error) {
         console.error('Error disconnecting Telegram:', error);
+        alert('Failed to disconnect Telegram');
       }
       return;
     }
