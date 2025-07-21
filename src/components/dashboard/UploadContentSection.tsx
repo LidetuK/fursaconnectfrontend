@@ -502,8 +502,8 @@ const UploadContentSection = () => {
               </>
             ) : (
               <>
-                <Upload className="w-4 h-4 mr-2" />
-                Publish
+            <Upload className="w-4 h-4 mr-2" />
+            Publish
               </>
             )}
           </Button>
@@ -574,7 +574,7 @@ const UploadContentSection = () => {
                 <p className="text-sm text-gray-500">Connect your social media accounts first</p>
               </div>
             ) : (
-              <div className="space-y-3">
+            <div className="space-y-3">
                 {connectedPlatforms.map((platform) => (
                   <div 
                     key={platform.id}
@@ -585,11 +585,11 @@ const UploadContentSection = () => {
                     }`}
                     onClick={() => handlePlatformToggle(platform.id)}
                   >
-                    <div className="flex items-center gap-3">
+                <div className="flex items-center gap-3">
                       <div className={`w-6 h-6 rounded flex items-center justify-center ${platform.color}`}>
                         {platform.icon}
-                      </div>
-                      <div>
+                  </div>
+                  <div>
                         <p className="font-medium text-gray-900">{platform.name}</p>
                         <p className="text-sm text-gray-600">{platform.platform} • Connected</p>
                         <p className="text-xs text-[#f59e3e]">{platform.username}</p>
@@ -844,10 +844,10 @@ const UploadContentSection = () => {
         <CardContent className="text-center py-8">
           {selectedPlatforms.length === 0 ? (
             <>
-              <div className="w-16 h-16 bg-gray-100 rounded-lg flex items-center justify-center mx-auto mb-4">
-                <FileText className="w-8 h-8 text-gray-400" />
-              </div>
-              <p className="text-gray-600">Select platforms to see how your content will look</p>
+          <div className="w-16 h-16 bg-gray-100 rounded-lg flex items-center justify-center mx-auto mb-4">
+            <FileText className="w-8 h-8 text-gray-400" />
+          </div>
+          <p className="text-gray-600">Select platforms to see how your content will look</p>
             </>
           ) : (
             <div className="space-y-4">
