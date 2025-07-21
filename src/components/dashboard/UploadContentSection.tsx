@@ -380,6 +380,25 @@ const UploadContentSection = () => {
         results.push({ platform: platformId, success });
         
         if (success) {
+          // Save post to database
+          try {
+            await fetch('https://premium-promospace-production.up.railway.app/posts', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+              },
+              credentials: 'include',
+              body: JSON.stringify({
+                platform: platformId,
+                content: contentText,
+                status: 'published',
+                publishedAt: new Date().toISOString()
+              }),
+            });
+          } catch (error) {
+            console.error('Failed to save post to database:', error);
+          }
+
           // Show special message for Twitter if images were included
           if (platformId === 'twitter' && selectedImages.length > 0) {
             toast({ 

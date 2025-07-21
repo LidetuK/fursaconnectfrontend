@@ -22,6 +22,7 @@ import UploadVideosSection from './UploadVideosSection';
 import UploadContentSection from './UploadContentSection';
 import ConnectSocialMediaSection from './ConnectSocialMediaSection';
 import MetaAdsSection from './MetaAdsSection';
+import PostsSection from './PostsSection';
 
 interface DashboardContentProps {
   activeSection: string;
@@ -87,7 +88,7 @@ const DashboardContent = ({ activeSection, packageType }: DashboardContentProps)
           </div>
         );
       case 'posts':
-        return <YouTubePostSection />;
+        return <PostsSection />;
       case 'upload-videos':
         return <UploadVideosSection />;
       case 'upload-content':
