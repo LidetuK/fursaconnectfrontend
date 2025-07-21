@@ -57,15 +57,20 @@ const SocialMediaConnector = () => {
   // Map backend socialAccounts to UI state for cards
   const getAccountStatus = (platform: string) => {
     const found = socialAccounts.find(acc => acc.platform === platform);
-    return {
+    const status = {
       connected: !!found,
       username: found?.screen_name || found?.platform_user_id || '',
     };
+    console.log(`getAccountStatus for ${platform}:`, status, 'socialAccounts:', socialAccounts);
+    return status;
   };
 
   // Telegram connect handler
   const handleTelegramConnect = async () => {
-    console.log('Telegram Connect button clicked');
+    console.log('=== handleTelegramConnect called ===');
+    console.log('User:', user);
+    console.log('Current socialAccounts:', socialAccounts);
+    
     if (!user) {
       alert('Please log in to connect Telegram');
       return;
@@ -182,6 +187,10 @@ const SocialMediaConnector = () => {
                     >
                       {telegramConnecting ? 'Connecting...' : connected ? 'Disconnect' : 'Connect'}
                     </Button>
+                    {/* Debug info */}
+                    <div className="text-xs text-gray-500 mt-1">
+                      Debug: connected={connected.toString()}, telegramConnecting={telegramConnecting.toString()}
+                    </div>
                   </div>
                 );
               }
