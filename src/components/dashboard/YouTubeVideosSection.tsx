@@ -91,9 +91,12 @@ const YouTubeVideosSection = () => {
   };
 
   const formatDuration = (duration: string) => {
+    // Handle undefined, null, or empty duration
+    if (!duration) return '0:00';
+    
     // Convert ISO 8601 duration to readable format
     const match = duration.match(/PT(\d+H)?(\d+M)?(\d+S)?/);
-    if (!match) return duration;
+    if (!match) return '0:00';
     
     const hours = match[1] ? match[1].replace('H', '') : '0';
     const minutes = match[2] ? match[2].replace('M', '') : '0';

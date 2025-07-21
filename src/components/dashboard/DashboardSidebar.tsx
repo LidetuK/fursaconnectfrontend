@@ -67,7 +67,8 @@ const DashboardSidebar = ({ services, packageType, activeSection, onSectionChang
       id: 'content',
       title: 'Content Creation',
       icon: <PenTool className="w-5 h-5" />,
-      hasSubItems: false
+      hasSubItems: false,
+      hidden: true
     },
     {
       id: 'web-dev',
@@ -79,7 +80,8 @@ const DashboardSidebar = ({ services, packageType, activeSection, onSectionChang
       id: 'seo',
       title: 'SEO',
       icon: <Search className="w-5 h-5" />,
-      hasSubItems: false
+      hasSubItems: false,
+      hidden: true
     },
     {
       id: 'consultation',
@@ -175,7 +177,9 @@ const DashboardSidebar = ({ services, packageType, activeSection, onSectionChang
               </div>
             )}
             
-            {navigationItems.map((item) => (
+            {navigationItems
+              .filter(item => !item.hidden)
+              .map((item) => (
               <div key={item.id}>
                 <div
                   className={cn(
