@@ -185,7 +185,7 @@ const UploadContentSection = () => {
     setSelectedPlatforms(prev => prev.filter(id => id !== platformId));
   };
 
-  // Post to Twitter
+  // Post to Twitter (Text-only for now)
   const postToTwitter = async (text: string, images?: File[]): Promise<boolean> => {
     try {
       console.log('Posting to Twitter:', { 
@@ -194,19 +194,19 @@ const UploadContentSection = () => {
         imageCount: images?.length || 0
       });
       
-      const formData = new FormData();
-      formData.append('text', text);
-      
+      // For now, Twitter only supports text posts
       if (images && images.length > 0) {
-        images.forEach((image, index) => {
-          formData.append('images', image);
-        });
+        console.log('Twitter: Images detected but Twitter image upload is temporarily disabled');
+        // Continue with text-only post
       }
       
       const response = await fetch('https://premium-promospace-production.up.railway.app/auth/twitter2/post', {
         method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
         credentials: 'include',
-        body: formData,
+        body: JSON.stringify({ text }),
       });
       
       console.log('Twitter response status:', response.status);
@@ -380,10 +380,18 @@ const UploadContentSection = () => {
         results.push({ platform: platformId, success });
         
         if (success) {
-          toast({ 
-            title: "Posted to " + getPlatformConfig(platformId).name, 
-            description: `Your content was successfully published to ${getPlatformConfig(platformId).name}.` 
-          });
+          // Show special message for Twitter if images were included
+          if (platformId === 'twitter' && selectedImages.length > 0) {
+            toast({ 
+              title: "Posted to Twitter (Text Only)", 
+              description: `Your text was posted to Twitter. Image upload is temporarily disabled for Twitter.` 
+            });
+          } else {
+            toast({ 
+              title: "Posted to " + getPlatformConfig(platformId).name, 
+              description: `Your content was successfully published to ${getPlatformConfig(platformId).name}.` 
+            });
+          }
         }
       } catch (error: any) {
         console.error(`Error posting to ${platformId}:`, error);
