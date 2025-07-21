@@ -70,8 +70,25 @@ const PostsSection = () => {
     }
   };
 
+  // Fetch posts on component mount
   useEffect(() => {
     fetchPosts();
+  }, []);
+
+  // Listen for Google OAuth completion event
+  useEffect(() => {
+    const handleGoogleOAuthComplete = (event: CustomEvent) => {
+      console.log('Google OAuth completed, refreshing posts:', event.detail);
+      if (event.detail.status === 'connected') {
+        fetchPosts();
+      }
+    };
+
+    window.addEventListener('googleOAuthComplete', handleGoogleOAuthComplete as EventListener);
+
+    return () => {
+      window.removeEventListener('googleOAuthComplete', handleGoogleOAuthComplete as EventListener);
+    };
   }, []);
 
   const getPlatformIcon = (platform: string) => {

@@ -61,8 +61,25 @@ const GoogleBusinessSection = () => {
   const [businessData, setBusinessData] = useState<GoogleBusinessData | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  // Check connection status on component mount
   useEffect(() => {
     checkConnectionStatus();
+  }, []);
+
+  // Listen for Google OAuth completion event
+  useEffect(() => {
+    const handleGoogleOAuthComplete = (event: CustomEvent) => {
+      console.log('Google OAuth completed, refreshing Google Business status:', event.detail);
+      if (event.detail.status === 'connected') {
+        checkConnectionStatus();
+      }
+    };
+
+    window.addEventListener('googleOAuthComplete', handleGoogleOAuthComplete as EventListener);
+
+    return () => {
+      window.removeEventListener('googleOAuthComplete', handleGoogleOAuthComplete as EventListener);
+    };
   }, []);
 
   const checkConnectionStatus = async () => {

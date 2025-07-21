@@ -70,8 +70,25 @@ const YouTubeVideosSection = () => {
     }
   };
 
+  // Fetch YouTube data on component mount
   useEffect(() => {
     fetchYouTubeData();
+  }, []);
+
+  // Listen for Google OAuth completion event
+  useEffect(() => {
+    const handleGoogleOAuthComplete = (event: CustomEvent) => {
+      console.log('Google OAuth completed, refreshing YouTube videos:', event.detail);
+      if (event.detail.status === 'connected') {
+        fetchYouTubeData();
+      }
+    };
+
+    window.addEventListener('googleOAuthComplete', handleGoogleOAuthComplete as EventListener);
+
+    return () => {
+      window.removeEventListener('googleOAuthComplete', handleGoogleOAuthComplete as EventListener);
+    };
   }, []);
 
   const formatNumber = (num: number | string | undefined) => {

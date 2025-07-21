@@ -164,7 +164,21 @@ const ConnectSocialMediaSection = () => {
       // Clean up the URL
       window.history.replaceState({}, document.title, window.location.pathname);
     }
-  }, [loadUserSocialAccounts]);
+  }, []);
+
+  // Listen for Google OAuth completion event
+  useEffect(() => {
+    const handleGoogleOAuthComplete = (event: CustomEvent) => {
+      console.log('Google OAuth completed, refreshing social accounts:', event.detail);
+      loadUserSocialAccounts();
+    };
+
+    window.addEventListener('googleOAuthComplete', handleGoogleOAuthComplete as EventListener);
+
+    return () => {
+      window.removeEventListener('googleOAuthComplete', handleGoogleOAuthComplete as EventListener);
+    };
+  }, []);
 
   useEffect(() => {
     // Fetch Twitter username from backend if connected

@@ -62,11 +62,25 @@ const Dashboard = () => {
     }
     
     if (googleStatus === 'connected' || googleStatus === 'error') {
-      console.log(`Google OAuth ${googleStatus}, refreshing page to update status`);
+      console.log(`Google OAuth ${googleStatus}, updating connection status without full page refresh`);
       // Clean up the URL first
       window.history.replaceState({}, document.title, window.location.pathname);
-      // Force a page refresh to update all components
-      window.location.reload();
+      
+      // Instead of full page refresh, trigger a custom event to update connection status
+      const event = new CustomEvent('googleOAuthComplete', { 
+        detail: { status: googleStatus } 
+      });
+      window.dispatchEvent(event);
+      
+      // Show a toast notification
+      if (googleStatus === 'connected') {
+        // Simple alert for now - you can replace with a proper toast system
+        alert('Google Business connected successfully!');
+        console.log('Google Business connected successfully!');
+      } else {
+        alert('Google Business connection failed. Please try again.');
+        console.log('Google Business connection failed');
+      }
     }
     
     if (linkedinStatus === 'connected' || linkedinStatus === 'error') {
