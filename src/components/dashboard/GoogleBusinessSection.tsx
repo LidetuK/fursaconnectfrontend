@@ -68,17 +68,32 @@ const GoogleBusinessSection = () => {
   const checkConnectionStatus = async () => {
     setIsLoading(true);
     try {
-      // Check if user has Google access token
-      if (user?.googleAccessToken) {
-        setIsConnected(true);
-        await fetchBusinessData();
+      // Check if user has Google access token by fetching from backend
+      const tokenResponse = await fetch('https://premium-promospace-production.up.railway.app/auth/google/get-token', {
+        credentials: 'include',
+      });
+      
+      if (tokenResponse.ok) {
+        const tokenData = await tokenResponse.json();
+        if (tokenData.googleAccessToken) {
+          console.log('Google access token found, fetching business data...');
+          setIsConnected(true);
+          await fetchBusinessData();
+        } else {
+          console.log('No Google access token found');
+          setIsConnected(false);
+          setBusinessData(null);
+        }
       } else {
+        console.log('Failed to check Google token status');
         setIsConnected(false);
         setBusinessData(null);
       }
     } catch (err) {
       console.error('Error checking connection status:', err);
       setError('Failed to check connection status');
+      setIsConnected(false);
+      setBusinessData(null);
     } finally {
       setIsLoading(false);
     }
