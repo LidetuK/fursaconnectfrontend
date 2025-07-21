@@ -28,8 +28,6 @@ const SocialMediaConnector = () => {
   const [telegramModalOpen, setTelegramModalOpen] = useState(false);
   const [telegramUsername, setTelegramUsername] = useState('');
   const [telegramConnecting, setTelegramConnecting] = useState(false);
-  const [telegramConnected, setTelegramConnected] = useState(false); // false by default
-  const [telegramUsernameDisplay, setTelegramUsernameDisplay] = useState(''); // empty by default
 
   // Platforms to show in the UI
   const platforms = [
@@ -53,38 +51,15 @@ const SocialMediaConnector = () => {
     }
   }, [location.hash, loadUserSocialAccounts, checkConnectionStatus]);
 
-  // Check Telegram connection status on component mount
-  useEffect(() => {
-    const checkTelegramConnection = async () => {
-      if (!user) return;
-      
-      try {
-        // Check if Telegram is in social accounts
-        const telegramAccount = socialAccounts.find(acc => acc.platform === 'telegram');
-        if (telegramAccount) {
-          setTelegramConnected(true);
-          setTelegramUsernameDisplay(telegramAccount.screen_name || telegramAccount.platform_user_id || '');
-        }
-      } catch (error) {
-        console.error('Error checking Telegram connection:', error);
-      }
-    };
-    
-    checkTelegramConnection();
-  }, [user, socialAccounts]);
+  // Telegram connection status is now handled by getAccountStatus function
+  // which checks the socialAccounts data from the database
 
   // Map backend socialAccounts to UI state for cards
   const getAccountStatus = (platform: string) => {
-    if (platform === 'telegram') {
-      return {
-        connected: telegramConnected,
-        username: telegramUsernameDisplay,
-      };
-    }
     const found = socialAccounts.find(acc => acc.platform === platform);
     return {
       connected: !!found,
-      username: found?.platform_user_id || '',
+      username: found?.screen_name || found?.platform_user_id || '',
     };
   };
 
@@ -111,9 +86,7 @@ const SocialMediaConnector = () => {
       });
       const data = await res.json();
       if (data.success) {
-        setTelegramConnected(true);
-        setTelegramUsernameDisplay(channelUsername.trim());
-        // Also reload social accounts to update the UI
+        // Reload social accounts to update the UI
         loadUserSocialAccounts();
         alert('Telegram connected successfully!');
       } else {
@@ -140,9 +113,7 @@ const SocialMediaConnector = () => {
       });
       const data = await res.json();
       if (data.success) {
-        setTelegramConnected(false);
-        setTelegramUsernameDisplay('');
-        // Also reload social accounts to update the UI
+        // Reload social accounts to update the UI
         loadUserSocialAccounts();
       } else {
         alert(data.error || 'Failed to disconnect Telegram');
@@ -165,9 +136,9 @@ const SocialMediaConnector = () => {
       });
       const data = await res.json();
       if (data.success) {
-        setTelegramConnected(true);
-        setTelegramUsernameDisplay(telegramUsername.trim());
         setTelegramModalOpen(false);
+        // Reload social accounts to update the UI
+        loadUserSocialAccounts();
       } else {
         alert(data.error || 'Failed to connect Telegram');
       }
