@@ -112,57 +112,65 @@ const PostsSection = () => {
     switch (status) {
       case 'published':
         return (
-          <Badge className="bg-green-500 text-white flex items-center gap-1">
+          <span className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium bg-green-500 text-white rounded-full">
             <CheckCircle className="w-3 h-3" />
             Published
-          </Badge>
+          </span>
         );
       case 'scheduled':
         return (
-          <Badge className="bg-blue-500 text-white flex items-center gap-1">
+          <span className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium bg-blue-500 text-white rounded-full">
             <Clock className="w-3 h-3" />
             Scheduled
-          </Badge>
+          </span>
         );
       case 'draft':
         return (
-          <Badge className="bg-gray-500 text-white flex items-center gap-1">
+          <span className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium bg-gray-500 text-white rounded-full">
             <FileText className="w-3 h-3" />
             Draft
-          </Badge>
+          </span>
         );
       case 'failed':
         return (
-          <Badge className="bg-red-500 text-white flex items-center gap-1">
+          <span className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium bg-red-500 text-white rounded-full">
             <AlertCircle className="w-3 h-3" />
             Failed
-          </Badge>
+          </span>
         );
       default:
         return null;
     }
   };
 
+  const filters = [
+    { id: 'all', label: 'All Posts' },
+    { id: 'published', label: 'Published' },
+    { id: 'scheduled', label: 'Scheduled' },
+    { id: 'draft', label: 'Drafts' },
+    { id: 'failed', label: 'Failed' },
+    { id: 'youtube', label: 'YouTube Videos' }
+  ];
+
   const getFilteredPosts = () => {
     let filtered = posts;
-
-    // Filter by status
-    if (activeFilter !== 'all') {
-      filtered = filtered.filter(post => post.status === activeFilter);
+    
+    if (activeFilter !== 'all' && activeFilter !== 'youtube') {
+      filtered = posts.filter(post => post.status === activeFilter);
     }
-
-    // Filter by search query
+    
     if (searchQuery) {
       filtered = filtered.filter(post => 
         post.content.toLowerCase().includes(searchQuery.toLowerCase()) ||
         post.platform.toLowerCase().includes(searchQuery.toLowerCase())
       );
     }
-
+    
     return filtered;
   };
 
   const getFilterCount = (filter: string) => {
+    if (filter === 'youtube') return '';
     if (filter === 'all') return posts.length;
     return posts.filter(post => post.status === filter).length;
   };
@@ -186,16 +194,7 @@ const PostsSection = () => {
     }
   };
 
-  const filters = [
-    { id: 'all', label: 'All Posts' },
-    { id: 'published', label: 'Published' },
-    { id: 'scheduled', label: 'Scheduled' },
-    { id: 'draft', label: 'Drafts' },
-    { id: 'failed', label: 'Failed' },
-    { id: 'youtube', label: 'YouTube Videos' }
-  ];
-
-  // If YouTube videos tab is selected, show YouTube section
+  // If YouTube tab is active, show YouTube videos
   if (activeFilter === 'youtube') {
     return <YouTubeVideosSection />;
   }
