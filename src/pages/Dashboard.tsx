@@ -31,6 +31,8 @@ const Dashboard = () => {
     const urlParams = new URLSearchParams(window.location.search);
     const youtubeStatus = urlParams.get('youtube');
     const twitterStatus = urlParams.get('twitter');
+    const googleStatus = urlParams.get('google');
+    const linkedinStatus = urlParams.get('linkedin');
     const token = urlParams.get('token');
     
     // Handle token from OAuth callback
@@ -54,6 +56,22 @@ const Dashboard = () => {
     
     if (twitterStatus === 'connected' || twitterStatus === 'error') {
       console.log(`Twitter OAuth ${twitterStatus}, refreshing page to update status`);
+      // Clean up the URL first
+      window.history.replaceState({}, document.title, window.location.pathname);
+      // Force a page refresh to update all components
+      window.location.reload();
+    }
+    
+    if (googleStatus === 'connected' || googleStatus === 'error') {
+      console.log(`Google OAuth ${googleStatus}, refreshing page to update status`);
+      // Clean up the URL first
+      window.history.replaceState({}, document.title, window.location.pathname);
+      // Force a page refresh to update all components
+      window.location.reload();
+    }
+    
+    if (linkedinStatus === 'connected' || linkedinStatus === 'error') {
+      console.log(`LinkedIn OAuth ${linkedinStatus}, refreshing page to update status`);
       // Clean up the URL first
       window.history.replaceState({}, document.title, window.location.pathname);
       // Force a page refresh to update all components
