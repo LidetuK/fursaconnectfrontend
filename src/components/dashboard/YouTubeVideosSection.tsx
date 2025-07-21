@@ -20,10 +20,10 @@ interface YouTubeVideo {
   description: string;
   thumbnail: string;
   publishedAt: string;
-  viewCount: number;
-  likeCount: number;
-  commentCount: number;
-  duration: string;
+  viewCount?: number;
+  likeCount?: number;
+  commentCount?: number;
+  duration?: string;
   url: string;
   channelTitle: string;
 }
@@ -68,13 +68,22 @@ const YouTubeVideosSection = () => {
     fetchYouTubeData();
   }, []);
 
-  const formatNumber = (num: number) => {
-    if (num >= 1000000) {
-      return (num / 1000000).toFixed(1) + 'M';
-    } else if (num >= 1000) {
-      return (num / 1000).toFixed(1) + 'K';
+  const formatNumber = (num: number | string | undefined) => {
+    // Handle undefined, null, or invalid values
+    if (num === undefined || num === null || num === '') return '0';
+    
+    // Convert to number if it's a string
+    const numberValue = typeof num === 'string' ? parseInt(num, 10) : num;
+    
+    // Handle NaN or invalid numbers
+    if (isNaN(numberValue)) return '0';
+    
+    if (numberValue >= 1000000) {
+      return (numberValue / 1000000).toFixed(1) + 'M';
+    } else if (numberValue >= 1000) {
+      return (numberValue / 1000).toFixed(1) + 'K';
     }
-    return num.toString();
+    return numberValue.toString();
   };
 
   const formatDate = (dateString: string) => {
@@ -211,9 +220,9 @@ const YouTubeVideosSection = () => {
                   {channel.snippet?.description?.substring(0, 100)}...
                 </p>
                 <div className="flex items-center gap-4 text-sm text-gray-500">
-                  <span>Subscribers: {formatNumber(parseInt(channel.statistics?.subscriberCount || '0'))}</span>
-                  <span>Videos: {formatNumber(parseInt(channel.statistics?.videoCount || '0'))}</span>
-                  <span>Views: {formatNumber(parseInt(channel.statistics?.viewCount || '0'))}</span>
+                  <span>Subscribers: {formatNumber(channel.statistics?.subscriberCount)}</span>
+                  <span>Videos: {formatNumber(channel.statistics?.videoCount)}</span>
+                  <span>Views: {formatNumber(channel.statistics?.viewCount)}</span>
                 </div>
               </div>
             </div>

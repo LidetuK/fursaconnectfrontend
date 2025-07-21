@@ -45,12 +45,7 @@ const UploadContentSection = () => {
   const [imagePreviewUrls, setImagePreviewUrls] = useState<string[]>([]);
   const [isUploading, setIsUploading] = useState(false);
 
-  const [uploadedContent, setUploadedContent] = useState([
-    { id: 1, name: "Blog Post Draft.docx", type: "document", size: "2.1 MB", status: "uploaded" },
-    { id: 2, name: "Product Image.jpg", type: "image", size: "5.3 MB", status: "uploaded" },
-    { id: 3, name: "Marketing Copy.pdf", type: "document", size: "1.8 MB", status: "processing" },
-    { id: 4, name: "Banner Design.png", type: "image", size: "3.2 MB", status: "uploaded" }
-  ]);
+  const [uploadedContent, setUploadedContent] = useState([]);
 
   // Load social accounts on component mount
   useEffect(() => {
