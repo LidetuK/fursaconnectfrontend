@@ -70,6 +70,7 @@ const Dashboard = () => {
       const event = new CustomEvent('googleOAuthComplete', { 
         detail: { status: googleStatus } 
       });
+      console.log('Dispatching googleOAuthComplete event:', event.detail);
       window.dispatchEvent(event);
       
       // Show a toast notification

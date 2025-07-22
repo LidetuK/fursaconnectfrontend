@@ -1,7 +1,6 @@
 
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/hooks/useAuth';
-import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -36,20 +35,29 @@ const UserProfile = () => {
   const fetchUserProfile = async () => {
     setLoading(true);
     try {
-      const { data, error } = await supabase
-        .from('profiles')
-        .select('*')
-        .eq('id', user?.id)
-        .single();
+      // Use the NestJS backend instead of Supabase
+      const response = await fetch('https://premium-promospace-production.up.railway.app/auth/me', {
+        method: 'GET',
+        credentials: 'include',
+      });
 
-      if (error) throw error;
+      if (!response.ok) {
+        throw new Error('Failed to fetch user profile');
+      }
+
+      const data = await response.json();
       
       setProfile({
-        full_name: data?.full_name || '',
-        username: data?.full_name || '', // Use full_name as a fallback for username since it doesn't exist in the schema yet
+        full_name: data.user?.name || data.user?.full_name || '',
+        username: data.user?.username || data.user?.name || '',
       });
     } catch (error: any) {
       console.error('Error fetching profile:', error.message);
+      toast({
+        title: "Error",
+        description: "Failed to load user profile",
+        variant: "destructive"
+      });
     } finally {
       setLoading(false);
     }
@@ -58,16 +66,22 @@ const UserProfile = () => {
   const handleProfileUpdate = async () => {
     setSaving(true);
     try {
-      const { error } = await supabase
-        .from('profiles')
-        .upsert({
-          id: user?.id,
+      // Use the NestJS backend instead of Supabase
+      const response = await fetch('https://premium-promospace-production.up.railway.app/auth/update-profile', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
           full_name: profile.full_name,
-          // We don't update username field since it doesn't exist in the schema yet
-          updated_at: new Date().toISOString(),
-        });
+          username: profile.username,
+        }),
+        credentials: 'include',
+      });
 
-      if (error) throw error;
+      if (!response.ok) {
+        throw new Error('Failed to update profile');
+      }
       
       toast({
         title: "Profile updated",
@@ -96,11 +110,22 @@ const UserProfile = () => {
 
     setSaving(true);
     try {
-      const { error } = await supabase.auth.updateUser({
-        password: passwords.newPassword
+      // Use the NestJS backend instead of Supabase
+      const response = await fetch('https://premium-promospace-production.up.railway.app/auth/update-password', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          currentPassword: passwords.currentPassword,
+          newPassword: passwords.newPassword,
+        }),
+        credentials: 'include',
       });
 
-      if (error) throw error;
+      if (!response.ok) {
+        throw new Error('Failed to update password');
+      }
       
       // Clear password fields
       setPasswords({

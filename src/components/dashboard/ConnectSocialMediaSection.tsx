@@ -175,6 +175,14 @@ const ConnectSocialMediaSection = () => {
 
     window.addEventListener('googleOAuthComplete', handleGoogleOAuthComplete as EventListener);
 
+    // Also check URL parameters for Google OAuth completion as fallback
+    const urlParams = new URLSearchParams(window.location.search);
+    const googleStatus = urlParams.get('google');
+    if (googleStatus === 'connected') {
+      console.log('Google OAuth detected in URL, refreshing social accounts');
+      loadUserSocialAccounts();
+    }
+
     return () => {
       window.removeEventListener('googleOAuthComplete', handleGoogleOAuthComplete as EventListener);
     };
