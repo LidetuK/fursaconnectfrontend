@@ -76,10 +76,27 @@ const AnalyticsSection = ({ packageType }: AnalyticsSectionProps) => {
   
   // Real data processing functions
   const processWebsiteTrafficData = () => {
-    if (!analyticsData?.dailyData) return [];
+    if (!analyticsData?.dailyData) {
+      // Provide fallback data when no real data exists yet
+      const fallbackData = [];
+      for (let i = 6; i >= 0; i--) {
+        const date = new Date();
+        date.setDate(date.getDate() - i);
+        const dayName = date.toLocaleDateString('en-US', { weekday: 'short' });
+        
+        fallbackData.push({
+          name: dayName,
+          visitors: 0,
+          pageViews: 0
+        });
+      }
+      console.log('Using fallback data for Website Traffic chart:', fallbackData);
+      return fallbackData;
+    }
     
     // Use real daily data from analytics
     const dailyData = analyticsData.dailyData;
+    console.log('Real daily data from analytics:', dailyData);
     
     // Create a map of existing daily data
     const dataMap = new Map();
@@ -111,6 +128,7 @@ const AnalyticsSection = ({ packageType }: AnalyticsSectionProps) => {
       }
     }
     
+    console.log('Processed Website Traffic data:', last7Days);
     return last7Days;
   };
 
@@ -180,6 +198,19 @@ const AnalyticsSection = ({ packageType }: AnalyticsSectionProps) => {
   const trafficSourcesData = processTrafficSources();
   const conversionFunnelData = processConversionFunnel();
   const userEngagementData = processUserEngagement();
+  
+  // Add fallback data if no real data exists
+  const chartData = websiteTrafficData.length > 0 ? websiteTrafficData : [
+    { name: 'Mon', visitors: 0, pageViews: 0 },
+    { name: 'Tue', visitors: 0, pageViews: 0 },
+    { name: 'Wed', visitors: 0, pageViews: 0 },
+    { name: 'Thu', visitors: 0, pageViews: 0 },
+    { name: 'Fri', visitors: 0, pageViews: 0 },
+    { name: 'Sat', visitors: 0, pageViews: 0 },
+    { name: 'Sun', visitors: 0, pageViews: 0 }
+  ];
+  
+  console.log('Chart data being used:', chartData);
   
   const COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042'];
   
@@ -299,7 +330,7 @@ const AnalyticsSection = ({ packageType }: AnalyticsSectionProps) => {
               <div className="h-80">
                 <ResponsiveContainer width="100%" height="100%">
                   <LineChart
-                    data={websiteTrafficData}
+                    data={chartData}
                     margin={{ top: 5, right: 30, left: 20, bottom: 5 }}
                   >
                     <CartesianGrid strokeDasharray="3 3" />
