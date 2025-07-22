@@ -85,24 +85,28 @@ const GoogleBusinessSection = () => {
   const checkConnectionStatus = async () => {
     setIsLoading(true);
     try {
-      // Check if user has Google access token by fetching from backend
-      const tokenResponse = await fetch('https://premium-promospace-production.up.railway.app/auth/google/get-token', {
+      console.log('Checking Google Business connection status...');
+      
+      // Check connection status from backend
+      const statusResponse = await fetch('https://premium-promospace-production.up.railway.app/auth/google-business/connection-status', {
         credentials: 'include',
       });
       
-      if (tokenResponse.ok) {
-        const tokenData = await tokenResponse.json();
-        if (tokenData.googleAccessToken) {
-          console.log('Google access token found, fetching business data...');
+      if (statusResponse.ok) {
+        const statusData = await statusResponse.json();
+        console.log('Google Business connection status:', statusData);
+        
+        if (statusData.connected) {
+          console.log('Google Business is connected, fetching business data...');
           setIsConnected(true);
           await fetchBusinessData();
         } else {
-          console.log('No Google access token found');
+          console.log('Google Business is not connected');
           setIsConnected(false);
           setBusinessData(null);
         }
       } else {
-        console.log('Failed to check Google token status');
+        console.log('Failed to check Google Business connection status');
         setIsConnected(false);
         setBusinessData(null);
       }
@@ -136,8 +140,19 @@ const GoogleBusinessSection = () => {
 
   const handleConnect = async () => {
     try {
-      // Redirect to Google OAuth
-      window.location.href = 'https://premium-promospace-production.up.railway.app/auth/google';
+      console.log('Initiating Google Business connection...');
+      
+      // Include user ID in state parameter for proper tracking
+      const state = encodeURIComponent(JSON.stringify({ 
+        userId: user?.id || user?.sub,
+        platform: 'google-business',
+        timestamp: Date.now()
+      }));
+      
+      // Redirect to Google OAuth with state parameter
+      const oauthUrl = `https://premium-promospace-production.up.railway.app/auth/google?state=${state}`;
+      console.log('Redirecting to Google OAuth:', oauthUrl);
+      window.location.href = oauthUrl;
     } catch (err) {
       console.error('Error connecting to Google:', err);
       setError('Failed to connect to Google');
