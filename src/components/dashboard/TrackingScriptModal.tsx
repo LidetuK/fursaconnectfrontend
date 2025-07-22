@@ -47,8 +47,9 @@ const TrackingScriptModal = ({ isOpen, onClose }: TrackingScriptModalProps) => {
       });
 
       const data = await response.json();
+      console.log('Analytics API Response:', { status: response.status, data });
       
-      if (data.success) {
+      if (response.ok && data.success) {
         setTrackingScript(data.trackingScript);
         setTrackingId(data.trackingId);
         toast({
@@ -56,9 +57,10 @@ const TrackingScriptModal = ({ isOpen, onClose }: TrackingScriptModalProps) => {
           description: "Tracking script generated successfully.",
         });
       } else {
+        console.error('Analytics API Error:', { status: response.status, data });
         toast({
           title: "Error",
-          description: data.error || "Failed to generate tracking script.",
+          description: data.error || data.message || "Failed to generate tracking script.",
           variant: "destructive",
         });
       }
