@@ -1,5 +1,5 @@
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { 
   LineChart, 
   Line, 
@@ -29,6 +29,49 @@ interface AnalyticsSectionProps {
 const AnalyticsSection = ({ packageType }: AnalyticsSectionProps) => {
   const [chatbotOpen, setChatbotOpen] = useState(false);
   const [trackingModalOpen, setTrackingModalOpen] = useState(false);
+  const [analyticsData, setAnalyticsData] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+  const [trackingScripts, setTrackingScripts] = useState<any[]>([]);
+  
+    // Fetch analytics data function
+  const fetchAnalyticsData = async () => {
+    try {
+      setLoading(true);
+      // Fetch user's tracking scripts
+      const scriptsResponse = await fetch('https://premium-promospace-production.up.railway.app/analytics/tracking-scripts', {
+        credentials: 'include'
+      });
+      
+      if (scriptsResponse.ok) {
+        const scriptsData = await scriptsResponse.json();
+        if (scriptsData.success && scriptsData.scripts.length > 0) {
+          setTrackingScripts(scriptsData.scripts);
+          
+          // Get analytics data for the first tracking script
+          const trackingId = scriptsData.scripts[0].tracking_id;
+          const analyticsResponse = await fetch(`https://premium-promospace-production.up.railway.app/analytics/dashboard/${trackingId}`, {
+            credentials: 'include'
+          });
+          
+          if (analyticsResponse.ok) {
+            const analyticsData = await analyticsResponse.json();
+            if (analyticsData.success) {
+              setAnalyticsData(analyticsData.analytics);
+            }
+          }
+        }
+      }
+    } catch (error) {
+      console.error('Error fetching analytics data:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Fetch tracking scripts and analytics data on component mount
+  useEffect(() => {
+    fetchAnalyticsData();
+  }, []);
   
   // Mock data for charts
   const websiteTrafficData = [
@@ -64,14 +107,23 @@ const AnalyticsSection = ({ packageType }: AnalyticsSectionProps) => {
           <h1 className="text-3xl font-bold text-[#f59e3e]">Website Analytics Dashboard</h1>
           <p className="text-gray-600 mt-2">Track your website performance with custom analytics</p>
           <div className="flex items-center gap-2 mt-2">
-            <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-            <span className="text-sm text-gray-500">Real-time tracking enabled</span>
+            <div className={`w-2 h-2 rounded-full ${trackingScripts.length > 0 ? 'bg-green-500' : 'bg-yellow-500'}`}></div>
+            <span className="text-sm text-gray-500">
+              {trackingScripts.length > 0 
+                ? `Real-time tracking enabled (${trackingScripts.length} script${trackingScripts.length > 1 ? 's' : ''})`
+                : 'No tracking scripts found - Generate one to start collecting data'
+              }
+            </span>
           </div>
         </div>
         <div className="flex gap-3">
-          <Button className="bg-gray-100 hover:bg-gray-200 text-gray-700 border border-gray-300">
-            <RefreshCw className="w-4 h-4 mr-2" />
-            Refresh Data
+          <Button 
+            className="bg-gray-100 hover:bg-gray-200 text-gray-700 border border-gray-300"
+            onClick={fetchAnalyticsData}
+            disabled={loading}
+          >
+            <RefreshCw className={`w-4 h-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
+            {loading ? 'Refreshing...' : 'Refresh Data'}
           </Button>
           <Button 
             className="bg-[#f59e3e] hover:bg-[#e8913a] text-white"
@@ -90,9 +142,11 @@ const AnalyticsSection = ({ packageType }: AnalyticsSectionProps) => {
             <CardTitle className="text-sm font-medium text-gray-500">Total Page Views</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">4.2K</div>
+            <div className="text-2xl font-bold">
+              {loading ? '...' : analyticsData?.totalPageViews || '0'}
+            </div>
             <p className="text-xs text-green-500 flex items-center mt-1">
-              <span className="flex items-center">↑ 8.1%</span>
+              <span className="flex items-center">↑ {analyticsData?.pageViewsGrowth || '0'}%</span>
               <span className="text-gray-400 ml-1">vs last month</span>
             </p>
           </CardContent>
@@ -103,10 +157,12 @@ const AnalyticsSection = ({ packageType }: AnalyticsSectionProps) => {
             <CardTitle className="text-sm font-medium text-gray-500">Active Users (30min)</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">9</div>
+            <div className="text-2xl font-bold">
+              {loading ? '...' : analyticsData?.activeUsers || '0'}
+            </div>
             <p className="text-xs text-green-500 flex items-center mt-1">
-              <span className="flex items-center">↑ 2</span>
-              <span className="text-gray-400 ml-1">from Nairobi</span>
+              <span className="flex items-center">↑ {analyticsData?.activeUsersGrowth || '0'}</span>
+              <span className="text-gray-400 ml-1">recent activity</span>
             </p>
           </CardContent>
         </Card>
@@ -116,9 +172,11 @@ const AnalyticsSection = ({ packageType }: AnalyticsSectionProps) => {
             <CardTitle className="text-sm font-medium text-gray-500">Bounce Rate</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">17%</div>
+            <div className="text-2xl font-bold">
+              {loading ? '...' : analyticsData?.bounceRate || '0'}%
+            </div>
             <p className="text-xs text-green-500 flex items-center mt-1">
-              <span className="flex items-center">↓ 10.4%</span>
+              <span className="flex items-center">↓ {analyticsData?.bounceRateChange || '0'}%</span>
               <span className="text-gray-400 ml-1">vs last month</span>
             </p>
           </CardContent>
@@ -129,9 +187,11 @@ const AnalyticsSection = ({ packageType }: AnalyticsSectionProps) => {
             <CardTitle className="text-sm font-medium text-gray-500">Avg. Session Duration</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">2m 34s</div>
+            <div className="text-2xl font-bold">
+              {loading ? '...' : analyticsData?.avgSessionDuration || '0s'}
+            </div>
             <p className="text-xs text-green-500 flex items-center mt-1">
-              <span className="flex items-center">↑ 8%</span>
+              <span className="flex items-center">↑ {analyticsData?.sessionDurationGrowth || '0'}%</span>
               <span className="text-gray-400 ml-1">vs last month</span>
             </p>
           </CardContent>
