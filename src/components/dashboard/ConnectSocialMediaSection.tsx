@@ -370,6 +370,18 @@ const ConnectSocialMediaSection = () => {
   const connectedCount = platforms.filter(p => p.connected).length;
   const availableCount = platforms.filter(p => !p.connected).length;
 
+  const handleRefresh = async () => {
+    try {
+      await loadUserSocialAccounts();
+      // Also refresh platform-specific data
+      await fetchTwitterUsername();
+      await fetchYoutubeChannel();
+      await fetchLinkedinName();
+    } catch (error) {
+      console.error('Error refreshing social accounts:', error);
+    }
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
@@ -377,7 +389,11 @@ const ConnectSocialMediaSection = () => {
           <h1 className="text-2xl font-bold gradient-text">Connect Social Media</h1>
           <p className="text-muted-foreground">Connect and manage your social media accounts</p>
         </div>
-        <Button variant="outline" className="flex items-center gap-2">
+        <Button 
+          variant="outline" 
+          className="flex items-center gap-2"
+          onClick={handleRefresh}
+        >
           <RefreshCw className="w-4 h-4" />
           Refresh
         </Button>
@@ -470,65 +486,6 @@ const ConnectSocialMediaSection = () => {
             </CardContent>
           </Card>
         ))}
-      </div>
-
-      {/* Analytics Overview */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-        <Card className="futuristic-card">
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-muted-foreground">Connected</p>
-                <p className="text-2xl font-bold text-primary">{connectedCount}</p>
-              </div>
-              <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
-                <Check className="w-6 h-6 text-primary" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="futuristic-card">
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-muted-foreground">Available</p>
-                <p className="text-2xl font-bold text-primary">{availableCount}</p>
-              </div>
-              <div className="w-12 h-12 rounded-full bg-muted/20 flex items-center justify-center">
-                <Plus className="w-6 h-6 text-muted-foreground" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="futuristic-card">
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-muted-foreground">Total Platforms</p>
-                <p className="text-2xl font-bold text-primary">{platforms.length}</p>
-              </div>
-              <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
-                <RefreshCw className="w-6 h-6 text-primary" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="futuristic-card">
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-muted-foreground">Success Rate</p>
-                <p className="text-2xl font-bold text-primary">100%</p>
-              </div>
-              <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
-                <Check className="w-6 h-6 text-primary" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
       </div>
     </div>
   );
