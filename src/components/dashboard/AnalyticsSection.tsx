@@ -20,6 +20,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { MessageCircle, RefreshCw, Plus, Eye, MessageSquare, ThumbsUp, Share2 } from 'lucide-react';
 import SectionChatbot from './SectionChatbot';
 import { Button } from "@/components/ui/button";
+import TrackingScriptModal from './TrackingScriptModal';
 
 interface AnalyticsSectionProps {
   packageType: string;
@@ -27,6 +28,7 @@ interface AnalyticsSectionProps {
 
 const AnalyticsSection = ({ packageType }: AnalyticsSectionProps) => {
   const [chatbotOpen, setChatbotOpen] = useState(false);
+  const [trackingModalOpen, setTrackingModalOpen] = useState(false);
   
   // Mock data for charts
   const websiteTrafficData = [
@@ -59,21 +61,24 @@ const AnalyticsSection = ({ packageType }: AnalyticsSectionProps) => {
     <div className="space-y-6">
       <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-3xl font-bold text-[#f59e3e]">Analytics Dashboard</h1>
-          <p className="text-gray-600 mt-2">Real-time insights from your social media presence</p>
+          <h1 className="text-3xl font-bold text-[#f59e3e]">Website Analytics Dashboard</h1>
+          <p className="text-gray-600 mt-2">Track your website performance with custom analytics</p>
           <div className="flex items-center gap-2 mt-2">
             <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-            <span className="text-sm text-gray-500">Last updated: Jul 19, 12:00 AM</span>
+            <span className="text-sm text-gray-500">Real-time tracking enabled</span>
           </div>
         </div>
         <div className="flex gap-3">
           <Button className="bg-gray-100 hover:bg-gray-200 text-gray-700 border border-gray-300">
             <RefreshCw className="w-4 h-4 mr-2" />
-            Refresh
+            Refresh Data
           </Button>
-          <Button className="bg-[#f59e3e] hover:bg-[#e8913a] text-white">
+          <Button 
+            className="bg-[#f59e3e] hover:bg-[#e8913a] text-white"
+            onClick={() => setTrackingModalOpen(true)}
+          >
             <Plus className="w-4 h-4 mr-2" />
-            Create Post
+            Generate Tracking Script
           </Button>
         </div>
       </div>
@@ -82,12 +87,12 @@ const AnalyticsSection = ({ packageType }: AnalyticsSectionProps) => {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-gray-500">Total Visitors</CardTitle>
+            <CardTitle className="text-sm font-medium text-gray-500">Total Page Views</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">24,780</div>
+            <div className="text-2xl font-bold">4.2K</div>
             <p className="text-xs text-green-500 flex items-center mt-1">
-              <span className="flex items-center">↑ 12%</span>
+              <span className="flex items-center">↑ 8.1%</span>
               <span className="text-gray-400 ml-1">vs last month</span>
             </p>
           </CardContent>
@@ -95,12 +100,25 @@ const AnalyticsSection = ({ packageType }: AnalyticsSectionProps) => {
         
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-gray-500">Conversion Rate</CardTitle>
+            <CardTitle className="text-sm font-medium text-gray-500">Active Users (30min)</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">3.2%</div>
-            <p className="text-xs text-red-500 flex items-center mt-1">
-              <span className="flex items-center">↓ 0.5%</span>
+            <div className="text-2xl font-bold">9</div>
+            <p className="text-xs text-green-500 flex items-center mt-1">
+              <span className="flex items-center">↑ 2</span>
+              <span className="text-gray-400 ml-1">from Nairobi</span>
+            </p>
+          </CardContent>
+        </Card>
+        
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm font-medium text-gray-500">Bounce Rate</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">17%</div>
+            <p className="text-xs text-green-500 flex items-center mt-1">
+              <span className="flex items-center">↓ 10.4%</span>
               <span className="text-gray-400 ml-1">vs last month</span>
             </p>
           </CardContent>
@@ -114,19 +132,6 @@ const AnalyticsSection = ({ packageType }: AnalyticsSectionProps) => {
             <div className="text-2xl font-bold">2m 34s</div>
             <p className="text-xs text-green-500 flex items-center mt-1">
               <span className="flex items-center">↑ 8%</span>
-              <span className="text-gray-400 ml-1">vs last month</span>
-            </p>
-          </CardContent>
-        </Card>
-        
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-gray-500">Bounce Rate</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">42.3%</div>
-            <p className="text-xs text-green-500 flex items-center mt-1">
-              <span className="flex items-center">↑ 2.1%</span>
               <span className="text-gray-400 ml-1">vs last month</span>
             </p>
           </CardContent>
@@ -286,6 +291,12 @@ const AnalyticsSection = ({ packageType }: AnalyticsSectionProps) => {
         sectionTitle="Analytics"
         apiKey="AIzaSyBXbgo0a-G93GK-SN697CTgstGsblAmO7s"
         apiType="gemini"
+      />
+
+      {/* Tracking Script Modal */}
+      <TrackingScriptModal 
+        isOpen={trackingModalOpen}
+        onClose={() => setTrackingModalOpen(false)}
       />
     </div>
   );
