@@ -75,15 +75,29 @@ const GoogleBusinessSection = () => {
       }
     };
 
+    const handleGoogleBusinessOAuthComplete = (event: CustomEvent) => {
+      console.log('Google Business OAuth completed, refreshing status:', event.detail);
+      if (event.detail.status === 'connected') {
+        // Add a small delay to ensure backend has processed the connection
+        setTimeout(() => {
+          checkConnectionStatus();
+        }, 2000);
+      }
+    };
+
     window.addEventListener('googleOAuthComplete', handleGoogleOAuthComplete as EventListener);
+    window.addEventListener('googleBusinessOAuthComplete', handleGoogleBusinessOAuthComplete as EventListener);
 
     return () => {
       window.removeEventListener('googleOAuthComplete', handleGoogleOAuthComplete as EventListener);
+      window.removeEventListener('googleBusinessOAuthComplete', handleGoogleBusinessOAuthComplete as EventListener);
     };
   }, []);
 
   const checkConnectionStatus = async () => {
     setIsLoading(true);
+    setError(null);
+    
     try {
       console.log('Checking Google Business connection status...');
       
@@ -91,6 +105,8 @@ const GoogleBusinessSection = () => {
       const statusResponse = await fetch('https://premium-promospace-production.up.railway.app/auth/google-business/connection-status', {
         credentials: 'include',
       });
+      
+      console.log('Connection status response:', statusResponse.status);
       
       if (statusResponse.ok) {
         const statusData = await statusResponse.json();
@@ -106,7 +122,9 @@ const GoogleBusinessSection = () => {
           setBusinessData(null);
         }
       } else {
-        console.log('Failed to check Google Business connection status');
+        const errorText = await statusResponse.text();
+        console.error('Failed to check Google Business connection status:', statusResponse.status, errorText);
+        setError(`Failed to check connection status: ${statusResponse.status}`);
         setIsConnected(false);
         setBusinessData(null);
       }

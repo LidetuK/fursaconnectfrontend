@@ -73,6 +73,13 @@ const Dashboard = () => {
       console.log('Dispatching googleOAuthComplete event:', event.detail);
       window.dispatchEvent(event);
       
+      // Also trigger a specific event for Google Business
+      const googleBusinessEvent = new CustomEvent('googleBusinessOAuthComplete', { 
+        detail: { status: googleStatus } 
+      });
+      console.log('Dispatching googleBusinessOAuthComplete event:', googleBusinessEvent.detail);
+      window.dispatchEvent(googleBusinessEvent);
+      
       // Show a toast notification
       if (googleStatus === 'connected') {
         // Simple alert for now - you can replace with a proper toast system
