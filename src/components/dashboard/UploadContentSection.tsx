@@ -507,7 +507,7 @@ const UploadContentSection = () => {
               </>
             )}
           </Button>
-          <Button className="bg-[#f59e3e] hover:bg-[#e8913a] text-white">
+          <Button className="bg-[#00855A] hover:bg-[#006B47] text-white">
             <Upload className="w-4 h-4 mr-2" />
             Schedule
           </Button>

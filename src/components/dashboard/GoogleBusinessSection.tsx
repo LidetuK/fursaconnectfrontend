@@ -239,7 +239,7 @@ const GoogleBusinessSection = () => {
           
           <Button 
             onClick={handleConnect}
-            className="w-full bg-[#f59e3e] hover:bg-[#e8913a] text-white font-medium py-3 px-4 rounded-lg mb-3"
+            className="w-full bg-[#00855A] hover:bg-[#006B47] text-white font-medium py-3 px-4 rounded-lg mb-3"
           >
             <ExternalLink className="w-4 h-4 mr-2" />
             Connect Google Business Account

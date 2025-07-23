@@ -240,7 +240,7 @@ const AnalyticsSection = ({ packageType }: AnalyticsSectionProps) => {
             {loading ? 'Refreshing...' : 'Refresh Data'}
           </Button>
           <Button 
-            className="bg-[#f59e3e] hover:bg-[#e8913a] text-white"
+            className="bg-[#00855A] hover:bg-[#006B47] text-white"
             onClick={() => setTrackingModalOpen(true)}
           >
             <Plus className="w-4 h-4 mr-2" />
