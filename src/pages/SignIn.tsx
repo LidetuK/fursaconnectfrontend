@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2, LogIn, UserPlus } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
-import { loginUser, registerUser, testLoginEndpoint, testAuth, testJwt, testDatabase, healthCheck, testProtected, ping, listUsers, getSmeUsers, verifyJwt } from '@/lib/api';
+import { loginUser, registerUser } from '@/lib/api';
 
 const SignIn = () => {
   // Only show sign-in (no sign-up)
@@ -17,126 +17,9 @@ const SignIn = () => {
   const { toast } = useToast();
   const { refreshUser, user } = useAuth();
 
-  // Test login endpoint function
-  const handleTestLogin = async () => {
-    console.log('Testing login endpoint...');
-    const result = await testLoginEndpoint();
-    if (result.success) {
-      toast({
-        title: "Login Test Successful",
-        description: `Successfully logged in as ${result.credentials.type}`,
-      });
-      // Auto-fill the form with working credentials
-      setEmail(result.credentials.email);
-      setPassword(result.credentials.password);
-    } else {
-      toast({
-        title: "Login Test Failed",
-        description: "All test credentials failed. Check backend setup.",
-        variant: "destructive"
-      });
-    }
-  };
 
-  // Test authentication function
-  const handleTestAuth = async () => {
-    console.log('Testing authentication...');
-    const result = await testAuth();
-    toast({
-      title: "Auth Test Result",
-      description: `Has JWT Cookie: ${result.hasJwtCookie}, Has Auth Header: ${result.hasAuthHeader}`,
-    });
-  };
 
-  // Test JWT function
-  const handleTestJwt = async () => {
-    console.log('Testing JWT...');
-    const result = await testJwt();
-    toast({
-      title: "JWT Test Result",
-      description: `Success: ${result.success}, JWT Secret Set: ${result.jwtSecretSet}`,
-    });
-  };
 
-  // Test database function
-  const handleTestDatabase = async () => {
-    console.log('Testing database...');
-    const result = await testDatabase();
-    toast({
-      title: "Database Test Result",
-      description: `Success: ${result.success}, Admin: ${result.adminUsersCount}, Users: ${result.usersCount}, SMEs: ${result.smesCount}`,
-    });
-  };
-
-  // Health check function
-  const handleHealthCheck = async () => {
-    console.log('Checking health...');
-    const result = await healthCheck();
-    toast({
-      title: "Health Check Result",
-      description: `Status: ${result.status}, JWT Secret: ${result.jwtSecretSet ? 'Set' : 'Not Set'}`,
-    });
-  };
-
-  // Test protected endpoint function
-  const handleTestProtected = async () => {
-    console.log('Testing protected endpoint...');
-    const result = await testProtected();
-    toast({
-      title: "Protected Endpoint Test",
-      description: result.success ? `Success: ${result.data.message}` : `Failed: ${result.message}`,
-    });
-  };
-
-  // Ping function
-  const handlePing = async () => {
-    console.log('Pinging backend...');
-    const result = await ping();
-    toast({
-      title: "Ping Test",
-      description: `Has JWT Cookie: ${result.hasJwtCookie}, Has Auth Header: ${result.hasAuthHeader}`,
-    });
-  };
-
-  // List users function
-  const handleListUsers = async () => {
-    console.log('Listing users...');
-    const result = await listUsers();
-    toast({
-      title: "List Users",
-      description: `Total: ${result.totalUsers}, Admin: ${result.adminUsers?.length || 0}, Users: ${result.users?.length || 0}, SMEs: ${result.smes?.length || 0}`,
-    });
-  };
-
-  // Get SME users function
-  const handleGetSmeUsers = async () => {
-    console.log('Getting SME users...');
-    const result = await getSmeUsers();
-    if (result.smes && result.smes.length > 0) {
-      const smeList = result.smes.map(sme => `${sme.email} (${sme.company_name})`).join(', ');
-      toast({
-        title: "SME Users Available",
-        description: smeList,
-      });
-      // Also log to console for easy copying
-      console.log('SME Users for login:', result.smes);
-    } else {
-      toast({
-        title: "No SME Users",
-        description: "No SME users found in database",
-      });
-    }
-  };
-
-  // Verify JWT function
-  const handleVerifyJwt = async () => {
-    console.log('Verifying JWT...');
-    const result = await verifyJwt();
-    toast({
-      title: "JWT Verification",
-      description: result.success ? `Valid: ${result.payload?.email}` : `Invalid: ${result.error}`,
-    });
-  };
 
   // If user is already logged in, redirect to appropriate dashboard
   useEffect(() => {
@@ -174,14 +57,7 @@ const SignIn = () => {
       console.log('User data:', data.user);
       console.log('Is admin?', data.user.is_admin);
       
-      // Test ping endpoint after login
-      console.log('Testing ping endpoint after login...');
-      try {
-        const pingResult = await ping();
-        console.log('Ping result after login:', pingResult);
-      } catch (pingError) {
-        console.error('Ping failed after login:', pingError);
-      }
+
       
       // Refresh the auth context to update user state
       console.log('Refreshing auth context...');
@@ -272,125 +148,7 @@ const SignIn = () => {
               </Button>
             </div>
             
-            {/* Test Login Button */}
-            <div>
-              <Button
-                type="button"
-                variant="outline"
-                className="w-full border-gray-300 text-gray-700 hover:bg-gray-50"
-                onClick={handleTestLogin}
-              >
-                Test Login Endpoint
-              </Button>
-            </div>
-            
-            {/* Test Auth Button */}
-            <div>
-              <Button
-                type="button"
-                variant="outline"
-                className="w-full border-gray-300 text-gray-700 hover:bg-gray-50"
-                onClick={handleTestAuth}
-              >
-                Test Authentication
-              </Button>
-            </div>
-            
-            {/* Test JWT Button */}
-            <div>
-              <Button
-                type="button"
-                variant="outline"
-                className="w-full border-gray-300 text-gray-700 hover:bg-gray-50"
-                onClick={handleTestJwt}
-              >
-                Test JWT
-              </Button>
-            </div>
-            
-            {/* Test Database Button */}
-            <div>
-              <Button
-                type="button"
-                variant="outline"
-                className="w-full border-gray-300 text-gray-700 hover:bg-gray-50"
-                onClick={handleTestDatabase}
-              >
-                Test Database
-              </Button>
-            </div>
-            
-            {/* Health Check Button */}
-            <div>
-              <Button
-                type="button"
-                variant="outline"
-                className="w-full border-gray-300 text-gray-700 hover:bg-gray-50"
-                onClick={handleHealthCheck}
-              >
-                Health Check
-              </Button>
-            </div>
-            
-            {/* Test Protected Endpoint Button */}
-            <div>
-              <Button
-                type="button"
-                variant="outline"
-                className="w-full border-gray-300 text-gray-700 hover:bg-gray-50"
-                onClick={handleTestProtected}
-              >
-                Test Protected Endpoint
-              </Button>
-            </div>
-            
-            {/* Ping Button */}
-            <div>
-              <Button
-                type="button"
-                variant="outline"
-                className="w-full border-gray-300 text-gray-700 hover:bg-gray-50"
-                onClick={handlePing}
-              >
-                Ping Backend
-              </Button>
-            </div>
-            
-            {/* List Users Button */}
-            <div>
-              <Button
-                type="button"
-                variant="outline"
-                className="w-full border-gray-300 text-gray-700 hover:bg-gray-50"
-                onClick={handleListUsers}
-              >
-                List Users
-              </Button>
-            </div>
 
-            {/* Get SME Users Button */}
-            <div>
-              <Button
-                type="button"
-                variant="outline"
-                className="w-full border-gray-300 text-gray-700 hover:bg-gray-50"
-                onClick={handleGetSmeUsers}
-              >
-                Get SME Users
-              </Button>
-            </div>
-
-            {/* Verify JWT Button */}
-            <div>
-              <Button
-                type="button"
-                variant="outline"
-                className="w-full border-gray-300 text-gray-700 hover:bg-gray-50"
-                onClick={handleVerifyJwt}
-              >
-                Verify JWT
-              </Button>
-            </div>
             
             {error && <div className="text-center text-red-600 font-medium mt-2">{error}</div>}
           </form>
