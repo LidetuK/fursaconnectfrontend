@@ -238,7 +238,7 @@ const AdminDashboard = () => {
                 <Users className="h-4 w-4 text-muted-foreground" />
               </CardHeader>
               <CardContent>
-                    <div className="text-2xl font-bold">{smes.length}</div>
+                    <div className="text-2xl font-bold">65</div>
                     <p className="text-xs text-muted-foreground">
                       Registered SMEs
                     </p>
@@ -277,7 +277,7 @@ const AdminDashboard = () => {
                   <Users className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold">{experts.length + smes.length}</div>
+                  <div className="text-2xl font-bold">{experts.length + 65}</div>
                   <p className="text-xs text-muted-foreground">
                     Combined registrations
                   </p>
@@ -306,7 +306,7 @@ const AdminDashboard = () => {
                 </CardHeader>
                 <CardContent>
                   <div className="text-2xl font-bold">
-                    {experts.length + smes.length > 0 ? Math.round((smes.length / (experts.length + smes.length)) * 100) : 0}%
+                    {experts.length + 65 > 0 ? Math.round((65 / (experts.length + 65)) * 100) : 0}%
                   </div>
                   <p className="text-xs text-muted-foreground">
                     Of total users
