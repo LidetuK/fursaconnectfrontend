@@ -3,7 +3,7 @@ builder = "dockerfile"
 
 [deploy]
 startCommand = "nginx -g 'daemon off;'"
-healthcheckPath = "/index.html"
+healthcheckPath = "/health.html"
 
 [env]
 NODE_ENV = "production"

@@ -25,6 +25,9 @@ COPY --from=builder /app/dist /usr/share/nginx/html
 # Copy nginx configuration
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 
+# Ensure proper file permissions
+RUN chmod -R 755 /usr/share/nginx/html
+
 # Create nginx pid directory
 RUN mkdir -p /var/run/nginx
 
