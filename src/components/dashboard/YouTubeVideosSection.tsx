@@ -238,11 +238,11 @@ const YouTubeVideosSection = () => {
   const getStatusBadge = (status: string) => {
     switch (status) {
       case 'published':
-        return (
+    return (
           <div className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
             <CheckCircle className="w-3 h-3 mr-1" />
             Published
-          </div>
+            </div>
         );
       case 'scheduled':
         return (
@@ -256,10 +256,10 @@ const YouTubeVideosSection = () => {
           <div className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
             <FileText className="w-3 h-3 mr-1" />
             Draft
-          </div>
-        );
+      </div>
+    );
       case 'failed':
-        return (
+    return (
           <div className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
             <AlertCircle className="w-3 h-3 mr-1" />
             Failed
@@ -269,9 +269,9 @@ const YouTubeVideosSection = () => {
         return (
           <div className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border border-gray-300 text-gray-700">
             {status}
-          </div>
-        );
-    }
+      </div>
+    );
+  }
   };
 
   const handleRefresh = () => {
@@ -402,14 +402,14 @@ const YouTubeVideosSection = () => {
           </div>
 
           {/* Posts List */}
-          <div className="space-y-4">
+      <div className="space-y-4">
             {loading ? (
               <div className="text-center py-8">
                 <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-red-500 mx-auto"></div>
                 <p className="text-gray-500 mt-2">Loading posts...</p>
               </div>
             ) : getFilteredPosts().length === 0 ? (
-              <div className="text-center py-8">
+          <div className="text-center py-8">
                 <FileText className="w-12 h-12 text-gray-400 mx-auto mb-4" />
                 <p className="text-gray-500">No posts found</p>
               </div>
@@ -460,11 +460,11 @@ const YouTubeVideosSection = () => {
             <div className="text-center py-8">
               <Youtube className="w-12 h-12 text-gray-400 mx-auto mb-4" />
               <p className="text-gray-500">No videos found</p>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {getFilteredVideos().map((video) => (
-                <Card key={video.id} className="border border-gray-200 hover:shadow-md transition-shadow">
+              <Card key={video.id} className="border border-gray-200 hover:shadow-md transition-shadow">
                   <CardContent className="p-4">
                     {/* Video Thumbnail */}
                     <div className="relative mb-4">
@@ -472,54 +472,54 @@ const YouTubeVideosSection = () => {
                         <Play className="w-12 h-12 text-white" />
                       </div>
                       {video.duration && (
-                        <div className="absolute bottom-2 right-2 bg-black bg-opacity-75 text-white text-xs px-2 py-1 rounded">
-                          {formatDuration(video.duration)}
-                        </div>
-                      )}
+                    <div className="absolute bottom-2 right-2 bg-black bg-opacity-75 text-white text-xs px-2 py-1 rounded">
+                      {formatDuration(video.duration)}
                     </div>
-
-                    {/* Video Info */}
+                      )}
+                  </div>
+                  
+                  {/* Video Info */}
                     <div className="space-y-3">
                       <h3 className="font-semibold text-gray-900 line-clamp-2">{video.title}</h3>
                       
                       {/* Engagement Metrics */}
                       <div className="flex items-center gap-4 text-sm text-gray-500">
-                        <div className="flex items-center gap-1">
-                          <Eye className="w-4 h-4" />
+                      <div className="flex items-center gap-1">
+                        <Eye className="w-4 h-4" />
                           {formatNumber(video.viewCount)}
-                        </div>
-                        <div className="flex items-center gap-1">
-                          <ThumbsUp className="w-4 h-4" />
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <ThumbsUp className="w-4 h-4" />
                           {formatNumber(video.likeCount)}
-                        </div>
-                        <div className="flex items-center gap-1">
-                          <MessageCircle className="w-4 h-4" />
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <MessageCircle className="w-4 h-4" />
                           {formatNumber(video.commentCount)}
                         </div>
-                      </div>
-
+                    </div>
+                    
                       {/* Published Date */}
                       <div className="flex items-center gap-1 text-sm text-gray-500">
                         <Calendar className="w-4 h-4" />
                         {formatDate(video.publishedAt)}
-                      </div>
-
-                      {/* Watch Button */}
-                      <Button 
-                        variant="outline" 
-                        className="w-full"
-                        onClick={() => window.open(video.url, '_blank')}
-                      >
-                        <ExternalLink className="w-4 h-4 mr-2" />
-                        Watch on YouTube
-                      </Button>
                     </div>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          )}
-        </div>
+                    
+                      {/* Watch Button */}
+                    <Button 
+                      variant="outline" 
+                      className="w-full"
+                      onClick={() => window.open(video.url, '_blank')}
+                    >
+                      <ExternalLink className="w-4 h-4 mr-2" />
+                      Watch on YouTube
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        )}
+      </div>
       )}
     </div>
   );
