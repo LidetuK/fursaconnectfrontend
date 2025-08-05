@@ -25,8 +25,12 @@ COPY --from=builder /app/dist /usr/share/nginx/html
 # Copy nginx configuration
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 
+# Copy startup script
+COPY start.sh /start.sh
+
 # Ensure proper file permissions
-RUN chmod -R 755 /usr/share/nginx/html
+RUN chmod -R 755 /usr/share/nginx/html && \
+    chmod +x /start.sh
 
 # Create nginx pid directory
 RUN mkdir -p /var/run/nginx
@@ -34,5 +38,5 @@ RUN mkdir -p /var/run/nginx
 # Expose port
 EXPOSE 80
 
-# Start nginx in foreground
-CMD ["nginx", "-g", "daemon off;"] 
+# Start using the startup script
+CMD ["/start.sh"] 
