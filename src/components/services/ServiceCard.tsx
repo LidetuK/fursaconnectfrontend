@@ -102,7 +102,7 @@ const ServiceCard = ({ service }: ServiceCardProps) => {
           )}
           {service.id === 'photo-video' && (
             <video
-              src="hhttps://res.cloudinary.com/dkzw06zke/video/upload/v1754820207/7_hwou4w.mp4"
+              src="https://res.cloudinary.com/dkzw06zke/video/upload/v1754820207/7_hwou4w.mp4"
               autoPlay
               loop
               muted
@@ -113,7 +113,7 @@ const ServiceCard = ({ service }: ServiceCardProps) => {
           )}
           {service.id === 'sm-marketing' && (
             <video
-              src="/10.mp4"
+              src="https://res.cloudinary.com/dkzw06zke/video/upload/v1754820114/10_mbgn7f.mp4"
               autoPlay
               loop
               muted
