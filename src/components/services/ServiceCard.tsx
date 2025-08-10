@@ -26,7 +26,7 @@ const ServiceCard = ({ service }: ServiceCardProps) => {
           </ul>
           
           <a
-            href="#contact"
+            href="/auth"
             className="btn-primary inline-block mt-8"
           >
             Get Started
@@ -36,7 +36,7 @@ const ServiceCard = ({ service }: ServiceCardProps) => {
         <div className="md:w-1/2 bg-skilllink-gray flex items-center justify-center relative">
           {service.id === 'web-dev' && (
             <video
-              src="/1.mp4"
+              src="https://res.cloudinary.com/dkzw06zke/video/upload/v1754819979/1_hzycvy.mp4"
               autoPlay
               loop
               muted
@@ -47,7 +47,7 @@ const ServiceCard = ({ service }: ServiceCardProps) => {
           )}
           {service.id === 'seo' && (
             <video
-              src="/2.mp4"
+              src="https://res.cloudinary.com/dkzw06zke/video/upload/v1754819999/2_s2eppw.mp4"
               autoPlay
               loop
               muted
@@ -58,7 +58,7 @@ const ServiceCard = ({ service }: ServiceCardProps) => {
           )}
           {service.id === 'email-marketing' && (
             <video
-              src="/3.mp4"
+              src="https://res.cloudinary.com/dkzw06zke/video/upload/v1754820177/3_e1rzpk.mp4"
               autoPlay
               loop
               muted
@@ -69,7 +69,7 @@ const ServiceCard = ({ service }: ServiceCardProps) => {
           )}
           {service.id === 'analytics' && (
             <video
-              src="/4.mp4"
+              src="https://res.cloudinary.com/dkzw06zke/video/upload/v1754820415/4_nej6rc.mp4"
               autoPlay
               loop
               muted
@@ -80,7 +80,7 @@ const ServiceCard = ({ service }: ServiceCardProps) => {
           )}
           {service.id === 'ecommerce' && (
             <video
-              src="/5.mp4"
+              src="https://res.cloudinary.com/dkzw06zke/video/upload/v1754819957/5_xnvvty.mp4"
               autoPlay
               loop
               muted
@@ -91,7 +91,7 @@ const ServiceCard = ({ service }: ServiceCardProps) => {
           )}
           {service.id === 'content' && (
             <video
-              src="/6.mp4"
+              src="https://res.cloudinary.com/dkzw06zke/video/upload/v1754820130/6_oi5adt.mp4"
               autoPlay
               loop
               muted
@@ -102,7 +102,7 @@ const ServiceCard = ({ service }: ServiceCardProps) => {
           )}
           {service.id === 'photo-video' && (
             <video
-              src="/7.mp4"
+              src="hhttps://res.cloudinary.com/dkzw06zke/video/upload/v1754820207/7_hwou4w.mp4"
               autoPlay
               loop
               muted
@@ -124,7 +124,7 @@ const ServiceCard = ({ service }: ServiceCardProps) => {
           )}
           {service.id === 'consultation' && (
             <video
-              src="/11.mp4"
+              src="https://res.cloudinary.com/dkzw06zke/video/upload/v1754819926/11_hv5jcc.mp4"
               autoPlay
               loop
               muted
