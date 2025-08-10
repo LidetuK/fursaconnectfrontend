@@ -27,9 +27,11 @@ interface Expert {
 
 interface SME {
   id: number;
-  email: string;
+  name: string;
   company_name: string;
-  company_logo?: string;
+  phone_number: string;
+  company_logo_url?: string;
+  created_at: string;
 }
 
 const AdminDashboard = () => {
@@ -53,8 +55,8 @@ const AdminDashboard = () => {
       const response = await fetch('https://premium-promospace-production.up.railway.app/experts');
       const data = await response.json();
       setExperts(data.experts || []);
-      // Load SMEs
-      const smesRes = await fetch('https://premium-promospace-production.up.railway.app/auth/smes');
+      // Load SMEs from the new sme_registry endpoint
+      const smesRes = await fetch('https://premium-promospace-production.up.railway.app/sme_registry');
       const smesData = await smesRes.json();
       setSmes(smesData.smes || []);
     } catch (error: any) {
@@ -116,7 +118,7 @@ const AdminDashboard = () => {
 
   const handleDeleteSme = async (id: number) => {
     if (!window.confirm('Are you sure you want to delete this SME?')) return;
-    const res = await fetch(`https://premium-promospace-production.up.railway.app/auth/smes/${id}`, { method: 'DELETE' });
+    const res = await fetch(`https://premium-promospace-production.up.railway.app/sme_registry/${id}`, { method: 'DELETE' });
     if (res.ok) {
       setSmes(smes.filter(sme => sme.id !== id));
       toast({ title: 'SME deleted' });
@@ -467,22 +469,22 @@ const AdminDashboard = () => {
                     <span className="text-sm">SMEs with Company Logos</span>
                     <div className="flex items-center gap-2">
                       <span className="font-medium">
-                        {smes.filter(sme => sme.company_logo).length}
+                        {smes.filter(sme => sme.company_logo_url).length}
                       </span>
                       <span className="text-xs text-gray-500">
-                        ({smes.length > 0 ? Math.round((smes.filter(sme => sme.company_logo).length / smes.length) * 100) : 0}%)
+                        ({smes.length > 0 ? Math.round((smes.filter(sme => sme.company_logo_url).length / smes.length) * 100) : 0}%)
                       </span>
                     </div>
                   </div>
                   
                   <div className="flex items-center justify-between">
-                    <span className="text-sm">Professional Email Domains</span>
+                    <span className="text-sm">SMEs with Phone Numbers</span>
                     <div className="flex items-center gap-2">
                       <span className="font-medium">
-                        {smes.filter(sme => !sme.email.includes('gmail.com') && !sme.email.includes('yahoo.com') && !sme.email.includes('hotmail.com')).length}
+                        {smes.filter(sme => sme.phone_number).length}
                       </span>
                       <span className="text-xs text-gray-500">
-                        ({smes.length > 0 ? Math.round((smes.filter(sme => !sme.email.includes('gmail.com') && !sme.email.includes('yahoo.com') && !sme.email.includes('hotmail.com')).length / smes.length) * 100) : 0}%)
+                        ({smes.length > 0 ? Math.round((smes.filter(sme => sme.phone_number).length / smes.length) * 100) : 0}%)
                       </span>
                     </div>
                   </div>
@@ -685,9 +687,9 @@ const AdminDashboard = () => {
                       <div key={sme.id} className="bg-white border rounded-lg p-6 shadow-sm flex items-center gap-6">
                         {/* SME Logo */}
                         <div className="flex-shrink-0">
-                          {sme.company_logo ? (
+                          {sme.company_logo_url ? (
                             <img
-                              src={sme.company_logo}
+                              src={sme.company_logo_url}
                               alt={`${sme.company_name} logo`}
                               className="w-16 h-16 rounded-full object-cover border-2 border-gray-200"
                             />
@@ -700,7 +702,8 @@ const AdminDashboard = () => {
                         {/* SME Details */}
                         <div className="flex-1 min-w-0">
                           <h3 className="text-lg font-semibold text-gray-900">{sme.company_name}</h3>
-                          <p className="text-sm text-gray-600"><strong>Email:</strong> {sme.email}</p>
+                          <p className="text-sm text-gray-600"><strong>Contact:</strong> {sme.name}</p>
+                          <p className="text-sm text-gray-600"><strong>Phone:</strong> {sme.phone_number}</p>
                         </div>
                         <button
                           onClick={() => handleDeleteSme(sme.id)}
@@ -910,16 +913,16 @@ const AdminDashboard = () => {
                   
                   <div className="text-center">
                     <div className="text-3xl font-bold text-green-600">
-                      {smes.length > 0 ? Math.round((smes.filter(sme => sme.company_logo).length / smes.length) * 100) : 0}%
+                      {smes.length > 0 ? Math.round((smes.filter(sme => sme.company_logo_url).length / smes.length) * 100) : 0}%
                     </div>
                     <div className="text-sm text-gray-500">With Company Logo</div>
                   </div>
                   
                   <div className="text-center">
                     <div className="text-3xl font-bold text-purple-600">
-                      {smes.length > 0 ? Math.round((smes.filter(sme => sme.email.includes('@')).length / smes.length) * 100) : 0}%
+                      {smes.length > 0 ? Math.round((smes.filter(sme => sme.phone_number).length / smes.length) * 100) : 0}%
                     </div>
-                    <div className="text-sm text-gray-500">Valid Email Format</div>
+                    <div className="text-sm text-gray-500">With Phone Numbers</div>
                   </div>
                 </div>
 
