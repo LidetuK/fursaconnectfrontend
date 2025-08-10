@@ -7,10 +7,10 @@ export async function uploadExpertPhotoToSupabase(file: File): Promise<string> {
     throw new Error(`File type ${file.type} is not allowed. Please upload JPG, JPEG, PNG, or WebP images.`);
   }
 
-  // Validate file size (max 10MB)
-  const maxSize = 10 * 1024 * 1024; // 10MB
+  // Validate file size (max 2MB - reduced from 10MB for faster uploads)
+  const maxSize = 2 * 1024 * 1024; // 2MB
   if (file.size > maxSize) {
-    throw new Error('File size must be less than 10MB.');
+    throw new Error('File size must be less than 2MB. Please compress your image or choose a smaller file.');
   }
 
   // Get the original file extension

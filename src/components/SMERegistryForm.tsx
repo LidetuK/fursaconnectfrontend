@@ -1,52 +1,75 @@
-import React, { useState, useRef } from 'react';
+import React, { useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
-import { Upload, User, Phone, Briefcase } from 'lucide-react';
+import { User, Briefcase, Phone, Upload, X, Loader2 } from 'lucide-react';
 import { uploadExpertPhotoToSupabase } from '@/lib/uploadExpertPhotoToSupabase';
+import { compressImage } from '@/lib/imageCompression';
+
+interface FormData {
+  name: string;
+  companyName: string;
+  phoneNumber: string;
+  companyLogo: File | null;
+}
 
 export const SMERegistryForm = () => {
-  const { toast } = useToast();
-  const [form, setForm] = useState({
+  const [form, setForm] = useState<FormData>({
     name: '',
     companyName: '',
     phoneNumber: '',
-    companyLogo: null as File | null,
+    companyLogo: null,
   });
   const [submitting, setSubmitting] = useState(false);
-  const [isLogoDragOver, setIsLogoDragOver] = useState(false);
-  const logoInputRef = useRef<HTMLInputElement>(null);
+  const [uploadProgress, setUploadProgress] = useState(0);
+  const [isCompressing, setIsCompressing] = useState(false);
+  const { toast } = useToast();
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target;
-    setForm(prev => ({ ...prev, [name]: value }));
+    setForm({ ...form, [e.target.name]: e.target.value });
   };
 
-  const handleLogo = (files: FileList | null) => {
+  const handleLogo = async (files: FileList | null) => {
     if (!files || files.length === 0) return;
+    
     const file = files[0];
-    const validTypes = ['.jpg', '.jpeg', '.png'];
-    const fileExtension = '.' + file.name.split('.').pop()?.toLowerCase();
-    if (validTypes.includes(fileExtension)) {
-      setForm(prev => ({ ...prev, companyLogo: file }));
-    } else {
-      toast({ title: 'Invalid file type', description: 'Please upload a JPG or PNG image.', variant: 'destructive' });
+    setIsCompressing(true);
+    setUploadProgress(0);
+    
+    try {
+      // Compress the image first
+      const compressedFile = await compressImage(file);
+      setForm({ ...form, companyLogo: compressedFile });
+      setIsCompressing(false);
+      setUploadProgress(100);
+      
+      toast({ 
+        title: 'Image Ready', 
+        description: `Image compressed and ready for upload (${Math.round(compressedFile.size / 1024)}KB)`, 
+      });
+    } catch (error: any) {
+      setIsCompressing(false);
+      setUploadProgress(0);
+      toast({ 
+        title: 'Image Processing Failed', 
+        description: error.message || 'Could not process image. Please try again.', 
+        variant: 'destructive' 
+      });
     }
   };
 
   const handleDragOver = (e: React.DragEvent) => {
     e.preventDefault();
-    setIsLogoDragOver(true);
   };
+
   const handleDragLeave = (e: React.DragEvent) => {
     e.preventDefault();
-    setIsLogoDragOver(false);
   };
+
   const handleDrop = (e: React.DragEvent) => {
     e.preventDefault();
-    setIsLogoDragOver(false);
     handleLogo(e.dataTransfer.files);
   };
 
@@ -57,47 +80,81 @@ export const SMERegistryForm = () => {
       toast({ title: 'Missing Information', description: 'Please fill all fields and upload a logo.', variant: 'destructive' });
       return;
     }
+    
     setSubmitting(true);
-    let logoUrl = '';
+    setUploadProgress(0);
+    
     try {
-      logoUrl = await uploadExpertPhotoToSupabase(form.companyLogo);
-    } catch (err: any) {
-      toast({ title: 'Logo upload failed', description: err.message || 'Could not upload logo. Please try again.', variant: 'destructive' });
-      setSubmitting(false);
-      return;
-    }
-    const payload = {
-      name: form.name,
-      company_name: form.companyName,
-      phone_number: form.phoneNumber,
-      company_logo_url: logoUrl,
-    };
-    try {
-      const response = await fetch('https://premium-promospace-production.up.railway.app/sme_registry', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
-      if (!response.ok) {
+      // Start both operations in parallel for faster processing
+      const [logoUrl, backendResponse] = await Promise.all([
+        // Upload logo to Supabase
+        (async () => {
+          setUploadProgress(25);
+          const url = await uploadExpertPhotoToSupabase(form.companyLogo!);
+          setUploadProgress(75);
+          return url;
+        })(),
+        
+        // Send initial data to backend (without logo URL)
+        fetch('https://premium-promospace-production.up.railway.app/sme_registry', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: form.name,
+            company_name: form.companyName,
+            phone_number: form.phoneNumber,
+            company_logo_url: '', // Will be updated after upload
+          }),
+        })
+      ]);
+      
+      // Update the logo URL in the backend
+      if (backendResponse.ok) {
+        const responseData = await backendResponse.json();
+        if (responseData.id) {
+          // Update the record with the logo URL
+          const updateResponse = await fetch(`https://premium-promospace-production.up.railway.app/sme_registry/${responseData.id}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ company_logo_url: logoUrl }),
+          });
+          
+          if (updateResponse.ok) {
+            setUploadProgress(100);
+            toast({ title: 'Registration Successful!', description: 'Thank you for registering your SME.' });
+            setForm({ name: '', companyName: '', phoneNumber: '', companyLogo: null });
+          } else {
+            throw new Error('Failed to update logo URL');
+          }
+        } else {
+          throw new Error('No ID returned from registration');
+        }
+      } else {
         let errorMsg = 'Registration failed. Please try again.';
         try {
-          const errorData = await response.json();
+          const errorData = await backendResponse.json();
           errorMsg = errorData.message || errorMsg;
         } catch (e) {
-          const errorText = await response.text();
+          const errorText = await backendResponse.text();
           if (errorText) errorMsg = errorText;
         }
-        toast({ title: 'Registration Failed', description: errorMsg, variant: 'destructive' });
-        setSubmitting(false);
-        return;
+        throw new Error(errorMsg);
       }
-      toast({ title: 'Registration Successful!', description: 'Thank you for registering your SME.', });
-      setForm({ name: '', companyName: '', phoneNumber: '', companyLogo: null });
-      setSubmitting(false);
     } catch (error: any) {
-      toast({ title: 'Registration Failed', description: error?.message || 'There was an error submitting your application. Please try again.', variant: 'destructive' });
+      toast({ 
+        title: 'Registration Failed', 
+        description: error?.message || 'There was an error submitting your application. Please try again.', 
+        variant: 'destructive' 
+      });
+    } finally {
       setSubmitting(false);
+      setUploadProgress(0);
     }
+  };
+
+  const removeLogo = () => {
+    setForm({ ...form, companyLogo: null });
+    setUploadProgress(0);
   };
 
   return (
@@ -152,58 +209,114 @@ export const SMERegistryForm = () => {
                 className="h-12 mt-2"
               />
             </div>
-            <div>
-              <Label className="flex items-center gap-2">
-                <Upload className="w-4 h-4" />
-                Company Logo *
-              </Label>
+          </div>
+
+          {/* Company Logo Upload */}
+          <div className="space-y-4">
+            <Label className="flex items-center gap-2">
+              <Upload className="w-4 h-4" />
+              Company Logo *
+            </Label>
+            
+            {form.companyLogo ? (
+              <div className="relative">
+                <div className="flex items-center gap-4 p-4 border-2 border-dashed border-green-200 rounded-lg bg-green-50">
+                  <img
+                    src={URL.createObjectURL(form.companyLogo)}
+                    alt="Company logo preview"
+                    className="w-16 h-16 object-cover rounded-lg"
+                  />
+                  <div className="flex-1">
+                    <p className="font-medium text-green-800">{form.companyLogo.name}</p>
+                    <p className="text-sm text-green-600">
+                      Size: {Math.round(form.companyLogo.size / 1024)}KB
+                    </p>
+                    {uploadProgress > 0 && uploadProgress < 100 && (
+                      <div className="w-full bg-green-200 rounded-full h-2 mt-2">
+                        <div 
+                          className="bg-green-600 h-2 rounded-full transition-all duration-300"
+                          style={{ width: `${uploadProgress}%` }}
+                        ></div>
+                      </div>
+                    )}
+                  </div>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={removeLogo}
+                    className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                  >
+                    <X className="w-4 h-4" />
+                  </Button>
+                </div>
+              </div>
+            ) : (
               <div
-                className={`border-2 border-dashed rounded-lg p-8 text-center transition-colors cursor-pointer ${isLogoDragOver ? 'border-primary bg-primary/5' : 'border-border hover:border-primary'}`}
+                className={`border-2 border-dashed rounded-lg p-8 text-center transition-colors ${
+                  isCompressing 
+                    ? 'border-blue-300 bg-blue-50' 
+                    : 'border-gray-300 hover:border-primary hover:bg-primary/5'
+                }`}
                 onDragOver={handleDragOver}
                 onDragLeave={handleDragLeave}
                 onDrop={handleDrop}
-                onClick={() => logoInputRef.current?.click()}
               >
-                <Upload className="w-8 h-8 text-muted-foreground mx-auto mb-2" />
-                <p className="text-sm text-muted-foreground mb-2">
-                  Click to upload or drag and drop your company logo
-                </p>
-                <p className="text-xs text-muted-foreground">
-                  JPG, PNG (Max 10MB)
-                </p>
-                <Input
-                  ref={logoInputRef}
-                  type="file"
-                  accept=".jpg,.jpeg,.png"
-                  className="hidden"
-                  onChange={e => handleLogo(e.target.files)}
-                />
-                {form.companyLogo && (
-                  <div className="mt-4 flex items-center justify-between bg-muted p-2 rounded-md">
-                    <span className="text-sm">{form.companyLogo.name}</span>
+                {isCompressing ? (
+                  <div className="space-y-4">
+                    <Loader2 className="w-8 h-8 mx-auto animate-spin text-blue-600" />
+                    <div>
+                      <p className="text-blue-600 font-medium">Processing Image...</p>
+                      <p className="text-sm text-blue-500">Compressing and optimizing your logo</p>
+                    </div>
+                  </div>
+                ) : (
+                  <>
+                    <Upload className="w-8 h-8 mx-auto text-gray-400 mb-4" />
+                    <div className="space-y-2">
+                      <p className="text-sm text-gray-600">
+                        <span className="font-medium text-primary">Click to upload</span> or drag and drop
+                      </p>
+                      <p className="text-xs text-gray-500">
+                        PNG, JPG, JPEG, WebP up to 2MB
+                      </p>
+                    </div>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => handleLogo(e.target.files)}
+                      className="hidden"
+                      id="logo-upload"
+                    />
                     <Button
                       type="button"
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => setForm(prev => ({ ...prev, companyLogo: null }))}
-                      className="h-6 w-6 p-0"
+                      variant="outline"
+                      className="mt-4"
+                      onClick={() => document.getElementById('logo-upload')?.click()}
                     >
-                      Remove
+                      Choose File
                     </Button>
-                  </div>
+                  </>
                 )}
               </div>
-            </div>
+            )}
           </div>
-          <div className="flex justify-end pt-6 border-t border-border">
-            <Button
-              type="submit"
-              className="flex items-center gap-2 bg-primary hover:bg-primary/90"
-              disabled={submitting}
-            >
-              Submit
-            </Button>
-          </div>
+
+          {/* Submit Button */}
+          <Button
+            type="submit"
+            className="w-full h-12 text-lg font-semibold"
+            disabled={submitting || isCompressing}
+          >
+            {submitting ? (
+              <>
+                <Loader2 className="w-5 h-5 mr-2 animate-spin" />
+                {uploadProgress < 50 ? 'Processing...' : 'Uploading...'}
+              </>
+            ) : (
+              'Register SME'
+            )}
+          </Button>
         </form>
       </CardContent>
     </Card>
