@@ -21,6 +21,7 @@ import TermsOfService from "./pages/TermsOfService";
 import DataDeletion from "./pages/DataDeletion";
 import TwitterCallback from '@/pages/twitter/callback';
 import ProtectedRoute from '@/components/ProtectedRoute';
+import SMERegistry from "./pages/SMERegistry";
 
 const queryClient = new QueryClient();
 
@@ -48,6 +49,7 @@ function App() {
                 <Route path="/terms" element={<TermsOfService />} />
                 <Route path="/data-deletion" element={<DataDeletion />} />
                 <Route path="/twitter/callback" element={<TwitterCallback />} />
+                <Route path="/smeregistry" element={<SMERegistry />} />
                 <Route path="*" element={<NotFound />} />
               </Routes>
             </Router>
