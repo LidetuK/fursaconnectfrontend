@@ -478,7 +478,7 @@ const AdminDashboard = () => {
                   </div>
                   
                   <div className="flex items-center justify-between">
-                    <span className="text-sm">SMEs with Phone Numbers</span>
+                    <span className="text-sm">SMEs with Contact Info</span>
                     <div className="flex items-center gap-2">
                       <span className="font-medium">
                         {smes.filter(sme => sme.phone_number).length}
@@ -568,7 +568,7 @@ const AdminDashboard = () => {
                               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-gray-600">
                                 <div>
                                   <p><strong>Email:</strong> {expert.email}</p>
-                                  <p><strong>Phone:</strong> {expert.phone_number}</p>
+                                  <p><strong>Contact:</strong> {expert.phone_number}</p>
                                   <p><strong>Experience:</strong> {
                                     expert.experience === 'less-than-1' ? 'Less than 1 year' :
                                     expert.experience === '1-3' ? '1-3 years' :
@@ -702,8 +702,8 @@ const AdminDashboard = () => {
                         {/* SME Details */}
                         <div className="flex-1 min-w-0">
                           <h3 className="text-lg font-semibold text-gray-900">{sme.company_name}</h3>
-                          <p className="text-sm text-gray-600"><strong>Contact:</strong> {sme.name}</p>
-                          <p className="text-sm text-gray-600"><strong>Phone:</strong> {sme.phone_number}</p>
+                          <p className="text-sm text-gray-600"><strong>Name:</strong> {sme.name}</p>
+                          <p className="text-sm text-gray-600"><strong>Contact:</strong> {sme.phone_number}</p>
                         </div>
                         <button
                           onClick={() => handleDeleteSme(sme.id)}
@@ -922,7 +922,7 @@ const AdminDashboard = () => {
                     <div className="text-3xl font-bold text-purple-600">
                       {smes.length > 0 ? Math.round((smes.filter(sme => sme.phone_number).length / smes.length) * 100) : 0}%
                     </div>
-                    <div className="text-sm text-gray-500">With Phone Numbers</div>
+                    <div className="text-sm text-gray-500">With Contact Info</div>
                   </div>
                 </div>
 
@@ -949,7 +949,7 @@ const AdminDashboard = () => {
                           </div>
                           <div>
                             <div className="font-medium text-sm">{sme.company_name}</div>
-                            <div className="text-xs text-gray-500">{sme.email}</div>
+                            <div className="text-xs text-gray-500">{sme.phone_number}</div>
                           </div>
                         </div>
                       </div>

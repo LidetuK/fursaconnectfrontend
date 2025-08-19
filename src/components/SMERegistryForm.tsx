@@ -11,7 +11,7 @@ import { compressImage } from '@/lib/imageCompression';
 interface FormData {
   name: string;
   companyName: string;
-  phoneNumber: string;
+  phoneNumber: string; // This will store either email or phone
   companyLogo: File | null;
 }
 
@@ -73,11 +73,27 @@ export const SMERegistryForm = () => {
     handleLogo(e.dataTransfer.files);
   };
 
+  // Validation function for email or phone
+  const isValidEmailOrPhone = (value: string): boolean => {
+    // Email regex
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    // Phone regex (basic international format)
+    const phoneRegex = /^[\+]?[1-9][\d]{0,15}$/;
+    
+    return emailRegex.test(value) || phoneRegex.test(value.replace(/[\s\-\(\)]/g, ''));
+  };
+
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (submitting) return;
     if (!form.name || !form.companyName || !form.phoneNumber || !form.companyLogo) {
       toast({ title: 'Missing Information', description: 'Please fill all fields and upload a logo.', variant: 'destructive' });
+      return;
+    }
+    
+    // Validate email or phone format
+    if (!isValidEmailOrPhone(form.phoneNumber)) {
+      toast({ title: 'Invalid Contact Information', description: 'Please enter a valid email address or phone number.', variant: 'destructive' });
       return;
     }
     
@@ -199,11 +215,11 @@ export const SMERegistryForm = () => {
             <div>
               <Label className="flex items-center gap-2">
                 <Phone className="w-4 h-4" />
-                Company Phone Number *
+                Email or Phone Number *
               </Label>
               <Input
                 name="phoneNumber"
-                placeholder="Enter company phone number"
+                placeholder="Enter email or phone number"
                 value={form.phoneNumber}
                 onChange={handleChange}
                 className="h-12 mt-2"
