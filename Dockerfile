@@ -16,6 +16,9 @@ COPY . .
 # Build the application
 RUN npm run build
 
+# Ensure health.html is copied
+RUN chmod +x copy-health.sh && ./copy-health.sh
+
 # Production stage
 FROM nginx:alpine AS production
 
