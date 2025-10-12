@@ -7,7 +7,7 @@ const Hero = () => {
       {/* Background Image */}
       <div className="absolute inset-0 w-full h-full">
         <img 
-          src="/globe.webp" 
+          src="https://res.cloudinary.com/dklph982o/image/upload/v1760290106/globe_hnei1o.webp" 
           alt="Background" 
           className="absolute inset-0 w-full h-full object-cover"
         />
