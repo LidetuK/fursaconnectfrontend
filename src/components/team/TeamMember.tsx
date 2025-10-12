@@ -18,19 +18,19 @@ export interface TeamMemberProps {
 
 const TeamMember = ({ name, role, bio, imageUrl, socialLinks }: TeamMemberProps) => {
   return (
-    <Card className="overflow-hidden hover:shadow-lg transition-shadow duration-300">
-      <div className="aspect-square overflow-hidden bg-muted">
+    <Card className="overflow-hidden hover:shadow-lg transition-shadow duration-300 bg-slate-800 border border-slate-700">
+      <div className="aspect-square overflow-hidden bg-slate-700">
         <Avatar className="h-full w-full rounded-none">
           <AvatarImage src={imageUrl} alt={name} className="object-cover h-full w-full" />
-          <AvatarFallback className="text-xl font-semibold h-full w-full rounded-none">
+          <AvatarFallback className="text-xl font-semibold h-full w-full rounded-none bg-slate-700 text-white">
             {name.split(' ').map(n => n[0]).join('')}
           </AvatarFallback>
         </Avatar>
       </div>
       <CardContent className="p-5">
-        <h3 className="text-xl font-bold mb-1">{name}</h3>
-        <p className="text-skilllink-green font-medium mb-3">{role}</p>
-        <p className="text-sm text-skilllink-dark-gray mb-4 line-clamp-3">{bio}</p>
+        <h3 className="text-xl font-bold mb-1 text-white">{name}</h3>
+        <p className="text-orange-400 font-medium mb-3">{role}</p>
+        <p className="text-sm text-gray-300 mb-4 line-clamp-3">{bio}</p>
         
         <div className="flex gap-3 mt-auto">
           {socialLinks.linkedin && (
@@ -38,7 +38,7 @@ const TeamMember = ({ name, role, bio, imageUrl, socialLinks }: TeamMemberProps)
               href={socialLinks.linkedin} 
               target="_blank" 
               rel="noopener noreferrer"
-              className="text-skilllink-dark-gray hover:text-skilllink-green transition-colors"
+              className="text-gray-400 hover:text-orange-400 transition-colors"
               aria-label={`${name}'s LinkedIn profile`}
             >
               <Linkedin size={18} />
@@ -50,7 +50,7 @@ const TeamMember = ({ name, role, bio, imageUrl, socialLinks }: TeamMemberProps)
               href={socialLinks.twitter} 
               target="_blank" 
               rel="noopener noreferrer"
-              className="text-skilllink-dark-gray hover:text-skilllink-green transition-colors"
+              className="text-gray-400 hover:text-orange-400 transition-colors"
               aria-label={`${name}'s Twitter profile`}
             >
               <Twitter size={18} />
@@ -62,7 +62,7 @@ const TeamMember = ({ name, role, bio, imageUrl, socialLinks }: TeamMemberProps)
               href={socialLinks.github} 
               target="_blank" 
               rel="noopener noreferrer"
-              className="text-skilllink-dark-gray hover:text-skilllink-green transition-colors"
+              className="text-gray-400 hover:text-orange-400 transition-colors"
               aria-label={`${name}'s GitHub profile`}
             >
               <Github size={18} />
@@ -72,7 +72,7 @@ const TeamMember = ({ name, role, bio, imageUrl, socialLinks }: TeamMemberProps)
           {socialLinks.email && (
             <a 
               href={`mailto:${socialLinks.email}`}
-              className="text-skilllink-dark-gray hover:text-skilllink-green transition-colors"
+              className="text-gray-400 hover:text-orange-400 transition-colors"
               aria-label={`Email ${name}`}
             >
               <Mail size={18} />

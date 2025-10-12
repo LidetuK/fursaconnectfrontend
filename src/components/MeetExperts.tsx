@@ -3,15 +3,15 @@ import teamData from "./team/teamData";
 
 const MeetExperts = () => {
   return (
-    <section id="team" className="py-20 bg-white">
+    <section id="team" className="py-20 bg-slate-900">
       <div className="container mx-auto px-4">
         <div className="max-w-3xl mx-auto text-center mb-16">
           <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight mb-6 leading-tight">
-            <span className="bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-orange-400 via-orange-500 to-orange-600 bg-clip-text text-transparent">
               Meet Our Experts
             </span>
           </h2>
-          <p className="text-lg md:text-xl text-gray-600 mb-8 leading-relaxed">
+          <p className="text-lg md:text-xl text-gray-300 mb-8 leading-relaxed">
             We've helped SME's from various industries achieve their digital goals
           </p>
         </div>

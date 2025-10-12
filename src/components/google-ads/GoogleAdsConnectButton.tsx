@@ -33,7 +33,7 @@ export function GoogleAdsConnectButton() {
       <p className="text-gray-600 mb-6">No Google Ads accounts found. Connect your account to get started.</p>
       
       <button 
-        className="w-full bg-[#00855A] hover:bg-[#006B47] text-white font-medium py-3 px-4 rounded-lg mb-3 flex items-center justify-center gap-2"
+        className="w-full bg-[#F97415] hover:bg-[#E65A0A] text-white font-medium py-3 px-4 rounded-lg mb-3 flex items-center justify-center gap-2"
         onClick={handleConnect}
       >
         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

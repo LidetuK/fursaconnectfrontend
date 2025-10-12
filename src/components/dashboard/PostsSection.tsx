@@ -42,7 +42,7 @@ const PostsSection = () => {
   const fetchPosts = async () => {
     setLoading(true);
     try {
-      const response = await fetch('https://premium-promospace-production.up.railway.app/posts', {
+      const response = await fetch('https://fursaconnet-production.up.railway.app/posts', {
         credentials: 'include',
       });
       

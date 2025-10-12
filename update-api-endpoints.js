@@ -5,8 +5,8 @@ import { fileURLToPath } from 'url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const OLD_URL = 'http://localhost:3000';
-const NEW_URL = 'https://premium-promospace-production.up.railway.app';
+const OLD_URL = 'https://premium-promospace-production.up.railway.app';
+const NEW_URL = 'https://fursaconnet-production.up.railway.app';
 
 function updateFile(filePath) {
   try {

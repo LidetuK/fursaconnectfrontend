@@ -102,7 +102,7 @@ const GoogleBusinessSection = () => {
       console.log('Checking Google Business connection status...');
       
       // Check connection status from backend
-      const statusResponse = await fetch('https://premium-promospace-production.up.railway.app/auth/google-business/connection-status', {
+      const statusResponse = await fetch('https://fursaconnet-production.up.railway.app/auth/google-business/connection-status', {
         credentials: 'include',
       });
       
@@ -140,7 +140,7 @@ const GoogleBusinessSection = () => {
 
   const fetchBusinessData = async () => {
     try {
-      const response = await fetch('https://premium-promospace-production.up.railway.app/auth/google-business/profile', {
+      const response = await fetch('https://fursaconnet-production.up.railway.app/auth/google-business/profile', {
         credentials: 'include',
       });
       
@@ -168,7 +168,7 @@ const GoogleBusinessSection = () => {
       }));
       
       // Redirect to Google OAuth with state parameter
-      const oauthUrl = `https://premium-promospace-production.up.railway.app/auth/google?state=${state}`;
+      const oauthUrl = `https://fursaconnet-production.up.railway.app/auth/google?state=${state}`;
       console.log('Redirecting to Google OAuth:', oauthUrl);
       window.location.href = oauthUrl;
     } catch (err) {
@@ -239,7 +239,7 @@ const GoogleBusinessSection = () => {
           
           <Button 
             onClick={handleConnect}
-            className="w-full bg-[#00855A] hover:bg-[#006B47] text-white font-medium py-3 px-4 rounded-lg mb-3"
+            className="w-full bg-[#F97415] hover:bg-[#E65A0A] text-white font-medium py-3 px-4 rounded-lg mb-3"
           >
             <ExternalLink className="w-4 h-4 mr-2" />
             Connect Google Business Account

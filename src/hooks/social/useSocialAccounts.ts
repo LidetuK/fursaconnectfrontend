@@ -15,6 +15,25 @@ export const useSocialAccounts = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [socialAccounts, setSocialAccounts] = useState<SocialAccount[]>([]);
 
+  // Check Twitter connection specifically
+  const checkTwitterConnection = useCallback(async () => {
+    if (!user) return false;
+    try {
+      const res = await fetch('https://fursaconnet-production.up.railway.app/auth/twitter2/test', {
+        method: 'GET',
+        credentials: 'include',
+      });
+      if (res.ok) {
+        const data = await res.json();
+        return data.success === true;
+      }
+      return false;
+    } catch (error) {
+      console.log('Twitter connection check error:', error);
+      return false;
+    }
+  }, [user]);
+
   // Load user's connected social accounts from backend
   const loadUserSocialAccounts = useCallback(async () => {
     if (!user) return [];
@@ -22,20 +41,42 @@ export const useSocialAccounts = () => {
     try {
       let accounts: SocialAccount[] = [];
       try {
-        // Fetch from backend
-        const res = await fetch('https://premium-promospace-production.up.railway.app/user/social-accounts', {
+        // First check Twitter connection specifically
+        const twitterConnected = await checkTwitterConnection();
+        if (twitterConnected) {
+          accounts.push({
+            platform: 'twitter',
+            platform_user_id: 'twitter_user',
+            metadata: { connected: true }
+          });
+        }
+
+        // Fetch other social accounts from backend
+        const res = await fetch('https://fursaconnet-production.up.railway.app/user/social-accounts', {
           method: 'GET',
           credentials: 'include',
         });
-        if (!res.ok) throw new Error('Failed to fetch social accounts');
-        const data = await res.json();
-        if (Array.isArray(data.accounts)) {
-          accounts = data.accounts;
-          setSocialAccounts(accounts);
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data.accounts)) {
+            // Merge with Twitter status
+            const otherAccounts = data.accounts.filter(acc => acc.platform !== 'twitter');
+            accounts = [...accounts, ...otherAccounts];
+          }
         }
+        setSocialAccounts(accounts);
       } catch (dbError) {
         console.log('Backend social accounts fetch error:', dbError);
-        // Continue with empty accounts
+        // If Twitter is connected, still show it
+        const twitterConnected = await checkTwitterConnection();
+        if (twitterConnected) {
+          accounts = [{
+            platform: 'twitter',
+            platform_user_id: 'twitter_user',
+            metadata: { connected: true }
+          }];
+          setSocialAccounts(accounts);
+        }
       }
       setIsLoading(false);
       return accounts;
@@ -49,7 +90,7 @@ export const useSocialAccounts = () => {
       setIsLoading(false);
       return [];
     }
-  }, [user, toast]);
+  }, [user, toast, checkTwitterConnection]);
 
   useEffect(() => {
     if (user) {

@@ -38,7 +38,7 @@ const AnalyticsSection = ({ packageType }: AnalyticsSectionProps) => {
     try {
       setLoading(true);
       // Fetch user's tracking scripts
-      const scriptsResponse = await fetch('https://premium-promospace-production.up.railway.app/analytics/tracking-scripts', {
+      const scriptsResponse = await fetch('https://fursaconnet-production.up.railway.app/analytics/tracking-scripts', {
         credentials: 'include'
       });
       
@@ -49,7 +49,7 @@ const AnalyticsSection = ({ packageType }: AnalyticsSectionProps) => {
           
           // Get analytics data for the first tracking script
           const trackingId = scriptsData.scripts[0].tracking_id;
-          const analyticsResponse = await fetch(`https://premium-promospace-production.up.railway.app/analytics/dashboard/${trackingId}`, {
+          const analyticsResponse = await fetch(`https://fursaconnet-production.up.railway.app/analytics/dashboard/${trackingId}`, {
             credentials: 'include'
           });
           
@@ -240,7 +240,7 @@ const AnalyticsSection = ({ packageType }: AnalyticsSectionProps) => {
             {loading ? 'Refreshing...' : 'Refresh Data'}
           </Button>
           <Button 
-            className="bg-[#00855A] hover:bg-[#006B47] text-white"
+            className="bg-[#F97415] hover:bg-[#E65A0A] text-white"
             onClick={() => setTrackingModalOpen(true)}
           >
             <Plus className="w-4 h-4 mr-2" />

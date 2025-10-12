@@ -192,7 +192,7 @@ const ConnectSocialMediaSection = () => {
     // Fetch Twitter username from backend if connected
     const fetchTwitterUsername = async () => {
       try {
-        const response = await fetch('https://premium-promospace-production.up.railway.app/user/social-accounts/twitter', {
+        const response = await fetch('https://fursaconnet-production.up.railway.app/user/social-accounts/twitter', {
           method: 'GET',
           credentials: 'include',
         });
@@ -215,7 +215,7 @@ const ConnectSocialMediaSection = () => {
     // Fetch YouTube channel name from backend if connected
     const fetchYoutubeChannel = async () => {
       try {
-        const response = await fetch('https://premium-promospace-production.up.railway.app/user/social-accounts/youtube', {
+        const response = await fetch('https://fursaconnet-production.up.railway.app/user/social-accounts/youtube', {
           method: 'GET',
           credentials: 'include',
         });
@@ -237,7 +237,7 @@ const ConnectSocialMediaSection = () => {
     // Fetch LinkedIn name from backend if connected
     const fetchLinkedinName = async () => {
       try {
-        const response = await fetch('https://premium-promospace-production.up.railway.app/user/social-accounts/linkedin', {
+        const response = await fetch('https://fursaconnet-production.up.railway.app/user/social-accounts/linkedin', {
           method: 'GET',
           credentials: 'include',
         });
@@ -258,7 +258,7 @@ const ConnectSocialMediaSection = () => {
   const handleConnect = async (platformId: string) => {
     if (platformId === 'twitter') {
       // Redirect to backend Twitter OAuth 2.0 endpoint
-      window.location.href = 'https://premium-promospace-production.up.railway.app/auth/twitter2';
+      window.location.href = 'https://fursaconnet-production.up.railway.app/auth/twitter2';
       return;
     }
     if (platformId === 'youtube') {
@@ -271,21 +271,21 @@ const ConnectSocialMediaSection = () => {
       console.log('Starting YouTube OAuth with token:', token.substring(0, 20) + '...');
       
       // Use window.location.href directly to avoid CORS issues
-      const url = `https://premium-promospace-production.up.railway.app/auth/youtube?token=${encodeURIComponent(token)}`;
+      const url = `https://fursaconnet-production.up.railway.app/auth/youtube?token=${encodeURIComponent(token)}`;
       console.log('Redirecting to:', url);
       window.location.href = url;
       return;
     }
     if (platformId === 'linkedin') {
-      window.location.href = 'https://premium-promospace-production.up.railway.app/auth/linkedin';
+      window.location.href = 'https://fursaconnet-production.up.railway.app/auth/linkedin';
       return;
     }
     if (platformId === 'facebook') {
-      window.location.href = 'https://premium-promospace-production.up.railway.app/auth/facebook';
+      window.location.href = 'https://fursaconnet-production.up.railway.app/auth/facebook';
       return;
     }
     if (platformId === 'instagram') {
-      window.location.href = 'https://premium-promospace-production.up.railway.app/auth/instagram';
+      window.location.href = 'https://fursaconnet-production.up.railway.app/auth/instagram';
       return;
     }
     if (platformId === 'telegram') {
@@ -296,7 +296,7 @@ const ConnectSocialMediaSection = () => {
       }
       
       try {
-        const res = await fetch('https://premium-promospace-production.up.railway.app/telegram/connect', {
+        const res = await fetch('https://fursaconnet-production.up.railway.app/telegram/connect', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ userId: 8, chatId: channelUsername.trim() }), // Use actual user ID
@@ -324,7 +324,7 @@ const ConnectSocialMediaSection = () => {
   const handleDisconnect = async (platformId: string) => {
     if (platformId === 'twitter' || platformId === 'youtube' || platformId === 'linkedin' || platformId === 'facebook' || platformId === 'instagram') {
       try {
-        const response = await fetch(`https://premium-promospace-production.up.railway.app/user/social-accounts/${platformId}`, {
+        const response = await fetch(`https://fursaconnet-production.up.railway.app/user/social-accounts/${platformId}`, {
           method: 'DELETE',
           credentials: 'include',
         });
@@ -343,7 +343,7 @@ const ConnectSocialMediaSection = () => {
     
     if (platformId === 'telegram') {
       try {
-        const response = await fetch('https://premium-promospace-production.up.railway.app/telegram/disconnect', {
+        const response = await fetch('https://fursaconnet-production.up.railway.app/telegram/disconnect', {
           method: 'DELETE',
           credentials: 'include',
         });

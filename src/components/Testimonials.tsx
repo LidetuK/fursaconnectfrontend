@@ -25,24 +25,24 @@ const Testimonials = () => {
   }, []);
 
   return (
-    <section id="testimonials" className="section-padding bg-skilllink-gray" ref={sectionRef}>
+    <section id="testimonials" className="section-padding bg-slate-800" ref={sectionRef}>
       <div className="container mx-auto px-4">
         <div className="text-center mb-16">
           <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight mb-6 leading-tight">
-            <span className="bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-orange-400 via-orange-500 to-orange-600 bg-clip-text text-transparent">
             Client Testimonials in Action
             </span>
           </h2>
-          <p className="text-lg md:text-xl text-gray-600 mb-8 leading-relaxed">
+          <p className="text-lg md:text-xl text-gray-300 mb-8 leading-relaxed">
           Watch our clients share their experiences and see the results of our work firsthand.
           </p>
         </div>
 
         <div className="relative max-w-4xl mx-auto">
-          <div className="absolute top-1/4 -left-16 w-32 h-32 bg-skilllink-green/10 rounded-full blur-3xl"></div>
-          <div className="absolute bottom-1/4 -right-16 w-40 h-40 bg-skilllink-light-green/10 rounded-full blur-3xl"></div>
+          <div className="absolute top-1/4 -left-16 w-32 h-32 bg-orange-500/10 rounded-full blur-3xl"></div>
+          <div className="absolute bottom-1/4 -right-16 w-40 h-40 bg-orange-600/10 rounded-full blur-3xl"></div>
           
-          <div className="relative z-10 bg-white rounded-2xl shadow-lg overflow-hidden">
+          <div className="relative z-10 bg-slate-900 rounded-2xl shadow-lg overflow-hidden border border-slate-700">
             <div className="aspect-video w-full">
               <video
                 ref={videoRef}
@@ -58,28 +58,28 @@ const Testimonials = () => {
           </div>
           
           <div className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="bg-white p-6 rounded-xl shadow-md hover:shadow-lg transition-shadow">
+            <div className="bg-slate-800 p-6 rounded-xl shadow-md hover:shadow-lg transition-shadow border border-slate-700">
               <div className="flex items-center gap-3 mb-4">
-                <Video className="text-skilllink-green" size={20} />
-                <h3 className="font-semibold">Client Testimonials</h3>
+                <Video className="text-orange-400" size={20} />
+                <h3 className="font-semibold text-white">Client Testimonials</h3>
               </div>
-              <p className="text-skilllink-dark-gray">Hear from our satisfied clients about their experience working with us.</p>
+              <p className="text-gray-300">Hear from our satisfied clients about their experience working with us.</p>
             </div>
             
-            <div className="bg-white p-6 rounded-xl shadow-md hover:shadow-lg transition-shadow">
+            <div className="bg-slate-800 p-6 rounded-xl shadow-md hover:shadow-lg transition-shadow border border-slate-700">
               <div className="flex items-center gap-3 mb-4">
-                <Video className="text-skilllink-green" size={20} />
-                <h3 className="font-semibold">Project Showcases</h3>
+                <Video className="text-orange-400" size={20} />
+                <h3 className="font-semibold text-white">Project Showcases</h3>
               </div>
-              <p className="text-skilllink-dark-gray">View our completed projects and see the results we deliver.</p>
+              <p className="text-gray-300">View our completed projects and see the results we deliver.</p>
             </div>
             
-            <div className="bg-white p-6 rounded-xl shadow-md hover:shadow-lg transition-shadow">
+            <div className="bg-slate-800 p-6 rounded-xl shadow-md hover:shadow-lg transition-shadow border border-slate-700">
               <div className="flex items-center gap-3 mb-4">
-                <Video className="text-skilllink-green" size={20} />
-                <h3 className="font-semibold">Success Stories</h3>
+                <Video className="text-orange-400" size={20} />
+                <h3 className="font-semibold text-white">Success Stories</h3>
               </div>
-              <p className="text-skilllink-dark-gray">Learn how our solutions have helped businesses achieve their goals.</p>
+              <p className="text-gray-300">Learn how our solutions have helped businesses achieve their goals.</p>
             </div>
           </div>
         </div>

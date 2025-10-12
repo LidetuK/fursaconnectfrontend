@@ -8,16 +8,16 @@ const Services = () => {
   const [activeService, setActiveService] = useState(services[0].id);
 
   return (
-    <section id="services" className="section-padding bg-skilllink-gray">
+    <section id="services" className="section-padding bg-slate-900">
       <div className="container mx-auto px-4">
         <div className="text-center mb-16">
           <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight mb-6 leading-tight">
-            <span className="bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-[#FB8A32] via-[#E67A2A] to-[#D16A1A] bg-clip-text text-transparent">
               Our Premium Services
             </span>
           </h2>
-          <p className="text-lg md:text-xl text-gray-600 mb-8 leading-relaxed">
-            Comprehensive digital solutions to help your business grow and thrive in the online landscape
+          <p className="text-lg md:text-xl text-gray-300 mb-8 leading-relaxed">
+            Focused digital solutions to help your business connect, create, and grow in the online landscape
           </p>
         </div>
 

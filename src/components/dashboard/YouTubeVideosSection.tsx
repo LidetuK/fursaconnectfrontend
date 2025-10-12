@@ -62,7 +62,7 @@ const YouTubeVideosSection = () => {
     
     try {
       console.log('Fetching YouTube data...');
-      const response = await fetch('https://premium-promospace-production.up.railway.app/auth/youtube/channel', {
+      const response = await fetch('https://fursaconnet-production.up.railway.app/auth/youtube/channel', {
         credentials: 'include',
       });
       
@@ -90,7 +90,7 @@ const YouTubeVideosSection = () => {
 
   const fetchYouTubePosts = async () => {
     try {
-      const response = await fetch('https://premium-promospace-production.up.railway.app/posts?platform=youtube', {
+      const response = await fetch('https://fursaconnet-production.up.railway.app/posts?platform=youtube', {
         credentials: 'include',
       });
       

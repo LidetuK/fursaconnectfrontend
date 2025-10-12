@@ -41,7 +41,7 @@ export const useSocialMediaConnections = () => {
       setLoading(true);
       try {
         // Redirect to backend Twitter OAuth 2.0 endpoint
-        window.location.href = 'https://premium-promospace-production.up.railway.app/auth/twitter2';
+        window.location.href = 'https://fursaconnet-production.up.railway.app/auth/twitter2';
       } catch (error) {
         console.error('Error initiating Twitter OAuth:', error);
         toast({
@@ -66,7 +66,7 @@ export const useSocialMediaConnections = () => {
       setLoading(true);
       try {
         // Redirect to backend LinkedIn OAuth endpoint
-        window.location.href = 'https://premium-promospace-production.up.railway.app/auth/linkedin';
+        window.location.href = 'https://fursaconnet-production.up.railway.app/auth/linkedin';
       } catch (error) {
         console.error('Error initiating LinkedIn OAuth:', error);
         toast({
@@ -103,13 +103,13 @@ export const useSocialMediaConnections = () => {
       
       if (platform === 'telegram') {
         // Use Telegram-specific disconnect endpoint
-        response = await fetch('https://premium-promospace-production.up.railway.app/telegram/disconnect', {
+        response = await fetch('https://fursaconnet-production.up.railway.app/telegram/disconnect', {
           method: 'DELETE',
           credentials: 'include',
         });
       } else {
         // Use general social accounts disconnect endpoint
-        response = await fetch(`https://premium-promospace-production.up.railway.app/user/social-accounts/${platform}`, {
+        response = await fetch(`https://fursaconnet-production.up.railway.app/user/social-accounts/${platform}`, {
           method: 'DELETE',
           credentials: 'include',
         });

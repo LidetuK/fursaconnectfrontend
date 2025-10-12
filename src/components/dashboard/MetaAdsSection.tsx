@@ -43,7 +43,7 @@ const MetaAdsSection = () => {
           </div>
         </div>
         
-        <button className="w-full bg-[#00855A] hover:bg-[#006B47] text-white font-medium py-3 px-4 rounded-lg mb-3 flex items-center justify-center gap-2">
+        <button className="w-full bg-[#F97415] hover:bg-[#E65A0A] text-white font-medium py-3 px-4 rounded-lg mb-3 flex items-center justify-center gap-2">
           <Facebook className="w-5 h-5" />
           Connect Facebook Account
         </button>

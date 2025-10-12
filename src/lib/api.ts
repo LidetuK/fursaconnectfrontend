@@ -13,7 +13,7 @@ export async function testLoginEndpoint() {
     try {
       console.log(`Testing ${cred.type} login with email: ${cred.email}`);
       
-      const res = await fetch('https://premium-promospace-production.up.railway.app/auth/login', {
+      const res = await fetch('https://fursaconnet-production.up.railway.app/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: cred.email, password: cred.password }),
@@ -48,7 +48,7 @@ export async function testLoginEndpoint() {
 }
 
 export async function registerUser({ email, password, name }: { email: string; password: string; name: string }) {
-  const res = await fetch('https://premium-promospace-production.up.railway.app/auth/register', {
+  const res = await fetch('https://fursaconnet-production.up.railway.app/auth/register', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ email, password, name }),
@@ -63,7 +63,7 @@ export async function loginUser({ email, password }: { email: string; password: 
   console.log('loginUser called with email:', email);
   console.log('Cookies before login:', document.cookie);
   
-  const res = await fetch('https://premium-promospace-production.up.railway.app/auth/login', {
+  const res = await fetch('https://fursaconnet-production.up.railway.app/auth/login', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ email, password }),
@@ -93,7 +93,7 @@ export async function verifyJwt() {
   console.log('Verifying JWT manually...');
   console.log('Current cookies:', document.cookie);
   
-  const res = await fetch('https://premium-promospace-production.up.railway.app/auth/verify-jwt', {
+  const res = await fetch('https://fursaconnet-production.up.railway.app/auth/verify-jwt', {
     method: 'GET',
     credentials: 'include',
   });
@@ -106,7 +106,7 @@ export async function verifyJwt() {
 export async function getSmeUsers() {
   console.log('Getting SME users...');
   
-  const res = await fetch('https://premium-promospace-production.up.railway.app/auth/sme-users', {
+  const res = await fetch('https://fursaconnet-production.up.railway.app/auth/sme-users', {
     method: 'GET',
   });
   
@@ -118,7 +118,7 @@ export async function getSmeUsers() {
 export async function listUsers() {
   console.log('Listing all users...');
   
-  const res = await fetch('https://premium-promospace-production.up.railway.app/auth/list-users', {
+  const res = await fetch('https://fursaconnet-production.up.railway.app/auth/list-users', {
     method: 'GET',
   });
   
@@ -131,7 +131,7 @@ export async function ping() {
   console.log('Pinging backend...');
   console.log('Current cookies:', document.cookie);
   
-  const res = await fetch('https://premium-promospace-production.up.railway.app/auth/ping', {
+  const res = await fetch('https://fursaconnet-production.up.railway.app/auth/ping', {
     method: 'GET',
     credentials: 'include',
   });
@@ -147,7 +147,7 @@ export async function testProtected() {
   console.log('Testing protected endpoint...');
   console.log('Current cookies:', document.cookie);
   
-  const res = await fetch('https://premium-promospace-production.up.railway.app/auth/test-protected', {
+  const res = await fetch('https://fursaconnet-production.up.railway.app/auth/test-protected', {
     method: 'GET',
     credentials: 'include',
   });
@@ -169,7 +169,7 @@ export async function testProtected() {
 export async function healthCheck() {
   console.log('Checking backend health...');
   
-  const res = await fetch('https://premium-promospace-production.up.railway.app/auth/health', {
+  const res = await fetch('https://fursaconnet-production.up.railway.app/auth/health', {
     method: 'GET',
   });
   
@@ -181,7 +181,7 @@ export async function healthCheck() {
 export async function testDatabase() {
   console.log('Testing database connection...');
   
-  const res = await fetch('https://premium-promospace-production.up.railway.app/auth/test-db', {
+  const res = await fetch('https://fursaconnet-production.up.railway.app/auth/test-db', {
     method: 'GET',
   });
   
@@ -193,7 +193,7 @@ export async function testDatabase() {
 export async function testJwt() {
   console.log('Testing JWT functionality...');
   
-  const res = await fetch('https://premium-promospace-production.up.railway.app/auth/test-jwt', {
+  const res = await fetch('https://fursaconnet-production.up.railway.app/auth/test-jwt', {
     method: 'GET',
   });
   
@@ -206,7 +206,7 @@ export async function testAuth() {
   console.log('Testing authentication...');
   console.log('Current cookies:', document.cookie);
   
-  const res = await fetch('https://premium-promospace-production.up.railway.app/auth/test', {
+  const res = await fetch('https://fursaconnet-production.up.railway.app/auth/test', {
     method: 'GET',
     credentials: 'include',
   });
@@ -222,7 +222,7 @@ export async function getCurrentUser() {
   console.log('Current cookies:', document.cookie);
   
   // Use cookies instead of localStorage tokens to match backend authentication
-  const res = await fetch('https://premium-promospace-production.up.railway.app/auth/me', {
+  const res = await fetch('https://fursaconnet-production.up.railway.app/auth/me', {
     method: 'GET',
     credentials: 'include', // This sends cookies
   });
@@ -251,7 +251,7 @@ export async function getCurrentUser() {
 }
 
 export async function registerSme({ email, company_name, password, company_logo }: { email: string; company_name: string; password: string; company_logo: string }) {
-  const res = await fetch('https://premium-promospace-production.up.railway.app/auth/register-sme', {
+  const res = await fetch('https://fursaconnet-production.up.railway.app/auth/register-sme', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ email, company_name, password, company_logo }),

@@ -69,13 +69,16 @@ export default {
 					ring: 'hsl(var(--sidebar-ring))'
 				},
 				skilllink: {
-					'green': '#00855A',
-					'light-green': '#14A880',
-					'dark-green': '#006644',
+					'orange': '#F97415',
+					'light-orange': '#FB8B3D',
+					'dark-orange': '#E65A0A',
 					'black': '#000000',
 					'white': '#FFFFFF',
 					'gray': '#F2F2F2',
 					'dark-gray': '#666666',
+					'dark-bg': '#0F172A',
+					'dark-card': '#1E293B',
+					'dark-border': '#334155',
 				}
 			},
 			borderRadius: {
@@ -143,5 +146,5 @@ export default {
 			}
 		}
 	},
-	plugins: [require("tailwindcss-animate")],
+	plugins: [],
 } satisfies Config;

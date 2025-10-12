@@ -107,22 +107,22 @@ const ChatWithUs = () => {
   };
 
   return (
-    <section id="chat" className="py-20 bg-white relative overflow-hidden">
+    <section id="chat" className="py-20 bg-slate-800 relative overflow-hidden">
       <div className="container mx-auto px-4">
         <div className="max-w-3xl mx-auto text-center mb-16">
           <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight mb-6 leading-tight">
-            <span className="bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-orange-400 via-orange-500 to-orange-600 bg-clip-text text-transparent">
               Chat With Us
             </span>
           </h2>
-          <p className="text-lg md:text-xl text-gray-600 mb-8 leading-relaxed">
+          <p className="text-lg md:text-xl text-gray-300 mb-8 leading-relaxed">
             Have questions about our services? Our AI assistant is here to help!
           </p>
         </div>
         
-        <div className="max-w-3xl mx-auto bg-white rounded-lg shadow-xl overflow-hidden border border-gray-200">
+        <div className="max-w-3xl mx-auto bg-slate-900 rounded-lg shadow-xl overflow-hidden border border-slate-700">
           {/* Chat header */}
-          <div className="bg-skilllink-green text-white p-4 flex items-center gap-3">
+          <div className="bg-orange-500 text-white p-4 flex items-center gap-3">
             <Bot size={24} />
             <h3 className="text-xl font-medium">AI Assistant</h3>
           </div>
@@ -140,8 +140,8 @@ const ChatWithUs = () => {
                 <div 
                   className={`max-w-[80%] rounded-lg p-3 ${
                     msg.role === 'user' 
-                      ? 'bg-skilllink-green text-white rounded-tr-none' 
-                      : 'bg-gray-100 text-gray-800 rounded-tl-none'
+                      ? 'bg-orange-500 text-white rounded-tr-none' 
+                      : 'bg-slate-700 text-gray-200 rounded-tl-none'
                   }`}
                 >
                   {msg.content}
@@ -150,7 +150,7 @@ const ChatWithUs = () => {
             ))}
             {isLoading && (
               <div className="flex justify-start">
-                <div className="bg-gray-100 text-gray-800 rounded-lg rounded-tl-none max-w-[80%] p-3">
+                <div className="bg-slate-700 text-gray-200 rounded-lg rounded-tl-none max-w-[80%] p-3">
                   <div className="flex gap-1">
                     <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce"></div>
                     <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '0.2s' }}></div>
@@ -162,18 +162,18 @@ const ChatWithUs = () => {
           </div>
           
           {/* Input area */}
-          <form onSubmit={handleSubmit} className="border-t border-gray-200 p-4 flex gap-2">
+          <form onSubmit={handleSubmit} className="border-t border-slate-700 p-4 flex gap-2">
             <Input
               type="text"
               placeholder="Type your message here..."
               value={message}
               onChange={(e) => setMessage(e.target.value)}
-              className="flex-1"
+              className="flex-1 bg-slate-800 border-slate-600 text-white placeholder-gray-400"
               disabled={isLoading}
             />
             <Button 
               type="submit" 
-              className="bg-skilllink-green hover:bg-skilllink-dark-green"
+              className="bg-orange-500 hover:bg-orange-600"
               size="icon" 
               disabled={isLoading || !message.trim()}
             >
@@ -184,8 +184,8 @@ const ChatWithUs = () => {
       </div>
       
       {/* Background decorative elements */}
-      <div className="absolute -top-24 -left-24 w-64 h-64 bg-skilllink-green/5 rounded-full"></div>
-      <div className="absolute -bottom-32 -right-32 w-96 h-96 bg-skilllink-light-green/5 rounded-full"></div>
+      <div className="absolute -top-24 -left-24 w-64 h-64 bg-orange-500/5 rounded-full"></div>
+      <div className="absolute -bottom-32 -right-32 w-96 h-96 bg-orange-600/5 rounded-full"></div>
     </section>
   );
 };

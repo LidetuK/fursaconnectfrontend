@@ -32,7 +32,7 @@ const UploadVideosSection = () => {
             <Share2 className="w-4 h-4 mr-2" />
             Publish
           </Button>
-          <Button className="bg-[#00855A] hover:bg-[#006B47] text-white">
+          <Button className="bg-[#F97415] hover:bg-[#E65A0A] text-white">
             <Clock className="w-4 h-4 mr-2" />
             Schedule
           </Button>

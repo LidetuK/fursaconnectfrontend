@@ -36,7 +36,7 @@ const UserProfile = () => {
     setLoading(true);
     try {
       // Use the NestJS backend instead of Supabase
-      const response = await fetch('https://premium-promospace-production.up.railway.app/auth/me', {
+      const response = await fetch('https://fursaconnet-production.up.railway.app/auth/me', {
         method: 'GET',
         credentials: 'include',
       });
@@ -67,7 +67,7 @@ const UserProfile = () => {
     setSaving(true);
     try {
       // Use the NestJS backend instead of Supabase
-      const response = await fetch('https://premium-promospace-production.up.railway.app/auth/update-profile', {
+      const response = await fetch('https://fursaconnet-production.up.railway.app/auth/update-profile', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -111,7 +111,7 @@ const UserProfile = () => {
     setSaving(true);
     try {
       // Use the NestJS backend instead of Supabase
-      const response = await fetch('https://premium-promospace-production.up.railway.app/auth/update-password', {
+      const response = await fetch('https://fursaconnet-production.up.railway.app/auth/update-password', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

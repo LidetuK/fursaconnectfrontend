@@ -112,7 +112,7 @@ export const SMERegistryForm = () => {
         })(),
         
         // Send initial data to backend (without logo URL)
-        fetch('https://premium-promospace-production.up.railway.app/sme_registry', {
+        fetch('https://fursaconnet-production.up.railway.app/sme_registry', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -129,7 +129,7 @@ export const SMERegistryForm = () => {
         const responseData = await backendResponse.json();
         if (responseData.id) {
           // Update the record with the logo URL
-          const updateResponse = await fetch(`https://premium-promospace-production.up.railway.app/sme_registry/${responseData.id}`, {
+          const updateResponse = await fetch(`https://fursaconnet-production.up.railway.app/sme_registry/${responseData.id}`, {
             method: 'PATCH',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ company_logo_url: logoUrl }),

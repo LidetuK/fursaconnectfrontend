@@ -116,7 +116,7 @@ const ModernAuthModal: React.FC<ModernAuthModalProps> = ({
             disabled={loading}
             className={`flex-1 rounded-lg font-medium transition-all ${
               tab === "signin" 
-                ? "bg-white shadow-sm text-emerald-600" 
+                ? "bg-white shadow-sm text-[#FB8A32]" 
                 : "text-gray-600 hover:text-gray-800"
             }`}
           >
@@ -129,7 +129,7 @@ const ModernAuthModal: React.FC<ModernAuthModalProps> = ({
             disabled={loading}
             className={`flex-1 rounded-lg font-medium transition-all ${
               tab === "signup" 
-                ? "bg-white shadow-sm text-emerald-600" 
+                ? "bg-white shadow-sm text-[#FB8A32]" 
                 : "text-gray-600 hover:text-gray-800"
             }`}
           >
@@ -195,7 +195,7 @@ const ModernAuthModal: React.FC<ModernAuthModalProps> = ({
           
           <Button
             type="submit"
-            className="w-full h-12 bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white font-semibold rounded-xl shadow-lg"
+            className="w-full h-12 bg-gradient-to-r from-[#FB8A32] to-[#E67A2A] hover:from-[#E67A2A] hover:to-[#D16A1A] text-white font-semibold rounded-xl shadow-lg"
             disabled={loading}
           >
             {loading ? (

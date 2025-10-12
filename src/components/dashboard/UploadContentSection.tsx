@@ -195,7 +195,7 @@ const UploadContentSection = () => {
         // Continue with text-only post
       }
       
-      const response = await fetch('https://premium-promospace-production.up.railway.app/auth/twitter2/post', {
+      const response = await fetch('https://fursaconnet-production.up.railway.app/auth/twitter2/post', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -239,7 +239,7 @@ const UploadContentSection = () => {
         });
       }
       
-      const response = await fetch('https://premium-promospace-production.up.railway.app/auth/linkedin/post', {
+      const response = await fetch('https://fursaconnet-production.up.railway.app/auth/linkedin/post', {
         method: 'POST',
         credentials: 'include',
         body: formData,
@@ -286,7 +286,7 @@ const UploadContentSection = () => {
         });
       }
 
-      const response = await fetch('https://premium-promospace-production.up.railway.app/telegram/send', {
+      const response = await fetch('https://fursaconnet-production.up.railway.app/telegram/send', {
         method: 'POST',
         body: formData,
       });
@@ -377,7 +377,7 @@ const UploadContentSection = () => {
         if (success) {
           // Save post to database
           try {
-            await fetch('https://premium-promospace-production.up.railway.app/posts', {
+            await fetch('https://fursaconnet-production.up.railway.app/posts', {
               method: 'POST',
               headers: {
                 'Content-Type': 'application/json',
@@ -507,7 +507,7 @@ const UploadContentSection = () => {
               </>
             )}
           </Button>
-          <Button className="bg-[#00855A] hover:bg-[#006B47] text-white">
+          <Button className="bg-[#F97415] hover:bg-[#E65A0A] text-white">
             <Upload className="w-4 h-4 mr-2" />
             Schedule
           </Button>

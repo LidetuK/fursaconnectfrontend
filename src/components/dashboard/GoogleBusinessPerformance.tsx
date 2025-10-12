@@ -13,7 +13,7 @@ export function GoogleBusinessPerformance({ accessToken }: { accessToken: string
       setLoading(true);
       setError(null);
       try {
-        let res = await fetch("https://premium-promospace-production.up.railway.app/auth/google/business-locations", {
+        let res = await fetch("https://fursaconnet-production.up.railway.app/auth/google/business-locations", {
           method: "GET",
           credentials: "include",
         });
@@ -41,7 +41,7 @@ export function GoogleBusinessPerformance({ accessToken }: { accessToken: string
     setPerformance(null);
     try {
       // Call your NestJS backend endpoint for Google business performance
-      const res = await fetch("https://premium-promospace-production.up.railway.app/auth/google/business-performance", {
+      const res = await fetch("https://fursaconnet-production.up.railway.app/auth/google/business-performance", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -126,7 +126,7 @@ export function GoogleBusinessPerformance({ accessToken }: { accessToken: string
           <button 
             onClick={fetchPerformance}
             disabled={loading || !selectedLocation}
-            className="bg-[#00855A] hover:bg-[#006B47] disabled:bg-gray-400 text-white px-8 py-3 rounded-lg font-medium transition-colors duration-200 mb-4"
+            className="bg-[#F97415] hover:bg-[#E65A0A] disabled:bg-gray-400 text-white px-8 py-3 rounded-lg font-medium transition-colors duration-200 mb-4"
           >
             <svg className="w-5 h-5 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />

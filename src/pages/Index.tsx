@@ -8,9 +8,7 @@ import Process from '@/components/Process';
 import Portfolio from '@/components/Portfolio';
 import HowItWorks from '@/components/HowItWorks';
 import Clients from '@/components/Clients';
-import Testimonials from '@/components/Testimonials';
 import Pricing from '@/components/Pricing';
-import MeetExperts from '@/components/MeetExperts';
 import ChatWithUs from '@/components/ChatWithUs';
 import FAQ from '@/components/FAQ';
 import AIAssistant from '@/components/AIAssistant/AIAssistant';
@@ -33,8 +31,6 @@ const Index = () => {
       {/*<Process /> */}
       {/*<HowItWorks />*/}
       <Clients />
-      <Testimonials />
-      <MeetExperts />
       <ChatWithUs />
       {/*<FAQ />*/}
       <div id="ai-assistant" className="ai-assistant-container">

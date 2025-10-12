@@ -5,54 +5,54 @@
 
 @layer base {
   :root {
-    --background: 0 0% 98%; /* #FAFAFA */
-    --foreground: 0 0% 20%; /* #333333 */
+    --background: 220 13% 9%; /* Dark blue/black background */
+    --foreground: 0 0% 98%; /* White text */
     
-    --card: 0 0% 100%; /* #FFFFFF */
-    --card-foreground: 0 0% 20%;
+    --card: 220 13% 12%; /* Slightly lighter dark for cards */
+    --card-foreground: 0 0% 98%;
     
-    --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 20%;
+    --popover: 220 13% 12%;
+    --popover-foreground: 0 0% 98%;
     
-    --primary: 174 75% 29%; /* #0B9581 */
+    --primary: 25 100% 56%; /* #F97415 - Orange */
     --primary-foreground: 0 0% 100%;
     
-    --secondary: 0 0% 96%; /* #F5F5F5 */
-    --secondary-foreground: 0 0% 20%;
+    --secondary: 220 13% 15%; /* Darker secondary */
+    --secondary-foreground: 0 0% 98%;
     
-    --muted: 0 0% 96%; /* #F5F5F5 */
-    --muted-foreground: 0 0% 45%;
+    --muted: 220 13% 15%;
+    --muted-foreground: 0 0% 65%; /* Lighter gray for muted text */
     
-    --accent: 174 75% 29%;
+    --accent: 25 100% 56%; /* Orange accent */
     --accent-foreground: 0 0% 100%;
     
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 0 0% 98%;
     
-    --border: 0 0% 90%; /* #E5E5E5 */
-    --input: 0 0% 100%;
-    --ring: 174 75% 29%;
+    --border: 220 13% 20%; /* Dark borders */
+    --input: 220 13% 12%;
+    --ring: 25 100% 56%; /* Orange ring */
     
     --radius: 0.75rem;
     
-    /* Light dashboard variables with green branding */
-    --dashboard-bg: 0 0% 98%;
-    --dashboard-card: 0 0% 100%;
-    --dashboard-border: 0 0% 90%;
-    --neon-green: 174 75% 29%;
-    --neon-green-glow: 174 75% 29%;
-    --glass-bg: rgba(255, 255, 255, 0.8);
-    --glass-border: rgba(229, 229, 229, 0.5);
+    /* Dark dashboard variables with orange branding */
+    --dashboard-bg: 220 13% 9%;
+    --dashboard-card: 220 13% 12%;
+    --dashboard-border: 220 13% 20%;
+    --neon-orange: 25 100% 56%;
+    --neon-orange-glow: 25 100% 56%;
+    --glass-bg: rgba(30, 41, 59, 0.8);
+    --glass-border: rgba(51, 65, 85, 0.5);
     
-    --sidebar-background: 0 0% 97%; /* #F7F7F7 */
-    --sidebar-foreground: 0 0% 20%;
-    --sidebar-primary: 174 75% 29%;
+    --sidebar-background: 220 13% 11%; /* Slightly lighter than main bg */
+    --sidebar-foreground: 0 0% 98%;
+    --sidebar-primary: 25 100% 56%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 0 0% 96%;
-    --sidebar-accent-foreground: 174 75% 29%;
-    --sidebar-border: 0 0% 90%;
-    --sidebar-ring: 174 75% 29%;
-    --sidebar-active: 174 60% 95%; /* Light green for active state */
+    --sidebar-accent: 220 13% 15%;
+    --sidebar-accent-foreground: 25 100% 56%;
+    --sidebar-border: 220 13% 20%;
+    --sidebar-ring: 25 100% 56%;
+    --sidebar-active: 25 60% 15%; /* Dark orange for active state */
   }
 
   * {
@@ -62,7 +62,7 @@
   body {
     @apply bg-background text-foreground antialiased;
     font-family: 'Inter', 'Poppins', system-ui, -apple-system, sans-serif;
-    background: radial-gradient(ellipse at top, rgba(16, 185, 129, 0.05) 0%, hsl(var(--background)) 50%);
+    background: radial-gradient(ellipse at top, rgba(249, 116, 21, 0.1) 0%, hsl(var(--background)) 50%);
     min-height: 100vh;
   }
 
@@ -78,11 +78,11 @@
   }
 
   .text-brand-primary {
-    color: #00855A;
+    color: #F97415;
   }
 
   .bg-brand-primary {
-    background-color: #00855A;
+    background-color: #F97415;
   }
 }
 
@@ -107,12 +107,12 @@
   .glass-card {
     @apply backdrop-blur-xl bg-card/60 border border-border/50 rounded-2xl shadow-2xl hover:shadow-2xl transition-all duration-500;
     background: linear-gradient(135deg, hsl(var(--card))/60, hsl(var(--card))/40);
-    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25), 0 0 40px hsl(var(--primary))/20;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5), 0 0 40px hsl(var(--primary))/20;
   }
   
   .neon-border {
-    box-shadow: 0 0 20px hsl(var(--neon-green))/30, inset 0 0 20px hsl(var(--neon-green))/10;
-    border: 1px solid hsl(var(--neon-green))/30;
+    box-shadow: 0 0 20px hsl(var(--neon-orange))/30, inset 0 0 20px hsl(var(--neon-orange))/10;
+    border: 1px solid hsl(var(--neon-orange))/30;
   }
   
   .futuristic-card {
@@ -139,8 +139,8 @@
 
   .futuristic-grid {
     background-image: 
-      linear-gradient(hsl(var(--neon-green))/10 1px, transparent 1px),
-      linear-gradient(90deg, hsl(var(--neon-green))/10 1px, transparent 1px);
+      linear-gradient(hsl(var(--neon-orange))/10 1px, transparent 1px),
+      linear-gradient(90deg, hsl(var(--neon-orange))/10 1px, transparent 1px);
     background-size: 30px 30px;
     animation: grid-move 20s linear infinite;
   }

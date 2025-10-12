@@ -10,7 +10,7 @@ const projectsData = [
     title: "The day Agro industry",
     category: "Agro Business",
     image: "/t3.png",
-    description: "Best Quality Products Spreading nature’s best health and joy in every bite!",
+    description: "Best Quality Products Spreading nature's best health and joy in every bite!",
     link: "http://thedayjam.com/"
   },
   {
@@ -93,15 +93,15 @@ const Portfolio = () => {
   };
 
   return (
-    <section id="portfolio" className="py-20 bg-white">
+    <section id="portfolio" className="py-20 bg-slate-900">
       <div className="container mx-auto px-4">
         <div className="max-w-3xl mx-auto text-center mb-16">
           <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight mb-6 leading-tight">
-            <span className="bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-orange-400 via-orange-500 to-orange-600 bg-clip-text text-transparent">
               Our Recent Work
             </span>
           </h2>
-          <p className="text-lg md:text-xl text-gray-600 mb-8 leading-relaxed">
+          <p className="text-lg md:text-xl text-gray-300 mb-8 leading-relaxed">
             Explore our latest projects and see the quality we deliver
           </p>
           
@@ -112,8 +112,8 @@ const Portfolio = () => {
                 onClick={() => setActiveCategory(category)}
                 className={`px-4 py-2 rounded-full text-sm font-medium transition-all ${
                   activeCategory === category
-                    ? 'bg-skilllink-green text-white'
-                    : 'bg-skilllink-gray hover:bg-skilllink-green/10'
+                    ? 'bg-orange-500 text-white'
+                    : 'bg-slate-800 hover:bg-orange-500/10 text-gray-300 border border-slate-700'
                 }`}
               >
                 {category}
@@ -137,14 +137,14 @@ const Portfolio = () => {
               </div>
               
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-6">
-                <span className="text-xs font-medium text-skilllink-green bg-white/90 rounded-full py-1 px-3 mb-3 self-start">
+                <span className="text-xs font-medium text-orange-400 bg-slate-800/90 rounded-full py-1 px-3 mb-3 self-start">
                   {project.category}
                 </span>
                 <h3 className="text-xl font-bold text-white mb-2">{project.title}</h3>
                 <p className="text-white/80 mb-4 text-sm">{project.description}</p>
                 <a 
                   href={project.link} 
-                  className="flex items-center gap-2 text-white font-medium text-sm hover:text-skilllink-green transition-colors"
+                  className="flex items-center gap-2 text-white font-medium text-sm hover:text-orange-400 transition-colors"
                 >
                   View Project <ExternalLink size={16} />
                 </a>
